@@ -30,7 +30,7 @@ const sortea=l=>{let r=Math.random()*l.reduce((s,q)=>s+q[1],0);for(const q of l)
 class Rival{
   constructor(i,nivel){this.i=i;this.nivel=nivel;this.nuevo()}
   get n(){return NIVELES[this.nivel]}
-  nuevo(){this.k=0;this.cola=[];this.vis=[];this.va=null;this.libreEn=entre(10,40);this.guarda={k:0,alto:false};this.nA=0;this.nS=0;this.mio=0;this.ya={};this.pf=null;this.castiga=this.anti=this.aire=false;this.plan='';this.paseo=0}
+  nuevo(){this.k=0;this.cola=[];this.vis=[];this.va=null;this.libreEn=entre(10,40);this.guarda={k:0,alto:false};this.nA=0;this.nS=0;this.mio=0;this.ya={};this.pf=null;this.castiga=this.anti=this.aire=this.sube=false;this.plan='';this.paseo=0}
   // true solo la primera vez que se pregunta por ese suceso
   una(q,n){if(this.ya[q]===n)return false;this.ya[q]=n;return true}
 
@@ -40,7 +40,7 @@ class Rival{
     this.k++;this.mirar(f,o);
     const c=this.pensar(S,f,o);let x=c.x||0,y=c.y||0;
     if(c.num){x=((c.num-1)%3-1)*f.cara;y=Math.floor((c.num-1)/3)-1}
-    else if(x&&!y&&f.tap[0]===x&&f.tap[1]<13&&f.hist[0]&&f.hist[0][0]!==x){if(x===f.cara)x=0;else y=-1} // repetir una dirección muy pronto daría un impulso sin querer
+    else if(x&&!y&&f.tap[0]===x&&f.tap[1]<TOQUE&&f.hist[0]&&f.hist[0][0]!==x){if(x===f.cara)x=0;else y=-1} // repetir una dirección muy pronto daría un impulso sin querer
     if(this.una('perf',this.nA))this.perf=suerte(this.n.perf);
     const e={x,y,perf:this.perf};if(c.b)e[c.b]=true;return e;
   }
@@ -88,9 +88,9 @@ class Rival{
       return sigue();
     }
     if(this.cola.length)return this.cola.shift();
+    if(f.st==='air'||f.st==='atk'&&f.y>0&&f.mv.id==='jL')return this.enSalto(f,d,o);
     if(f.st==='atk')return this.encadena(S,f,o,d);
-    if(f.st==='air')return this.enSalto(f,d,o);
-    const libre=LIBRE.has(f.st);if(!libre&&f.st!=='block')return sigue();
+    const libre=LIBRE.has(f.st)||f.st==='run';if(!libre&&f.st!=='block')return sigue();
 
     const visto=v.nA===this.nA,g=o.mv;
     // agarres: los adivina
@@ -159,14 +159,13 @@ class Rival{
       return[id,p]});
     if(this.puede(S,f,'super')&&d<3.2)l.push(['super',n.sup*.6]);
     const id=sortea(l)||'avanza',mueve=(x,t,min=0)=>{this.va={x,k:k+t,min};this.libreEn=0;return{x:x*-lejos}};
-    const toques=(num,t)=>{this.cola=[num,5,5,num,num].map(num=>({num}));this.libreEn=k+t;return{num}};
     switch(id){
       case'avanza':return mueve(1,entre(14,34),CERCA[f.tipo]);
       case'atras':return mueve(-1,entre(14,28));
       case'quieto':return mueve(0,entre(10,26));
       case'cubre':this.guarda={k:k+entre(16,40),alto:suerte(.3)};return{x:lejos,y:this.guarda.alto?0:-1};
-      case'corre':return toques(6,22);
-      case'escapa':return toques(4,30);
+      case'corre':this.cola=[5,5,6,6].map(num=>({num}));this.va={x:1,k:k+entre(20,48),min:CERCA[f.tipo]};this.libreEn=0;return{num:6}; // doble toque y seguir apretando
+      case'escapa':this.cola=[5,5,4,4].map(num=>({num}));this.libreEn=k+30;return{num:4};
       case'brinca':return this.salta(9);
     }
     return this.lanza(f,id);
@@ -174,6 +173,8 @@ class Rival{
   salta(num){this.va=null;this.guarda.k=0;this.aire=suerte(.35+this.n.combo*.6);this.cola=Array(4).fill({num});return{num}}
   enSalto(f,d,o){
     const falta=(f.vy+Math.sqrt(f.vy*f.vy+2*GRAV*f.y))/GRAV; // cuadros para tocar el suelo
+    if(this.sube&&o.st==='launch'){const sigo=f.st==='atk'; // combo en el aire: ligero y fuerte
+      if(d<1.4&&Math.abs(o.y-f.y)<.9&&(!sigo||f.tocado)&&this.una('aereo',this.mio)){if(sigo)this.sube=false;return{num:5,b:sigo?'HP':'LP'}}return{}}
     if(this.aire&&d<2.3&&(falta<17||o.y>.4&&d<1.4)){this.aire=false;this.libreEn=this.k+falta+4;return{num:5,b:falta>9?'HP':'LP'}}
     return{};
   }
@@ -181,9 +182,10 @@ class Rival{
   encadena(S,f,o,d){
     const n=this.n,g=f.mv,G=f.d.golpes,L=[];
     if(!f.tocado||g.rango>=4||g.agarre||f.y>0||o.muerto||!this.una('mio',this.mio)||!suerte(n.combo))return{};
-    const pon=(id,p)=>{const b=G[id]||G[id.slice(0,-1)];if(p&&b.rango>g.rango&&this.puede(S,f,id)&&this.alcance(b,o)>d+.15)L.push([id,p])},T=f.tipo;
+    if(g.launch&&g.rango===2&&o.st==='launch'&&suerte(.6)){this.sube=true;this.cola=Array(17).fill({num:9});return{num:9}} // salta detrás de él
+    const pon=(id,p)=>{const b=G[id]||G[id.slice(0,-1)];if(p&&S.sigue(g,b,f.luz)&&this.puede(S,f,id)&&this.alcance(b,o)>d+.15)L.push([id,p])},T=f.tipo;
     if(o.st!=='block'){
-      if(g.rango===1){pon('HP',3);pon('cHK',1.5);if(d<1.2)pon('cHP',2)}
+      if(g.rango===1){pon('LP',1.2);pon('LK',.8);pon('HP',3);pon('cHK',1.5);if(d<1.2)pon('cHP',2)}
       else pon('super',n.sup*9);
       if(g.rango===2){const[alza,sigue]={kaelor:[[['colmilloH',6]],[['colmilloH',2.5],['ola',2.5],['paso',.8]]],vornak:[[],[['zarpa',2.5],['embestida',2]]],vaelen:[[['tintaH',5]],[['tinta',2],['glifoH',2.5],['sello',1]]],astrid:[[['balaH',4]],[['bala',3],['frasco',1]]]}[T];for(const[id,p]of g.launch?alza:sigue)pon(id,p)}
     }else{ // bloqueado: más presión, o parar para no regalar un castigo

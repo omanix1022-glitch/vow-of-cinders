@@ -55,7 +55,7 @@ class Resorte{
   paso(dt){for(let n=2;n--;){this.v+=(-this.k*this.x-this.c*this.v)*dt/2;this.x+=this.v*dt/2}}
 }
 // Rapidez (por segundo) con la que el cuerpo entra en cada estado
-const ENTRA={hit:27,block:42,launch:22,down:30,getup:16,prejump:40,land:36,dash:26,back:26,air:20,crouch:20,thrown:22,win:6};
+const ENTRA={hit:27,block:42,launch:22,down:30,getup:16,prejump:40,land:36,run:15,back:26,air:20,crouch:20,thrown:22,win:6};
 
 /* ---------- Captura de movimiento ---------- */
 const N3=MOV3D.base.q.length,QI={};MOV3D.base.q.forEach((n,i)=>QI[n]=i);

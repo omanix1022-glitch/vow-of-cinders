@@ -3,14 +3,14 @@
 const POSTURAS={quieto:'Stands still',agachado:'Crouches',salta:'Jumps',cubre:'Always blocks',despues:'Blocks after the first hit',facil:'Fights on Easy',normal:'Fights on Normal',dificil:'Fights on Hard'};
 const NOMBRES={LP:'Light punch',HP:'Heavy punch',LK:'Light kick',HK:'Heavy kick',cLP:'Crouching light punch',cHP:'Crouching heavy punch',cLK:'Crouching light kick',cHK:'Sweep',jL:'Jumping light attack',jH:'Jumping heavy attack',TH:'Throw'};
 const FLECHAS={7:'↖',8:'↑',9:'↗',4:'←',5:'·',6:'→',1:'↙',2:'↓',3:'↘'},LETRAS={tactil:{LP:'X',HP:'Y',LK:'A',HK:'B',TH:'Throw',ESP:'Special',SUP:'Super'},mando:{LP:'X',HP:'Y',LK:'A',HK:'B',TH:'LB'},tecla:{LP:'F',HP:'G',LK:'V',HK:'B',TH:'H'},flechas:{LP:'K',HP:'L',LK:',',HK:'.',TH:'O'}};
-const SANO=new Set(['idle','walk','crouch','prejump','air','dash','back','land','atk','block']);
+const SANO=new Set(['idle','walk','crouch','prejump','air','run','back','land','atk','block']);
 
 const Entreno={
   activo:false,postura:'quieto',superLleno:true,filas:[],
   empezar(S,lado=0){
     S.iniciar();S.ev.length=0;S.fase='fight';this.k=0;this.dolor=-99;this.calma=[0,0];this.rival=NIVELES[this.postura]?new Rival(1,this.postura):null;
     if(lado){S.f[1].x=lado*LIMITE;S.f[0].x=lado*(LIMITE-1.7);S.f[0].cara=lado;S.f[1].cara=-lado}
-    this.filas=[];this.ult=null;this.combo=0;this.total=0;this.mejor=0;this.pinta();this.datos();this.pista('');
+    this.filas=[];this.ult=null;this.combo=0;this.total=0;this.mejor=0;this.pinta();this.datos();this.pista('');if(Reto.activo)Reto.reinicia();
   },
   poner(p){this.postura=p;this.rival=NIVELES[p]?new Rival(1,p):null},
 
@@ -38,6 +38,7 @@ const Entreno={
       if(this.calma[i]>45&&f.hp<f.d.vida){f.hp=f.d.vida;f.gris=0}
       if(this.superLleno&&LIBRE.has(f.st))f.medidor=100;if(this.calma[i]>45)f.balas=3;
     });
+    if(Reto.activo)Reto.antes(S);
   },
   anota(e){
     const d=5+e.x+e.y*3,b=e.pide?[e.pide==='super'?'SUP':'ESP']:BOTONES.filter(q=>e[q]),u=this.filas[0];
@@ -50,7 +51,7 @@ const Entreno={
   /* --- lo que pasó en la pelea --- */
   nombre(f,g){const s=f.d.especiales.find(s=>s.id===g.id.replace('Alta',''));return s?s.nombre:NOMBRES[g.id]||''},
   evento(e,S){
-    const f=S.f[0];
+    if(Reto.activo)Reto.evento(e,S);const f=S.f[0];
     if(e.t==='ataque'&&e.i===0){
       if(e.g.esp)this.pista(`<b>${this.nombre(f,e.g)}</b> done right`,true);
       else if(f.y<=0){const t=this.fallo(S,f,e.g);if(t)this.pista(t)}

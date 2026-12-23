@@ -1,6 +1,6 @@
 # Vow of Cinders
 
-A 2.5D fighting game with a dark fantasy look. Four fighters (Kaelor, Vornak, Vaelen and Astrid), four arenas, three CPU difficulty levels, a two-player duel and a training mode.
+A 2.5D fighting game with a dark fantasy look. Four fighters (Kaelor, Vornak, Vaelen and Astrid), four arenas, three CPU difficulty levels, a two-player duel, a training mode, and 32 combo challenges.
 
 ## Play
 
@@ -17,7 +17,7 @@ A 2.5D fighting game with a dark fantasy look. Four fighters (Kaelor, Vornak, Va
 | Keyboard, player 2 | Arrow keys | K | L | , | . | O |
 | Touch | Stick | X | Y | A | B | Throw |
 
-Hold back to block, and tap forward or back twice to dash. Each fighter's special moves are listed in the game under **Moves and Controls**.
+Hold back to block. Tap forward twice and hold to run, or tap back twice to hop away. Each fighter's special moves are listed in the game under **Moves and Controls**, and their combos under **Combo List**. In **Challenges** you land each combo to unlock the next one.
 
 ## Build
 
