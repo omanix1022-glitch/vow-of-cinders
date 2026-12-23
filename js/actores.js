@@ -121,6 +121,7 @@ class Actor{
   cuadroDe(e,f,t,paso){
     const c=MOV3D.clips[e.c],L=c.fin-c.i,vuelta=x=>c.i+(x-Math.floor(x))*L;
     if(e.ciclo)return vuelta(this.t*60/L);
+    if(e.mece){const[a,b]=e.mece;return a+(b-a)*(.5-.5*Math.cos(this.t*1.75))}
     if(e.amp)return vuelta(paso/(c.a*this.esc*e.amp));
     if(e.carrera)return vuelta(t*e.carrera/(c.a*this.esc));
     if(e.vuelo){const u=limita(.5-f.vy/.26,0,1);return e.vuelo[0]+(e.vuelo[1]-e.vuelo[0])*u}
@@ -151,7 +152,9 @@ class Actor{
     if(e.amp){v[5]*=e.amp;v[8]*=e.amp} // pasos más largos, para que el pie no patine
     if(e.piernas)this.copia(o,this.clip(e.piernas,MOV3D.clips[e.piernas].i+20,this.zc),'piernas');
     if(e.pieY){const y=v[4],y0=this.pisoPie;v[4]=y0+(y-y0)*e.pieY}
-    if(e.hy)v[1]+=e.hy;if(e.lp)this.inclina(o,e.lp);
+    if(e.hy)v[1]+=e.hy;if(e.lp)this.inclina(o,e.lp);if(e.dos)v[DOS]=1;
+    // respira: el pecho sube un poco después que la cadera, y el peso se balancea a otro ritmo para que no parezca un bucle
+    if(e.mece){const s=this.t;v[1]+=Math.sin(s*1.75-.6)*.011;v[2]+=Math.sin(s*.8)*.014;this.inclina(o,.03+Math.sin(s*1.75+2.2)*.035,Math.sin(s*.8+1)*.045,Math.sin(s*.57)*.015)}
     if(e.proc){this.resolver(f,this.zc);for(const g of e.proc.split(' '))this.copia(o,this.zc,g)}
     if(f.y>0&&e.aire){const d=(e.aire-v[1])*(f.vy<0?1:limita(f.y/.3,0,1));v[1]+=d;v[4]+=d;v[7]+=d}
     v[JAW]=P[I.j];

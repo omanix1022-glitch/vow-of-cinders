@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Vow of Cinders</title>
 <style>
-@font-face{font-family:Fell;src:url(fonts/fell.woff2) format('woff2')}
+@font-face{font-family:Gotica;src:url(fonts/gotica.woff2) format('woff2')}
 :root{--hueso:#e9dfca;--oro:#b99a5f;--tinta:#0d0c0c;--u:clamp(9px,1.05vw,20px)}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:var(--tinta);color:var(--hueso);font:calc(var(--u)*1.25)/1.45 Georgia,'Times New Roman',serif;user-select:none}
 #lienzo{position:fixed;inset:0;width:100%;height:100%;display:block}
-h1,h2,.nom,#reloj,#grande,nav button,.rot,.com{font-family:Fell,Georgia,serif;font-weight:400}
+h1,h2,.nom,#reloj,#grande,nav button,.rot,.com{font-family:Gotica,Georgia,serif;font-weight:400}
 .capa{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--u)*2);text-shadow:0 1px 8px #000}
 #menu h1{font-size:calc(var(--u)*4.4);line-height:1.05}
 #menu .sub{margin-top:calc(var(--u)*.6);color:#c9bda6}
@@ -26,16 +26,16 @@ nav button.on{color:#fff6e2;background:linear-gradient(90deg,transparent,rgba(18
 #menu.titulo nav button{padding-top:calc(var(--u)*.28);padding-bottom:calc(var(--u)*.28)}
 /* nombre del juego y portada */
 .logo{display:inline-block;line-height:.95}.logo span{display:block}.logo b{display:inline-block;font-weight:400;white-space:pre}
-.logo .l2{font-size:1.12em}.logo .l2 b{color:var(--k);text-shadow:0 0 .35em var(--g),0 .03em .12em #000}
+.logo .l2{font-size:1.12em;filter:drop-shadow(0 .025em .02em #1a0d04) drop-shadow(0 0 .16em #d9571a99)}.logo .l2 b{padding:.2em .12em;margin:-.2em -.12em;color:transparent;text-shadow:none;background:linear-gradient(#fff6dc 27%,#ecd092 48%,#c08a41 70%,#7d4518 88%);-webkit-background-clip:text;background-clip:text}
 .logo svg{display:block;width:7.35em;height:.463em;margin:.1em auto 0;overflow:visible}
 .nace .logo b{animation:letra .8s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i)*55ms)}.tactil .nace .logo b{animation-name:letra2}@keyframes letra2{0%{opacity:0;transform:scale(1.7)}45%{opacity:1}}@keyframes letra{0%{opacity:0;transform:scale(1.7);filter:blur(10px) brightness(4)}45%{opacity:1;filter:brightness(2.4)}}
 .nace .logo svg{animation:hoja .7s .75s cubic-bezier(.6,0,.2,1) both}@keyframes hoja{from{clip-path:inset(-100% 100% -100% 0)}to{clip-path:inset(-100% -5% -100% 0)}}
 #intro{z-index:5}#intro::before,#intro::after{content:'';position:absolute;left:0;right:0;height:11vh;background:#050505;transition:transform .5s}#intro::before{top:0}#intro::after{bottom:0}
 #intro.nace{background:radial-gradient(ellipse at 50% 50%,#0d0c0cd0,#0d0c0c66 70%)}#intro.nace::before{transform:translateY(-100%)}#intro.nace::after{transform:translateY(100%)}
 #intro h1{font-size:calc(var(--u)*10)}
-#intro p{position:absolute;z-index:1;bottom:0;left:0;right:0;font:calc(var(--u)*2.3)/11vh Fell,Georgia,serif;animation:frase 2.9s both}@keyframes frase{0%,12%{opacity:0;letter-spacing:.01em}35%,82%{opacity:1}100%{opacity:0;letter-spacing:.06em}}
+#intro p{position:absolute;z-index:1;bottom:0;left:0;right:0;font:calc(var(--u)*2.3)/11vh Gotica,Georgia,serif;animation:frase 2.9s both}@keyframes frase{0%,12%{opacity:0;letter-spacing:.01em}35%,82%{opacity:1}100%{opacity:0;letter-spacing:.06em}}
 #negro{position:fixed;inset:0;background:#050505;opacity:0;pointer-events:none}#negro.va{animation:negro .8s}@keyframes negro{from{opacity:1}}#negro.luz{background:#fff4e0;animation:negro .55s}
-#carga button{font:calc(var(--u)*2.4)/1.3 Fell,Georgia,serif;padding:1em 2em;animation:late 1.5s infinite alternate ease-in-out}@keyframes late{to{opacity:.45}}
+#carga button{font:calc(var(--u)*2.4)/1.3 Gotica,Georgia,serif;padding:1em 2em;animation:late 1.5s infinite alternate ease-in-out}@keyframes late{to{opacity:.45}}
 @media (prefers-reduced-motion:reduce){#negro.luz{animation:none}#carga button{animation:none}}
 .cred{columns:2;column-gap:calc(var(--u)*4);width:min(92vw,calc(var(--u)*70));margin-top:calc(var(--u)*1.4);text-align:left}.cred div{break-inside:avoid;margin-bottom:calc(var(--u)*1)}.cred dt{color:var(--oro)}.cred div{display:block;border:0;padding:0}
 .bajo{justify-content:flex-end!important;background:linear-gradient(transparent 45%,#0d0c0ce0)}
@@ -59,7 +59,7 @@ th,td{padding:calc(var(--u)*.35) calc(var(--u)*.6);border-top:1px solid #ffffff1
 kbd{min-width:1.6em;height:1.6em;padding:0 .3em;display:grid;place-items:center;font:600 calc(var(--u)*1)/1 'Segoe UI',sans-serif;border:1px solid #e9dfca88;border-radius:1em;text-shadow:none}
 .xLP{background:#1f5fa8}.xHP{background:#94700f}.xLK{background:#2f7a35}.xHK{background:#a32b26}.xTH{background:#444}
 #datos{right:calc(var(--u)*2.4);width:calc(var(--u)*21);text-align:left}
-#datos h3{font:400 calc(var(--u)*1.8)/1.2 Fell,Georgia,serif}#datos .esp{color:#ffd58a}
+#datos h3{font:400 calc(var(--u)*1.8)/1.2 Gotica,Georgia,serif}#datos .esp{color:#ffd58a}
 #datos dl{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*.25) calc(var(--u)*1);margin-top:calc(var(--u)*.5)}#datos dt{color:#b9ae9a}#datos dd{text-align:right;font-variant-numeric:tabular-nums}
 #pista{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);padding:.35em 1.3em;background:#0d0c0cd0;border:1px solid #8b744a;font-size:calc(var(--u)*1.5);white-space:nowrap;opacity:0;transition:opacity .3s}#pista.va{opacity:1;transition:none}#pista b{font-weight:400;color:#ffd58a}#pista.bien{border-color:#7fae6a}
 /* selección */
@@ -69,7 +69,7 @@ kbd{min-width:1.6em;height:1.6em;padding:0 .3em;display:grid;place-items:center;
 .sels small{color:#c9bda6;font-size:.95em}.sels h2{font-size:calc(var(--u)*4.2);line-height:1.1}.sels p{color:#c9bda6}
 .puntos{display:flex;justify-content:center;gap:.5em;margin-top:.4em}.puntos i{width:.5em;height:.5em;transform:rotate(45deg);border:1px solid #c9bda6}.puntos .on{background:var(--c);border-color:var(--c)}
 .flechas{display:flex;justify-content:center;gap:calc(var(--u)*1);margin:calc(var(--u)*.8) auto 0}
-.flechas button{font-family:Fell;font-size:calc(var(--u)*1.7);min-width:calc(var(--u)*3);padding:.1em .7em;border:1px solid #e9dfca55}
+.flechas button{font-family:Gotica;font-size:calc(var(--u)*1.7);min-width:calc(var(--u)*3);padding:.1em .7em;border:1px solid #e9dfca55}
 .flechas button:hover,.listo .flechas [data-ok]{border-color:var(--c);background:color-mix(in srgb,var(--c) 32%,transparent)}
 .listo [data-d]{visibility:hidden}
 /* marcador */
@@ -103,14 +103,14 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;
 #tactil .palanca{position:absolute;left:var(--mi);bottom:4vh;width:calc(var(--b)*2.1);height:calc(var(--b)*2.1);border:2px solid #e9dfca66;border-radius:50%;background:radial-gradient(#0d0c0c73,#0d0c0c40)}
 #tactil .palanca i{position:absolute;inset:27%;border-radius:50%;background:#e9dfca59;border:2px solid #e9dfcaa6}
 #tactil [data-b]{--c:#777;position:absolute;right:calc(var(--md) + var(--b)*(1.42 - var(--x)));bottom:calc(3vh + var(--b)*(1.42 + var(--y)));width:calc(var(--b)*var(--t,.96));height:calc(var(--b)*var(--t,.96));transform:translate(50%,50%);display:grid;place-items:center;border:2px solid color-mix(in srgb,var(--c) 70%,#fff);border-radius:50%;background:color-mix(in srgb,var(--c) 52%,transparent);font:600 calc(var(--b)*.36)/1 'Segoe UI',Roboto,sans-serif;color:#fff;text-shadow:0 1px 4px #000a}
-#tactil [data-b].pal{font:400 calc(var(--b)*.23)/1 Fell,Georgia,serif}
+#tactil [data-b].pal{font:400 calc(var(--b)*.23)/1 Gotica,Georgia,serif}
 #tactil [data-b].va{background:var(--c);filter:brightness(1.45)}
 #tactil [data-b=SUP]{opacity:.42}#tactil.lleno [data-b=SUP]{opacity:1;box-shadow:0 0 16px var(--c)}
 #tactil .arriba{position:absolute;top:13vh;left:50%;transform:translateX(-50%);display:flex;gap:10px}
 #tactil .arriba button,#volver{height:44px;min-width:48px;border:1px solid #e9dfca66;background:#0d0c0c80;border-radius:4px;display:grid;place-items:center}
 #tactil .arriba svg{width:20px;height:20px;fill:none;stroke:#e9dfca;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#volver{position:fixed;z-index:3;top:3vh;left:calc(max(env(safe-area-inset-left),1vw) + 1.5vw);padding:0 16px;font:calc(var(--u)*1.9)/1 Fell,Georgia,serif}
-#gira{display:none;position:fixed;inset:0;z-index:10;place-items:center;text-align:center;padding:10vw;background:#0d0c0cf2;pointer-events:none;font:24px/1.35 Fell,Georgia,serif}
+#volver{position:fixed;z-index:3;top:3vh;left:calc(max(env(safe-area-inset-left),1vw) + 1.5vw);padding:0 16px;font:calc(var(--u)*1.9)/1 Gotica,Georgia,serif}
+#gira{display:none;position:fixed;inset:0;z-index:10;place-items:center;text-align:center;padding:10vw;background:#0d0c0cf2;pointer-events:none;font:24px/1.35 Gotica,Georgia,serif}
 @media (orientation:portrait){.tactil #gira{display:grid}}
 .tactil{--u:clamp(8px,2.45vh,18px)}
 .tactil .capa{padding-left:max(env(safe-area-inset-left),calc(var(--u)*2));padding-right:max(env(safe-area-inset-right),calc(var(--u)*2))}
@@ -173,6 +173,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;
 <script src="js/escena.js"></script>
 <script src="js/texturas.js"></script>
 <script src="js/escenarios.js"></script>
+<script src="js/escenarios2.js"></script>
 <script src="js/sonidos.js"></script>
 <script src="js/sonido.js"></script>
 <script src="js/main.js"></script>

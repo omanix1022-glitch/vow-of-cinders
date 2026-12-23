@@ -219,10 +219,10 @@ class Efectos{
 }
 
 /* ---------- escenarios ---------- */
-function envFor(renderer,warm,cool){
+function envFor(renderer,warm,cool,fondo){
   const s=new THREE.Scene();s.background=new THREE.Color(0x0b0b0d);
   const q=(c,i,w,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
-  q(cool,5,5,2.5,0,6,1);q(warm,7,1.4,5,-6,1,1);q(cool,4,1.2,5,6,2,-2);q(0x8a8078,1.3,6,3,1,2,7);
+  q(cool,5,5,2.5,0,6,1);q(warm,7,1.4,5,-6,1,1);q(cool,4,1.2,5,6,2,-2);q(0x8a8078,1.3,6,3,1,2,7);if(fondo)q(fondo,1.35,9,2.6,0,1.9,-6); // cielo bajo que se refleja en los charcos
   const p=new THREE.PMREMGenerator(renderer),t=p.fromScene(s,.03).texture;p.dispose();return t;
 }
 /* ---------- cámara, bloom y dibujo ---------- */

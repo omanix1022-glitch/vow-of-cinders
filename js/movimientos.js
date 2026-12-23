@@ -4,13 +4,14 @@
 // Una lista de varios se encadena; "desde" dice en qué cuadro del juego entra cada uno.
 // proc = partes que siguen usando las poses de datos.js (torso, brazos, piernas). piernas = clip aparte para las piernas.
 // hy = sube o baja la cadera, lp = inclina el torso, aire = altura de la cadera en el salto, pieY = altura de la patada,
+// mece = [de, a] vaivén lento entre dos cuadros, con respiración. dos = las dos manos en la espada.
 // pausa = [de, a] cuadros del clip que corren durante la pausa del súper.
 
 const CAIDA=[[0,127],[8,146],[14,166],[26,190]];
 const MOVER={
 kaelor:{
   estados:{
-    idle:{c:'k_idle',ciclo:1},crouch:{c:'k_agacha',ciclo:1},adelante:{c:'k_anda',amp:1.2},atras:{c:'k_atras',amp:1},
+    idle:{c:'k_idle',mece:[150,158],hy:-.045,dos:1},crouch:{c:'k_agacha',ciclo:1},adelante:{c:'k_anda',amp:1.2},atras:{c:'k_atras',amp:1},
     prejump:{c:'k_salta',k:[[0,2],[4,9]]},air:{c:'k_salta',vuelo:[14,40],aire:.92},land:{c:'k_levanta',rec:[14,42]},
     dash:{c:'k_corre',k:[[0,1],[18,24]]},back:{c:'k_atras',k:[[0,12],[22,42]]},
     block:{c:'k_choque',rec:[2,52]},blockc:{c:'k_golpe4',rec:[2,40]},

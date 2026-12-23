@@ -8,7 +8,7 @@ const Sonido={
   // Se decodifica al cargar para que el primer golpe ya suene
   preparar(){
     try{const o=JSON.parse(localStorage.getItem('juramento')||'{}');if(o.m>=0)this.vMusica=o.m;if(o.e>=0)this.vEfectos=o.e}catch(e){}
-    for(const n of['titulo','catedral','bosque','final']){const a=new Audio('musica/'+n+'.ogg');a.loop=true;a.preload='auto';a.volume=0;this.pistas[n]={a,v:0}}
+    for(const n of['titulo','catedral','bosque','archivo','plaza','final']){const a=new Audio('musica/'+n+'.ogg');a.loop=true;a.preload='auto';a.volume=0;this.pistas[n]={a,v:0}}
     const O=window.OfflineAudioContext;if(!O)return Promise.resolve();const c=new O(1,1,44100),l=[];
     for(const g in MUESTRAS){this.buf[g]=[];MUESTRAS[g].forEach((b,i)=>{const s=atob(b),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);l.push(c.decodeAudioData(u.buffer).then(d=>{this.buf[g][i]=d}).catch(()=>{}))});MUESTRAS[g]=null}
     return Promise.all(l);
@@ -21,22 +21,22 @@ const Sonido={
   armar(c){
     this.c=c;const s=this.sal=c.createDynamicsCompressor();s.threshold.value=-12;s.knee.value=8;s.ratio.value=6;s.attack.value=.003;s.release.value=.16;
     this.gan=c.createGain();this.gan.gain.value=this.vEfectos;s.connect(this.gan).connect(c.destination);
-    // dos ecos: la nave de piedra y el claro del bosque
+    // un eco por lugar: la nave de piedra, el claro, el archivo hondo y la plaza
     const eco=(seg,caida,agudo,vol)=>{const n=c.sampleRate*seg|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const q=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){const u=i/n,a=agudo*(1-u*.8);y+=((Math.random()*2-1)-y)*a;q[i]=y*Math.pow(1-u,caida)*(i<n*.012?.2:1)}}
       const v=c.createConvolver(),g=c.createGain();v.buffer=b;g.gain.value=vol;v.connect(g).connect(s);return v};
-    this.ecos={fuego:eco(3.2,3,.55,.5),hielo:eco(1.5,3.6,.35,.35)};this.eco=this.ecos.fuego;
+    this.ecos={fuego:eco(3.2,3,.55,.5),hielo:eco(1.5,3.6,.35,.35),runa:eco(3.8,2.6,.5,.45),peste:eco(1,4.2,.3,.45)};this.eco=this.ecos.fuego;
   },
   get listo(){return!!this.c&&this.c.state==='running'},
 
   /* --- piezas --- */
-  // Toca una variante del grupo sin repetir la anterior. x = lugar en el escenario; r = velocidad; f = corte de agudos
-  toca(g,{v=1,r=1,x=null,eco=0,ret=0,f=0,az=.06,i}={}){
+  // Toca una variante del grupo sin repetir la anterior. x = lugar en el escenario; r = velocidad; f = corte de agudos; seca = sin el compresor, que le quita el chasquido
+  toca(g,{v=1,r=1,x=null,eco=0,ret=0,f=0,az=.06,i,seca}={}){
     const l=this.buf[g];if(!this.c||this.c.state!=='running'&&!this.prueba||!l||!l.length)return null;
     let k=i===undefined?Math.random()*l.length|0:i;if(i===undefined&&l.length>1&&k===this.ult[g])k=(k+1)%l.length;this.ult[g]=k;if(!l[k])return null;
     const c=this.c,t=c.currentTime+ret,s=c.createBufferSource(),n=c.createGain();let u=s;s.buffer=l[k];s.playbackRate.value=r*(1+(Math.random()*2-1)*az);n.gain.value=v*(.92+Math.random()*.16);
     if(f){const q=c.createBiquadFilter();q.type='lowpass';q.frequency.value=f;u=u.connect(q)}
     u=u.connect(n);if(x!==null&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=Math.max(-.7,Math.min(.7,(x-this.cx)*.2));u=u.connect(p)}
-    u.connect(this.sal);if(eco){const e=c.createGain();e.gain.value=eco;u.connect(e).connect(this.eco)}
+    u.connect(seca?this.gan:this.sal);if(eco){const e=c.createGain();e.gain.value=eco;u.connect(e).connect(this.eco)}
     s.start(t);return{s,n};
   },
   // Golpe muy grave: se siente más de lo que se oye
@@ -74,7 +74,7 @@ const Sonido={
     if(H){this.toca('fuerte',{v:.85*k,x,eco:.2});this.toca('grave',{v:.8*k,r:.9,x,eco:.15});this.bajo(.55*k,.2,120,38)}else{this.toca('puno',{v:.9,x});this.bajo(.25,.1,150,55)}
     if(e.el==='corte'){this.toca('carne',{v:.6*k,x});this.toca('filo',{v:.55*k,r:.9,x,eco:.25})}
     if(e.el==='garra'){this.toca('carne',{v:.75*k,r:1.05,x});this.toca('filo',{v:.18*k,r:1.35,x})}
-    if(e.el==='fuego'){this.toca('carne',{v:.4*k,x});this.toca(varios?'fuego':'llamarada',{v:varios?.6:.95,x,eco:.35})}
+    if(e.el==='fuego'){this.toca('carne',{v:.4*k,x});this.toca(varios?'fuego':'llamarada',{v:varios?.4:.8,x,eco:.25})}
     if(e.el==='hielo'){this.toca('hielof',{v:.8*k,x,eco:.4});this.toca('hielo',{v:.45,x,ret:.04,eco:.3})}
     if(e.el==='runa'){this.toca('oscuro',{i:0,v:(H?.75:.35)*k,r:1.2,x,eco:.4});this.toca('carne',{v:.4*k,x});if(H)this.toca('pagina',{v:.45,r:.8,x})}
     if(e.el==='veneno'){this.toca('carne',{v:.6*k,r:.9,x});if(!varios)this.toca('fuego',{v:.3,r:1.5,x,f:3500})}
@@ -86,7 +86,7 @@ const Sonido={
     const x=e.x,H=e.heavy;
     if(e.perfecto){this.toca('acerof',{v:1,r:1.08,x,eco:.7});this.toca('acero',{v:.7,r:1.4,x,eco:.8,ret:.02});this.toca('tambor2',{v:.8,eco:.4});return}
     if(tipo==='vaelen'){this.toca('oscuro',{i:0,v:H?.6:.4,r:1.5,x,eco:.3});this.toca('cuerno',{v:.45,r:1.1,x})}else if(tipo==='kaelor'||tipo==='astrid')this.toca(H?'acerof':'acero',{v:H?.85:.6,x,eco:.3});else{this.toca('cuerno',{v:H?1:.75,r:.85,x,eco:.2});if(e.g&&e.g.el==='corte')this.toca('acero',{v:.35,r:.85,x,eco:.2})}
-    this.bajo(H?.35:.16,.1,140,60);if(e.g&&e.g.el==='fuego')this.toca('fuego',{v:.4,x});if(e.g&&e.g.el==='hielo')this.toca('hielo',{v:.5,x});
+    this.bajo(H?.35:.16,.1,140,60);if(e.g&&e.g.el==='fuego')this.toca('fuego',{v:.3,x});if(e.g&&e.g.el==='hielo')this.toca('hielo',{v:.5,x});
   },
   armadura(e){this.toca('cuerno',{v:1,r:.7,x:e.x,eco:.3});this.toca('piedra',{v:.6,x:e.x});this.voz(e.i,'vornak','vgrito2',e.x,.6)},
   zafa(e){this.toca('acerof',{v:.7,x:e.x,eco:.4});this.toca('malla',{v:.5,x:e.x})},
@@ -96,8 +96,8 @@ const Sonido={
     if(tipo==='glifo')return void(this.toca('oscuro',{i:1,v:.8,r:1.1,x,eco:.5}),this.toca('pagina',{v:.6,r:.8,x}));
     if(tipo==='sello')return void(this.toca('oscuro',{i:2,v:.6,r:1.2,x,eco:.5}),this.toca('piedra',{v:.35,x}));
     if(tipo==='bala')return void this.pistola(f);if(tipo==='frasco')return void this.toca('aire',{v:.5,r:.9,x});
-    this.toca('llamarada',{v:1,r:.85,x:f.x,eco:.5});this.toca('piedra',{v:.4,x:f.x})},
-  pistola(f,v=1.15){this.toca('disparo',{v,x:f.x,eco:.5});this.bajo(.55,.16,150,40)},
+    this.toca('llamarada',{v:.85,r:.85,x:f.x,eco:.3});this.toca('piedra',{v:.4,x:f.x})},
+  pistola(f,v=1){this.toca('disparo',{seca:1,v,x:f.x,eco:.55,az:.04});this.bajo(.7,.2,140,36);this.baja=Math.min(this.baja,.45)}, // la música cede un instante
   sinBalas(x){this.toca('seco',{v:.7,x})},recarga(x){this.toca('gatillo',{v:.28,r:1.1,x})},
   vidrio(x){this.toca('vidrio',{v:.9,x,eco:.3});this.toca('fuego',{v:.45,r:1.6,x,ret:.04,f:4000})},
   veneno(x){this.toca('fuego',{v:.4,r:1.7,x,f:3000,eco:.3})},
@@ -141,8 +141,8 @@ const Sonido={
       p.a.volume=Math.max(0,Math.min(1,p.v*this.vMusica*.6*this.baja));
     }
     if(!this.listo)return;this.eco=this.ecos[arena];
-    for(const[g,a,v]of[['fogata','fuego',.5],['viento','hielo',.7]]){let q=this.amb[g];if(!q){const b=this.buf[g]&&this.buf[g][0];if(!b)continue;q=this.amb[g]=this.c.createGain();q.gain.value=0;const s=this.c.createBufferSource();s.buffer=b;s.loop=true;s.connect(q).connect(this.gan);s.start()}
-      q.gain.setTargetAtTime(a===arena?v:0,this.c.currentTime,.5)}
+    for(const[g,v]of[['viento',{hielo:.7,peste:.28}]]){let q=this.amb[g];if(!q){const b=this.buf[g]&&this.buf[g][0];if(!b)continue;q=this.amb[g]=this.c.createGain();q.gain.value=0;const s=this.c.createBufferSource();s.buffer=b;s.loop=true;s.connect(q).connect(this.gan);s.start()}
+      q.gain.setTargetAtTime(v[arena]||0,this.c.currentTime,.5)}
   },
   despierto(){return this.listo||!!(navigator.userActivation&&navigator.userActivation.hasBeenActive)},
   callar(){for(const n in this.pistas)this.pistas[n].a.pause();if(this.listo)this.c.suspend().catch(()=>{})},

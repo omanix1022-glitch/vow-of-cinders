@@ -1,4 +1,4 @@
-// Los dos lugares de pelea: Catedral de Ceniza y Bosque de la Luna Muerta.
+// Lugares de pelea: Catedral de Ceniza y Bosque de la Luna Muerta. El Archivo y la Plaza están en js/escenarios2.js.
 // Las texturas salen de js/texturas.js. La luz de velas, braseros y vitrales se calcula una vez al cargar y queda guardada en los vértices.
 
 const TX={};for(const n in TEXTURAS){const t=TX[n]=textura(TEXTURAS[n],!/_[nr]$/.test(n));t.flipY=true}
@@ -92,13 +92,15 @@ function vano(t,mat,x0,x1,z,ys,k=1.6,alto=8.5,g=.8){ // arco apuntado entre dos 
   for(const[r,d]of[[.1,.02],[.075,.2]]){const f=l.map(([x,y])=>[cx+(x-cx)*(1+d/a),ys+(y-ys)*(1+d/a)]);moldura(t,mat,f,z+g/2+.02,r)}}
 const vela=(t,cera,llamas,x,y,z,h,r=.03)=>{t.pon(loft([[0,r*1.25,r*1.25],[h*.15,r,r],[h*.96,r*.95,r*.95],[h,r*.6,r*.6]],'y',{seg:6,rows:4,deform:(p,a,v)=>{p.x+=v*v*.012*Math.sin(x*90)}}),cera,x,y,z);llamas.push(t.punto(x,y+h+.035,z))};
 function velas(t,cera,llamas,x,y,z,n,r,i=1){for(let k=0;k<n;k++){const a=k*2.4,q=r*Math.sqrt((k+.3)/n);vela(t,cera,llamas,x+Math.cos(a)*q,y,z+Math.sin(a)*q*.7,rr(.07,.3),rr(.02,.034))}t.luz(x,y+.4,z+.1,[1,.47,.16],2.2*i,3.6)}
-function estatua(t,mat,{corona=false}={}){ // figura encapuchada apoyada en su espada; mide 2.7
+function estatua(t,mat,{corona=false,medico=false}={}){ // figura encapuchada apoyada en su espada; mide 2.7. medico: sombrero ancho y máscara de pico
   const pliegue=(p,a,v)=>{const k=1+(.055*Math.sin(a*9+v*2)+.035*Math.sin(a*17+1))*(1-v*.75);p.x*=k;p.z*=k};
   t.pon(loft([[0,.6,.5],[.12,.56,.47],[.7,.44,.37],[1.35,.34,.27],[1.75,.42,.27],[2.02,.43,.25],[2.14,.25,.2],[2.2,.14,.15]],'y',{seg:44,rows:30,deform:pliegue}),mat);
   t.pon(loft([[2.02,.27,.24,0,0],[2.16,.19,.2,0,.02],[2.36,.185,.215,0,.03],[2.55,.13,.17,0,0],[2.66,.05,.08,0,-.05],[2.7,.005,.005,0,-.09]],'y',{seg:24,rows:22,deform:(p,a,v)=>{const f=Math.max(0,1-(p.x/.125)**2-((p.y-2.33)/.17)**2);if(p.z>0)p.z-=f*.2}}),mat);
   for(const s of[-1,1]){t.pon(taper([V(s*.36,1.94,.02),V(s*.47,1.62,.12),V(s*.36,1.34,.3),V(s*.07,1.36,.44)],.15,.075,{seg:14,rad:9}),mat);t.pon(loft([[0,.17,.16],[.12,.15,.15],[.2,.04,.05]],'y',{seg:10,rows:6}),mat,s*.37,1.88,0,0,0,-s*.5);
     t.pon(taper([V(s*.3,1.46,.32),V(s*.26,1.15,.33),V(s*.3,.85,.27)],.11,.02,{seg:8,rad:7}),mat)}
   t.pon(new THREE.SphereGeometry(.085,8,6),mat,0,1.38,.46);t.pon(extruye([[-.075,1.24],[-.06,.12],[0,.02],[.06,.12],[.075,1.24]],.035,[],.008),mat,0,0,.44);t.pon(new THREE.BoxGeometry(.46,.06,.08),mat,0,1.25,.46);t.pon(new THREE.CylinderGeometry(.03,.03,.32,7),mat,0,1.42,.46);
+  if(medico){t.pon(loft([[2.5,.44,.42],[2.53,.45,.43],[2.55,.2,.2],[2.6,.17,.17],[2.84,.145,.145],[2.87,.12,.12],[2.875,.001,.001]],'y',{seg:22,rows:26,deform:(p,a,v)=>{if(v<.14)p.y+=.05*Math.cos(a*2)}}),mat,0,0,0,.05);
+    t.pon(loft([[-.02,.1,.12],[.1,.1,.115],[.16,.075,.09,0,-.01],[.34,.04,.05,0,-.06],[.52,.006,.01,0,-.15]],'z',{seg:12,rows:18}),mat,0,2.33,.08);for(const s of[-1,1])t.pon(new THREE.TorusGeometry(.04,.014,6,12),mat,s*.07,2.38,.2,0,s*.55)}
   if(corona)for(let i=0;i<9;i++){const a=i/9*6.283;t.pon(new THREE.ConeGeometry(.032,i%2?.26:.4,5).translate(0,.12,0),mat,Math.cos(a)*.19,2.44,Math.sin(a)*.2,Math.sin(a)*.22,0,-Math.cos(a)*.22)}
 }
 function espadaClavada(t,mat,x,y,z,ry,rx,rz,s){t.en(x,y,z,{ry,rx,rz,s},()=>{t.pon(extruye([[-.045,-.1],[.045,-.1],[.038,.78],[-.038,.78]],.012,[],.006),mat);t.pon(taper([V(-.17,.8,.006),V(0,.77,.006),V(.17,.8,.006)],.02,.016,{seg:6,rad:5}),mat);t.pon(new THREE.CylinderGeometry(.015,.019,.22,6),mat,0,.89,.006);t.pon(new THREE.SphereGeometry(.03,7,5),mat,0,1.01,.006)})}
@@ -218,22 +220,28 @@ function bosque(s,t,fl,tiempo){
   return{fuegos:[],telas:[],llamas,piso:suelo,prof:(x,y,z)=>z<-3.4?1-.5*suav(-3.4,-11,z):1}
 }
 
+// Ambiente de cada lugar. luz: principal, dos contraluces y la del centro. mota: [cantidad, tamaño, color, sentido, prisa]
+const LUGARES={
+  fuego:{arma:(...a)=>catedral(...a),seed:41,fog:0x1c1210,lejos:27,env:[0xff9a55,0xb9b4bd],luz:[0xffdcb8,0xff8a4a,0xb7a9b8,0xff9048],pi:7,titila:1,mota:[260,.036,[2.4,.75,.2],1,1]},
+  hielo:{arma:(...a)=>bosque(...a),seed:97,fog:0x14242d,lejos:25,env:[0x9fc7d6,0x9cc4dc],luz:[0xdcebf0,0x63cfee,0x8fc3dd,0x5fc8ea],pi:6,mota:[420,.042,[.8,1,1.1],-1,1.4]},
+  runa:{arma:(...a)=>archivo(...a),seed:63,fog:0x12101f,lejos:27,env:[0xa884ff,0xa9b2cc],luz:[0xf3e2d4,0x9468ff,0x58c8c4,0x7c50ff],pi:7,mota:[240,.034,[1.1,.75,2.4],1,.6]},
+  peste:{arma:(...a)=>plaza(...a),seed:29,fog:0x34291a,lejos:32,env:[0xe0aa5c,0xb4ac9c,0xf0b868],luz:[0xf8ead2,0xffa840,0x8ccc60,0x9ad848],pi:5.5,mota:[300,.036,[.8,1.35,.3],1,.45]}};
 function crearEscenario(tipo,renderer){
-  const s=new THREE.Scene(),fuego=tipo==='fuego',fog=fuego?0x1c1210:0x14242d;seed=fuego?41:97;
-  s.background=new THREE.Color(fog);s.fog=new THREE.Fog(fog,8.5,fuego?27:25);s.environment=envFor(renderer,fuego?0xff9a55:0x9fc7d6,fuego?0xb9b4bd:0x9cc4dc);
+  const s=new THREE.Scene(),A=LUGARES[tipo],[c0,c1,c2,c3]=A.luz,fog=A.fog;seed=A.seed;
+  s.background=new THREE.Color(fog);s.fog=new THREE.Fog(fog,8.5,A.lejos);s.environment=envFor(renderer,...A.env);
   const L=(c,i,x,y,z)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);l.userData={i,p:V(x,y,z)};s.add(l,l.target);return l};
-  const luces=[L(fuego?0xffdcb8:0xdcebf0,2.5,2.4,4.6,4.4),L(fuego?0xff8a4a:0x63cfee,3.6,-3.4,2.6,-3.4),L(fuego?0xb7a9b8:0x8fc3dd,2.8,3.8,3,-3.2)],sol=luces[0];
+  const luces=[L(c0,2.5,2.4,4.6,4.4),L(c1,3.6,-3.4,2.6,-3.4),L(c2,2.8,3.8,3,-3.2)],sol=luces[0];
   sol.castShadow=true;sol.shadow.mapSize.set(LIGERO?1024:2048,LIGERO?1024:2048);{const k=sol.shadow.camera;k.left=-4.6;k.right=4.6;k.top=3.6;k.bottom=-2.4;k.near=.5;k.far=16;sol.shadow.bias=-.0006;sol.shadow.normalBias=.02}
-  const tiempo={value:0},fl={value:1},t=new Taller(),e=(fuego?catedral:bosque)(s,t,fl,tiempo);t.fin(s,e.prof,e.piso);const tv=llamitas(s,e.llamas);
-  const pl=new THREE.PointLight(fuego?0xff9048:0x5fc8ea,9,8,1.7);pl.position.set(0,1.5,-3);pl.userData.i=fuego?7:6;s.add(pl);luces.push(pl);
-  // brasas y ceniza, o nieve
-  const n=fuego?260:420,P=new Float32Array(n*3),D=[];for(let i=0;i<n;i++)D.push([rr(-9,9),rnd()*5,rr(-6,2.4),rr(.12,.42),rnd()*6]);
+  const tiempo={value:0},fl={value:1},t=new Taller(),e=A.arma(s,t,fl,tiempo);t.fin(s,e.prof,e.piso);const tv=llamitas(s,e.llamas);
+  const pl=new THREE.PointLight(c3,9,8,1.7);pl.position.set(0,1.5,-3);pl.userData.i=A.pi;s.add(pl);luces.push(pl);
+  // brasas, nieve, motas o esporas
+  const[n,tam,cm,va,pr]=A.mota,P=new Float32Array(n*3),D=[];for(let i=0;i<n;i++)D.push([rr(-9,9),rnd()*5,rr(-6,2.4),rr(.12,.42),rnd()*6]);
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(P,3));
-  const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:fuego?.036:.042,map:T.glow,color:fuego?new THREE.Color(2.4,.75,.2):new THREE.Color(.8,1,1.1),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pts.frustumCulled=false;pts.renderOrder=3;s.add(pts);
+  const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:tam,map:T.glow,color:new THREE.Color(...cm),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pts.frustumCulled=false;pts.renderOrder=3;s.add(pts);
   const tick=(k,dt,fx)=>{
-    tiempo.value=tv.value=k;fl.value=1+Math.sin(k*9)*.05+Math.sin(k*15.7)*.045+Math.sin(k*3.1)*.03;pl.userData.k=fuego?fl.value:1;
-    D.forEach((d,i)=>{const y=fuego?(d[1]+k*d[3])%5:5-((d[1]+k*d[3]*1.4)%5);P[i*3]=d[0]+Math.sin(k*.7+d[4])*.25;P[i*3+1]=y;P[i*3+2]=d[2]});pg.attributes.position.needsUpdate=true;
-    for(const q of e.fuegos)if(Math.random()<dt*42){const z=q[3];fx.fuego.emite(q[0]+az(-.2,.2)*z,q[1]+az(.02,.12),q[2]+az(-.12,.12),az(-.08,.08),az(.6,1.35)*z,0,[az(1,1.6),az(.26,.42),.05],az(.35,.8),az(.13,.24)*z,{fin:.06,e:.08})}
+    tiempo.value=tv.value=k;fl.value=1+Math.sin(k*9)*.05+Math.sin(k*15.7)*.045+Math.sin(k*3.1)*.03;pl.userData.k=A.titila?fl.value:1;if(e.anima)e.anima(k);
+    D.forEach((d,i)=>{const f=(d[1]+k*d[3]*pr)%5,y=va>0?f:5-f;P[i*3]=d[0]+Math.sin(k*.7+d[4])*.25;P[i*3+1]=y;P[i*3+2]=d[2]});pg.attributes.position.needsUpdate=true;
+    for(const q of e.fuegos)if(Math.random()<dt*42){const z=q[3];fx.fuego.emite(q[0]+az(-.2,.2)*z,q[1]+az(.02,.12),q[2]+az(-.12,.12),az(-.08,.08),az(.6,1.35)*z,0,q[4]?[az(.3,.55),az(.85,1.4),.06]:[az(1,1.6),az(.26,.42),.05],az(.35,.8),az(.13,.24)*z,{fin:.06,e:.08})}
     for(const q of e.telas)wave(q[0],k*.6+q[1],.12);
   };
   return{s,tick,luces,sol};

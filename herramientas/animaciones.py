@@ -11,7 +11,7 @@ ESP=np.array([.8032,.5930,-.0562]) # eje de la espada dentro de la mano derecha,
 # nombre: (archivo, primer cuadro, último cuadro, avance, espejo). Cuadros a 60 por segundo.
 # avance: q = quieto (se conserva el vaivén), l = quita el avance parejo (caminar), s = quita el avance suavizado
 CLIPS={
- 'k_idle':(G+'idle (2)',0,222,'q'),'k_anda':(G+'walk',0,82,'l'),'k_atras':(G+'run',0,44,'l'),'k_corre':(G+'run (2)',0,36,'l'),
+ 'k_idle':(G+'idle (3)',148,160,'q'),'k_anda':(G+'walk',0,82,'l'),'k_atras':(G+'run',0,44,'l'),'k_corre':(G+'run (2)',0,36,'l'),
  'k_agacha':(G+'crouching (3)',0,110,'q'),'k_agacha2':(G+'crouching (5)',0,84,'q'),'k_levanta':(G+'crouching (2)',0,42,'s'),'k_salta':(G+'jump (2)',0,54,'q'),
  'k_bloquea':(G+'blocking (2)',0,58,'q'),'k_choque':(G+'impact',0,52,'q'),'k_golpe2':(G+'impact (2)',0,72,'q'),'k_golpe3':(G+'impact (3)',0,76,'q'),'k_golpe5':(G+'impact (5)',0,58,'q'),'k_golpe4':(G+'impact (4)',0,40,'q'),
  'k_tajo':(G+'slash',0,76,'q'),'k_tajo3':(G+'slash (3)',0,110,'q'),'k_tajo4':(G+'slash (4)',0,108,'s'),'k_tajo5':(G+'slash (5)',0,86,'q'),'k_ataque':(G+'attack',0,72,'q'),

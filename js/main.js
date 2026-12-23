@@ -1,7 +1,7 @@
 // Une todo: menús, marcador y bucle del juego.
 const $=id=>document.getElementById(id),esMenu=()=>J.estado!=='pelea';
 const J={estado:'carga',sim:null,act:[],acc:0,ant:0,vel:1,arena:'fuego',sel:[{p:0,ok:false},{p:1,ok:false}],menu:null,quieto:0,pie:[0,0],combo:[0,0],retraso:[1,1],cpu:false,nivel:'normal',rival:null};
-const TIPOS=['kaelor','vornak','vaelen','astrid'],ARENAS={fuego:'Cathedral of Ash',hielo:'Forest of the Dead Moon'};
+const TIPOS=['kaelor','vornak','vaelen','astrid'],ARENAS={fuego:'Cathedral of Ash',hielo:'Forest of the Dead Moon',runa:'The Sealed Archive',peste:'Plague Square'},TEMAS={fuego:'catedral',hielo:'bosque',runa:'archivo',peste:'plaza'};
 const elenco={};
 const actor=(tipo,alt)=>elenco[tipo+alt]||(elenco[tipo+alt]=new Actor(tipo,alt));
 const maniqui=(x,cara,tipo)=>({x,y:0,cara,tipo,d:DATOS[tipo],st:'idle',t:0,mv:null,vy:0,paso:0,calor:0,rojo:0,combo:0,runas:0,balas:3,ven:0});
@@ -30,11 +30,10 @@ function vitrina(a,b){ // personajes de muestra detrás del menú
   const t=[a,b],alt=[0,a===b?1:0];J.act=t.map((p,i)=>actor(p,alt[i]));J.man=t.map((p,i)=>maniqui(i?1.45:-1.45,i?-1:1,p));J.act.forEach(x=>{x.pr=null;x.mezcla=1});J.sim=null;$('hud').hidden=true;
   esc.usar(J.arena,J.act);
 }
-// El nombre del juego: del fuego al hielo, con la espada debajo
+// El nombre del juego, en oro viejo, con la espada debajo
 const LOGO=(()=>{
-  const m=(a,b,u)=>a.map((v,i)=>Math.round(v+(b[i]-v)*u)),F=[255,142,64],H=[245,232,208],E=[140,212,242];let n=0;
-  const L=t=>[...t].map((c,i)=>{const u=i/(t.length-1),k=u<.5?m(F,H,u*2):m(H,E,u*2-1);return`<b style="--i:${n++};--k:rgb(${k});--g:rgba(${u<.5?F:E},${(Math.abs(u-.5)*1.5).toFixed(2)})">${c}</b>`}).join('');
-  return`<span class="logo" role="img" aria-label="Vow of Cinders"><span class="l2">${L('Vow of Cinders')}</span><svg viewBox="0 0 540 34" aria-hidden="true"><defs><linearGradient id="hj"><stop stop-color="#ff8e40"/><stop offset=".5" stop-color="#f5e8d0"/><stop offset="1" stop-color="#8cd4f2"/></linearGradient></defs><path fill="url(#hj)" d="M0 17l7-7 7 7-7 7zM16 14.5h58v5H16zM76 1l7 5v22l-7 5-3-7V8zM85 11h390l65 6-65 6H85zM96 16.2v1.6h372v-1.6z" fill-rule="evenodd"/></svg></span>`;
+  const L=t=>[...t].map((c,i)=>`<b style="--i:${i}">${c}</b>`).join('');
+  return`<span class="logo" role="img" aria-label="Vow of Cinders"><span class="l2">${L('Vow of Cinders')}</span><svg viewBox="0 0 540 34" aria-hidden="true"><defs><linearGradient id="hj"><stop stop-color="#a8712f"/><stop offset=".16" stop-color="#e2bd78"/><stop offset=".55" stop-color="#f6e7c1"/><stop offset="1" stop-color="#c99a52"/></linearGradient></defs><path fill="url(#hj)" d="M0 17l7-7 7 7-7 7zM16 14.5h58v5H16zM76 1l7 5v22l-7 5-3-7V8zM85 11h390l65 6-65 6H85zM96 16.2v1.6h372v-1.6z" fill-rule="evenodd"/></svg></span>`;
 })();
 /* ---------- portada animada: dos retratos, un choque y el nombre ---------- */
 const FRASES=['One swore to the ash.','The other swore to the frost.'],CORTES=[2.9,5.8,7.1];
@@ -74,7 +73,7 @@ function opciones(volver,i=0){
   abrir('opciones',{titulo:'Options',clase:'velo',atras:volver,items:[['Music: '+pct(Sonido.vMusica),baja('vMusica',0)],['Effects: '+pct(Sonido.vEfectos),baja('vEfectos',1)],...(ES_APP?[]:[['Full Screen',pantalla]]),['Credits',()=>creditos(()=>opciones(volver,ES_APP?2:3))],['Back',volver]]});marcar(i,true);
 }
 function creditos(volver){
-  const C=[['Music','“Colossal Boss Battle Theme”, Matthew Pablo (CC-BY 3.0, matthewpablo.com)<br>“Final Confrontation”, tcarisland (CC-BY 4.0)<br>“Fantasy Choir 3”, cesisco<br>“Cathedral”, Umplix'],['Drums','Audio by Tera Mangala (Didier Poglio), store.teramangala.com (CC-BY 4.0)'],['Sound effects','StarNinjas, qubodup, Independent.nu, Ben Jaszczak, Brian Nelson, rubberduck, artisticdude, IgnasD, bart, themightyglider, AntumDeluge, SketchMan3, pauliuw, trazzz123, HaelDB, cicifyre, Nocturnal_Vanguard, Sorth, kurt and SpringySpringo, on OpenGameArt.org'],['Animation','Motion capture from Mixamo (Adobe)'],['Software','three.js']];
+  const C=[['Music','“The Summoning”, “Hour Of The Witch”, “Eyes In The Void” and “Balefire”, Scott Buckley (CC-BY 4.0, www.scottbuckley.com.au)<br>“Fantasy Choir 3”, cesisco<br>“Cathedral”, Umplix'],['Drums','Audio by Tera Mangala (Didier Poglio), store.teramangala.com (CC-BY 4.0)'],['Sound effects','StarNinjas, qubodup, Independent.nu, Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, rubberduck, artisticdude, IgnasD, bart, themightyglider, AntumDeluge, SketchMan3, pauliuw, trazzz123, HaelDB, cicifyre, Nocturnal_Vanguard, Sorth and SpringySpringo, on OpenGameArt.org'],['Animation','Motion capture from Mixamo (Adobe)'],['Font','Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida (SIL Open Font License 1.1)'],['Software','three.js']];
   abrir('creditos',{titulo:'Credits',clase:'ayuda',atras:volver,items:[['Back',volver]],html:`<dl class="cred">${C.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="nota">${ES_APP||EXE?'CC-BY licenses: creativecommons.org/licenses/by/3.0 and /by/4.0':'Full licenses and links are in CREDITS.txt.'}</p>`});
 }
 function pantalla(){if(EXE)return EXE.postMessage('pantalla');Tactil.sinPantalla=!!document.fullscreenElement;document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>aviso('Press F11 for full screen'))}
@@ -165,7 +164,7 @@ function eventos(){
       case'proyectil':Sonido.proyectil(f,e.tipo);if(e.tipo==='bala'){disparo(e.i,f);break}if(e.tipo==='glifo'){fx.glifos(e.x,e.y,4,1,COL.runa2);fx.destello(e.x,e.y,1,COL.runa.map(v=>v*.4),.2,texAro);break}if(e.tipo!=='onda')break;fx.rescoldos(f.x+f.cara*.8,.6,16);fx.grieta(f.x+f.cara*.9,.75,[5,1.4,.2],2.6);break;
       case'choque':{const el=e.tipos.includes('onda')?'fuego':e.tipos.includes('glifo')?'runa':'veneno';fx.golpe({...e,el,heavy:true,dir:1});Sonido.golpe({...e,i:0,de:1,heavy:true,el,g:{golpesEn:1}})}esc.onda(e.x,1,.8,.45);esc.sacudir(.06);break;
       case'finProyectil':if(e.tipo==='glifo'){fx.glifos(e.x,e.y,3);fx.chispas(e.x,e.y,1,COL.runa,10,3);break}if(e.tipo==='bala'){fx.chispas(e.x,e.y,1,COL.veneno,6,3);break}if(e.tipo!=='onda')break;Sonido.apaga(e.x);for(let i=0;i<14;i++)fx.llama(e.x+az(-.2,.2),az(.1,.9),az(-.6,.6),az(.5,2));break;
-      case'disparo':Sonido.pistola(f,.7);disparo(e.i,f,true);esc.sacudir(.04);break;
+      case'disparo':Sonido.pistola(f,.8);disparo(e.i,f,true);esc.sacudir(.04);break;
       case'runa':Sonido.runa(f.x,e.n);if(e.n===3){rotulo(e.i,'Word complete');fx.aro(f.x,3,COL.runa)}J.act[e.i].destella(COLG.runa,.4);break;
       case'potente':fx.glifos(f.x,1.4,9,1.2,COL.runa2,2.2);fx.aro(f.x,4,COL.runa);J.act[e.i].destella(COLG.runa,1);Sonido.potente(f);break;
       case'brota':fx.columna(e.x,e.pot?1.45:1);Sonido.brota(e.x);esc.onda(e.x,.8,.7,.4);esc.sacudir(e.pot?.08:.05);break;
@@ -227,7 +226,7 @@ function cuadro(dt){
     if(J.estado==='intro')camIntro(dt);else esc.camara(['titulo','opciones','creditos','espera'].includes(J.estado)?{x:Math.sin(t*.12)*.5,y:1.15,d:6.9,look:1.72,r:2}:{x:0,y:1.45,d:6.6,look:J.estado==='arena'?1:1.3,r:4},dt);esc.osc*=.9;esc.dibujar(dt);
   }
   Sonido.cx=esc.cx;const S=J.sim;
-  Sonido.mezcla(dt,J.estado==='espera'?'':J.estado==='fin'?'final':S?J.arena==='fuego'?'catedral':'bosque':'titulo',!S||J.estado==='fin'?1:J.estado!=='pelea'?.4:S.pausaSup>0?.25:S.fase==='ko'?.4:1,J.arena);
+  Sonido.mezcla(dt,J.estado==='espera'?'':J.estado==='fin'?'final':S?TEMAS[J.arena]:'titulo',!S||J.estado==='fin'?1:J.estado!=='pelea'?.4:S.pausaSup>0?.25:S.fase==='ko'?.4:1,J.arena);
   $('son').hidden=Sonido.listo||!!S||J.estado==='espera';
 }
 function bucle(ms){requestAnimationFrame(bucle);const c=ms-J.ant;J.ant=ms;if(document.hidden)return;cuadro(Math.min(.05,c/1000));esc.calidad(c)}
@@ -240,10 +239,10 @@ function arrancar(){
   addEventListener('blur',pausa);document.addEventListener('visibilitychange',()=>{if(document.hidden){pausa();Sonido.callar()}else Sonido.volver()});
   addEventListener('gamepadconnected',e=>aviso('Controller connected'));addEventListener('gamepaddisconnected',()=>{aviso('Controller disconnected');pausa()});
   // Se dibuja todo una vez detrás de la carga: así la portada y la primera pelea no se traban
-  for(const[l,a,b]of[['hielo','vaelen','astrid'],['fuego','kaelor','vornak']]){J.arena=l;vitrina(a,b);esc.dibujar(.016)}
+  for(const[l,a,b]of[...(LIGERO?[]:[['runa','kaelor','vornak'],['peste','kaelor','vornak']]),['hielo','vaelen','astrid'],['fuego','kaelor','vornak']]){J.arena=l;vitrina(a,b);esc.dibujar(.016)}
   esc.fx.estalla=(f,c)=>{esc.onda(f.x+f.cara,1,1.4,.7);esc.fogonazo({kaelor:[1,.6,.3],vornak:[.6,.88,1],vaelen:[.72,.55,1],astrid:[.62,1,.45]}[f.tipo],.32);esc.sacudir(.12);esc.ab=.005};
   // Un botón para empezar: el navegador no deja sonar nada antes de eso
   J.estado='espera';$('carga').innerHTML='<button type="button">'+(Tactil.on?'Tap to start':'Press any button to start')+'</button>';
   if(!J.manual)requestAnimationFrame(ms=>{J.ant=ms;bucle(ms)});
 }
-Promise.all([figurasListas,Sonido.preparar(),...cargas,document.fonts.load('40px Fell').catch(()=>{})]).then(()=>setTimeout(arrancar,60));
+Promise.all([figurasListas,Sonido.preparar(),...cargas,document.fonts.load('40px Gotica').catch(()=>{})]).then(()=>setTimeout(arrancar,60));

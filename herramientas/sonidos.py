@@ -26,6 +26,15 @@ def recorta(a,ini=None,dur=None,nivel=.16):
     a*=nivel/(oido(a)+1e-9);q=np.abs(a).max()
     if q>.97:a=np.tanh(a/q*min(q,1.6))/np.tanh(min(q,1.6))*.97 # aprieta los picos en vez de cortarlos
     return a
+def filtra(a,fc,alto=False):
+    """Quita los agudos por encima de fc (o los graves por debajo, si alto)."""
+    f=np.fft.rfftfreq(len(a),1/SR)+1e-6;x=(fc/f if alto else f/fc)**4;return np.fft.irfft(np.fft.rfft(a)/np.sqrt(1+x),len(a)).astype(np.float32)
+def tiro(a,cuerpo):
+    """Disparo: el chasquido de una pistola de verdad con el golpe grave de un rifle debajo y la cola recortada."""
+    def pega(x,d):p=np.abs(x).max();i=max(0,int(np.argmax(np.abs(x)>p*.2))-int(.002*SR));return np.pad(x[i:i+int(d*SR)],(0,max(0,int(d*SR)-len(x)+i)))/p
+    a=pega(filtra(a,45,True),1.1);b=pega(filtra(filtra(cuerpo,35,True),320),1.1);t=np.arange(len(a))/SR
+    def llena(x,d):n=int(.012*SR);e=np.sqrt(np.convolve(x*x,np.ones(n)/n,'same'))+.004;return np.tanh(1.5*x/e**.75)*np.exp(-t/d) # levanta la cola, que en campo abierto se pierde
+    x=llena(a,.2)+.8*llena(b,.24);return x/np.abs(x).max()*.97
 def ogg(a,q='3',ch=1,destino=None):
     d=destino or os.path.join(A,'_tmp.ogg');subprocess.run([FF,'-v','error','-y','-f','f32le','-ac',str(ch),'-ar',str(SR),'-i','-','-c:a','libvorbis','-q:a',q,'-map_metadata','-1',d],input=a.astype(np.float32).tobytes(),check=True)
     if not destino:return base64.b64encode(open(d,'rb').read()).decode()
@@ -43,8 +52,8 @@ N='Norse Sword';G={
  'acero':[('Sabre Katana Blade on Blade.wav',.44,.75),('Sabre Katana Blade on Blade.wav',1.23,.55),('Sabre Katana Blade on Blade.wav',12.26,.8),('Dagger '+N+' Blade on Blade.wav',.08,.38),('Axe Sabre Blade on Blade.wav',.96,.44),('Spear Spear Blade on Blade.wav',1.27,.9)],
  'acerof':[('Mace '+N+' Blade.wav',.58,.5),('Mace '+N+' Blade.wav',3.64,.9),('Mace '+N+' Blade.wav',5.30,.44),('Axe '+N+' Blade on Blade.wav',2.07,.68),('Spear Spear Blade on Blade.wav',3.59,1.2),('Seax '+N+' Blade on Blade.wav',6.02,1.0)],
  'cuerno':[('Axe Spear Haft on Haft.wav',.68,.6),('Axe Spear Haft on Haft.wav',1.37,.38),('Spear Spear Haft on Haft.wav',1.56,.6),('Mace Spear Haft.wav',2.98,.8),('Axe Spear Blade on haft.wav',2.12,.8)],
- 'fuego':['spell_fire_0%d.ogg'%i for i in(1,2,4,6)],
- 'llamarada':['spell_fire_03.ogg','spell_fire_05.ogg','ignition.flac'],
+ 'fuego':['spell_fire_07.ogg','spell_fire_05.ogg','flame.ogg'],
+ 'llamarada':[('ignition.flac',.28,.8),('spell_fire_05.ogg',.16,.8)],
  'prende':['flame.ogg','spell_fire_07.ogg'],
  'hielo':['LedasLuzta.ogg','LedasLuzta2.ogg','sfx100v2_glass_05.ogg','sfx100v2_glass_06.ogg'],
  'hielof':['LedasLuzta33.ogg','LedasLuzta4.ogg','LedasLuzta5.ogg'],
@@ -58,9 +67,9 @@ N='Norse Sword';G={
  'vataque':['grunt_06.ogg','grunt_09.ogg','roar_01.ogg','monster_09.ogg'],'vesfuerzo':['roar_04.ogg','roar_05.ogg','roar_06.ogg'],'vgrito':[('roar.wav',.2,2.6)],'vgrito2':[('Beast Growl 1.wav',0,1.3)],'vduele':['troll_02.ogg','troll_03.ogg','hurt_05.ogg'],'vmuere':['Dieing Beast.wav'],
  'aataque':['Type 3/attack%d.wav'%i for i in(1,2,3)],'aesfuerzo':['Type 3/attack3.wav','Type 3/jump2.wav',('female_hurt_grunts_groans_1.ogg',4.96,.5)],'agrito':[('female_hurt_grunts_groans_1.ogg',7.36,.72)],'aduele':['Type 3/damaged%d.wav'%i for i in(1,2,3)]+[('female_hurt_grunts_groans_1.ogg',3.72,.36)],'amuere':[('female_hurt_grunts_groans_1.ogg',9.38,.9),('female_hurt_grunts_groans_1.ogg',11.68,.85)],
  'eataque':[('output (1).wav',2.0,.6),('output (5).wav',.9,.6),('output (8).wav',2.7,.65)],'eesfuerzo':[('output (8).wav',.6,.95),('output (5).wav',2.4,1)],'egrito':[('output (4).wav',.5,2.6)],'eduele':[('output (1).wav',.06,.36),('output (12).wav',.06,.34),('output (3).wav',.06,.4)],'emuere':[('output (13).wav',.08,2.4)],
- 'disparo':[('Black Powder.wav',t,d) for t,d in((.12,.66),(.82,.66),(1.52,.66),(2.92,.52))],'gatillo':['shotguncock_0.wav'],'seco':['lock_01.ogg'],'vidrio':['sfx100v2_glass_0%d.ogg'%i for i in(1,2,3,4)],'pagina':['book_0%d.ogg'%i for i in(1,2,3,4)],'oscuro':['fout-02.flac','fout-01.flac',('fout-03.flac',0,1.9)],
+ 'disparo':['B_16P.wav','V_22P.wav','S_14P.wav','F_47P.wav'],'gatillo':['shotguncock_0.wav'],'seco':['lock_01.ogg'],'vidrio':['sfx100v2_glass_0%d.ogg'%i for i in(1,2,3,4)],'pagina':['book_0%d.ogg'%i for i in(1,2,3,4)],'oscuro':['fout-02.flac','fout-01.flac',('fout-03.flac',0,1.9)],
  'tambor':['01_Shaman_Low_Drum_Hit.wav'],'tambor2':['03_Shaman_Kettle_Drum.wav'],'tambor3':['08_Shaman_Double_Strike.wav'],'toque':['10_Shaman_High_Skin_Accent.wav'],
- 'fogata':['fireloop.ogg'],'viento':['whoosh.ogg'],
+ 'viento':['whoosh.ogg'],
 }
 def bucle(a,s):
     """Funde el final con el principio para que la repetición no se note."""
@@ -70,7 +79,9 @@ for g,l in G.items():
     sal[g]=[]
     for x in l:
         n,i,d=x if isinstance(x,tuple) else (x,None,None);a=lee(busca(n))
-        if g in('fogata','viento'):a=bucle(a,.6);a*=.1/(oido(a)+1e-9);a=np.clip(a,-.97,.97)
+        if g=='viento':a=bucle(a,.6);a*=.1/(oido(a)+1e-9);a=np.clip(a,-.97,.97)
+        elif g=='disparo':a=tiro(a,lee(busca('I_17P.wav')))
+        elif g in('fuego','llamarada','prende'):a=recorta(filtra(a,1300),i,.8,.11) # sin el siseo, que cansa
         else:a=recorta(a,i,d)
         sal[g].append(ogg(a));print(g,n,'%.2f s'%(len(a)/SR),'pico %.2f'%np.abs(a).max())
 open(P+'/js/sonidos.js','w',encoding='utf8',newline='\n').write('// Generado por herramientas/sonidos.py. Autores y licencias en CREDITS.txt\nconst MUESTRAS='+json.dumps(sal,separators=(',',':'))+';\n')
@@ -79,10 +90,17 @@ if len(sys.argv)>3:sys.exit()
 
 def sonoro(a):
     m=a.mean(1);n=int(SR*3);e=np.array([(m[i:i+n]**2).mean() for i in range(0,len(m)-n,n)]);return np.sqrt(np.mean(np.sort(e)[len(e)//2:]))
+def pareja(a):
+    """Acerca los pasajes suaves a los fuertes: en plena pelea lo muy bajo no se oye."""
+    n=int(SR*.5);e=np.array([(a[i:i+n]**2).mean() for i in range(0,len(a),n)]);v=np.ones(9)/9;e=np.sqrt(np.convolve(np.pad(e,4,'edge'),v,'valid'));g=np.clip(np.sqrt(np.percentile(e,80)/(e+1e-6)),.7,2)
+    return a*np.interp(np.arange(len(a)),np.arange(len(g))*n+n/2,g)[:,None].astype(np.float32)
 os.makedirs(P+'/musica',exist_ok=True)
-for n,f,ini,fin,cruce in(('titulo','Fantasy Choir 3.wav',0,88,3),('catedral','Blackmoor Colossus Loop.wav',0,None,0),('bosque','final.mp3',0,161,3),('final','cate.wav',0,71,3)):
-    a=lee(busca(f),2)[int(ini*SR):None if fin is None else int(fin*SR)]
-    if cruce:a=bucle(a,cruce)
+# nombre, archivo, trozos que se tocan seguidos (de, a), segundos de fundido. Los cortes caen donde la música se parece más.
+for n,f,trozos,cruce in(('titulo','Fantasy Choir 3.wav',[(0,88)],3),('catedral','sb_thesummoning.mp3',[(43.82,100.91),(156.5,199.96)],2.5),('bosque','HourOfTheWitch.mp3',[(73.93,192.94)],1),('archivo','EyesInTheVoid.mp3',[(48.18,223.66)],1),('plaza','Balefire.mp3',[(185.16,291.16)],1),('final','cate.wav',[(0,71)],3)):
+    m=lee(busca(f),2);a=None;k=int(cruce*SR);t=np.linspace(0,np.pi/2,k,dtype=np.float32)[:,None]
+    for i,j in trozos:b=m[int(i*SR):int(j*SR)];a=b if a is None else np.concatenate([a[:-k],a[-k:]*np.cos(t)+b[:k]*np.sin(t),b[k:]])
+    a=bucle(a,cruce)
+    if n in('catedral','bosque','archivo','plaza'):a=pareja(a)
     a=a*(.13/sonoro(a));q=np.abs(a).max()
     if q>.98:a=np.where(np.abs(a)>.8,np.sign(a)*(.8+.18*np.tanh((np.abs(a)-.8)/.18)),a)
     ogg(a,'4',2,P+'/musica/%s.ogg'%n);print(n,'%.1f s'%(len(a)/SR),'pico %.2f'%q,os.path.getsize(P+'/musica/%s.ogg'%n)//1024,'KB')

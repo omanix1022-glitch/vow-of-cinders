@@ -3,12 +3,12 @@ VOW OF CINDERS - CREDITS
 If you share the game, keep this file: several licenses require naming their authors.
 
 MUSIC
-- Cathedral of Ash: "Colossal Boss Battle Theme" (Blackmoor Colossus), by Matthew Pablo, www.matthewpablo.com
-  CC-BY 3.0 license (creativecommons.org/licenses/by/3.0). Converted to ogg.
-  opengameart.org/content/colossal-boss-battle-theme
-- Forest of the Dead Moon: "Final Confrontation", by tcarisland
-  CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Trimmed and looped.
-  opengameart.org/node/165847
+- Cathedral of Ash: 'The Summoning' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+- Forest of the Dead Moon: 'Hour Of The Witch' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+- The Sealed Archive: 'Eyes In The Void' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+- Plague Square: 'Balefire' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+  All four: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Shortened, looped, volume evened out.
+  If you post a video with this music, name it in the description.
 - Title screen: "Fantasy Choir 3", by cesisco. CC0. opengameart.org/content/fantasy-choir-3-orchestral-pieces
 - End of fight: "Cathedral", by Umplix. CC0. opengameart.org/content/cathedral-0
 
@@ -33,10 +33,15 @@ EFFECTS (CC0, published on opengameart.org; trimmed, volume adjusted)
 - Astrid's voice: cicifyre (Female RPG Voice Starter Pack) and Nocturnal_Vanguard (Female Hurt Grunts & Groans)
 - Vaelen's voice (Ghost Voice Pack): Sorth
 - Dark magic: qubodup
-- Astrid's pistol (Gunshots, Black Powder): kurt. Mechanism (Gun reload sounds): SpringySpringo
+- Astrid's pistol (The Free Firearm Sound Library): Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney.
+  Mechanism (Gun reload sounds): SpringySpringo
 
 ANIMATION
 - Motion capture: Mixamo (Adobe)
+
+FONT
+- Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida
+  SIL Open Font License 1.1, full text in fonts/OFL.txt. Renamed, reduced to Latin characters and converted to woff2.
 
 SOFTWARE
 - three.js, MIT license

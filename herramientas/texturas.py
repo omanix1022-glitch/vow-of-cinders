@@ -141,4 +141,87 @@ def bosque(base,alto,paso,col,nie):
         xx+=paso*az.uniform(.5,1.5)
     g.rectangle([0,base,W,H],fill=255);m=np.asarray(im.filter(ImageFilter.GaussianBlur(.7)))/255.;global c;k=np.array(col,float)+np.clip((y-base+alto*.8)/(alto*1.3),0,1)[...,None]*np.array(nie,float);c=c*(1-m[...,None])+k*m[...,None]
 bosque(720,95,17,(19,37,47),(38,60,70));bosque(790,170,34,(12,25,33),(34,56,66));ban=suave(560,760,y)*suave(.0,1.6,nb(2.2,2,60,2.2,.5)+.4)*.4;c=c*(1-ban[...,None])+np.array([74,112,126])*ban[...,None];guarda('cielo',c/255,88)
+
+# ===== Archivo Sellado y Plaza de la Peste: azar propio, para que tocar esto no cambie las de arriba
+az=np.random.default_rng(11)
+# --- adoquines con charcos
+d,id,k=sillares([1]*15,[13,14,12,14,13,14,12,13,14,13,12,14,13,14,13],.0035,.0032);tono=az.random(k);fino=ruido(1.1,20,500);med=ruido(1.8,3,200)
+borde=suave(-.004,.019,d+med*.0025);h=np.sqrt(borde)*.5+tono[id]*.13+med*.035+fino*.012;agua=suave(.55,.95,ruido(2.3,1,14)-tono[id]*.35-borde*.2);t=np.clip(.42+(tono[id]-.5)*.55+med*.09+fino*.04,0,1)
+c=color(t,(38,38,32),(84,82,70),(138,134,116));mus=suave(.4,0,borde)*suave(-.4,1.2,ruido(2,1,20));c*=(1-suave(.35,0,borde)*.6)[...,None];c=c*(1-mus[...,None]*.7)+np.array([48,58,26])*mus[...,None]*.7
+c*=(1-agua*.62)[...,None];h=h*(1-agua)+.42*agua;material('adoquin',c,h,np.clip(.62+(1-borde)*.25+fino*.05-agua*.58,.05,1),7)
+# --- tablas viejas (la veta sube)
+n=6;w=ruido(2.2,1,20)*.0016;xx=(X+w)*n;ip=np.floor(xx).astype(int)%n;fx=xx%1;tt=az.random(n);v=ruido(1.6,2,300,ex=.35,ey=6.);v2=ruido(1.2,20,500,ex=.4,ey=9.);bd=np.minimum(fx,1-fx);junta=suave(.0,.045,bd)
+nudo=np.zeros((N,N))
+for i in range(9):
+    cx,cy=(az.integers(n)+az.uniform(.3,.7))/n,az.random();e=np.hypot((X-cx)*30,((Y-cy+.5)%1-.5)*13);nudo=np.maximum(nudo,np.exp(-e*e));v+=np.sin(e*7)*np.exp(-e*.55)*1.1
+raja=suave(1.5,2.3,ruido(1.6,4,300,ex=.3,ey=8.));h=junta*.45+tt[ip]*.12+v*.045+v2*.022-raja*.2-nudo*.05
+t=np.clip(.45+(tt[ip]-.5)*.4+v*.12+v2*.06,0,1);c=color(t,(34,27,21),(86,69,53),(142,120,95))*((1-raja*.6)*(1-nudo*.45)*(.35+.65*junta))[...,None]
+for i in range(n):
+    for y0 in(.06,.56):
+        for q in(.25,.75):e=np.hypot(X-(i+q)/n,Y-y0);m=suave(.0062,.0045,e);c=c*(1-m[...,None])+np.array([30,26,24])*m[...,None];h+=m*.12
+MIL=((768,768),(384,384))
+def mediana(nom,col,h,rug,k,ao=2):guarda(nom,col/255*oclusion(h,ao)[...,None],82,MIL[0]);guarda(nom+'_n',normal(h,k),86,MIL[0]);guarda(nom+'_r',rug,78,MIL[1],'L')
+mediana('tablas',c,h,np.clip(.8+v2*.05-t*.12,.4,1),5)
+# --- revoque enfermo: manchas, chorreras y ladrillo a la vista
+d,id,k=sillares([1]*18,[9]*18,.003,.002);tono=az.random(k);med=ruido(1.8,3,200);fino=ruido(1,30,500);cae=suave(.95,1.12,ruido(1.9,2,90));gr=grietas(4,.02,.2);br=suave(-.001,.006,d);hl=br*.25+tono[id]*.06+fino*.02;hy=.62+med*.03+fino*.008-gr*.12
+cl=color(np.clip(tono[id]*.8+med*.1,0,1),(58,36,28),(98,62,46),(120,86,66))*(.4+.6*br)[...,None];cy=color(np.clip(.55+ruido(2,1,60)*.17+fino*.03,0,1),(92,86,64),(146,138,108),(186,178,146))
+cho=suave(.1,1.9,ruido(1.7,2,200,ex=.12,ey=4.))*suave(-1,1.5,ruido(2,1,8));cy*=(1-cho*.55)[...,None];moho=suave(.7,2,ruido(2,1,50))[...,None]*.5;cy=cy*(1-moho)+np.array([62,70,36])*moho;cy*=(1-gr*.55)[...,None]
+c=cy*(1-cae[...,None])+cl*cae[...,None];mediana('revoque',c,hy*(1-cae)+hl*cae,np.clip(.88+fino*.03,.4,1),5)
+# --- tejas de pizarra en hiladas
+f=12;m=10;yy=Y*f;iy=np.floor(yy).astype(int)%f;fy=yy%1;xx=X*m+(iy%2)*.5;ix=np.floor(xx).astype(int)%m;fx=xx%1;t0=az.random((f,m))[iy,ix];lar=.86+.14*az.random((f,m))[iy,ix]-.2*(np.abs(fx-.5)*2)**4;fuera=fy>lar
+j=suave(0,.05,np.minimum(fx,1-fx));med=ruido(1.8,3,250);h=np.where(fuera,.05,(.25+fy*.55)*(.55+.45*j)+(t0-.5)*.16)+med*.025;t=np.clip(.4+(t0-.5)*.6+med*.1,0,1);c=color(t,(30,32,30),(66,70,66),(112,114,104))*((.3+.7*j)*np.where(fuera,.3,1))[...,None]
+mus=suave(.5,1.7,ruido(2,1,60)+fy*.4);c=c*(1-mus[...,None]*.65)+np.array([66,76,32])*mus[...,None]*.65;mediana('tejas',c,h,np.clip(.72+mus*.2+med*.05,.3,1),6)
+# --- lomos de libros: 16 columnas y 2 filas; las dos últimas son hojas y tapa
+im=Image.new('RGB',(N,N));al=Image.new('L',(N,N),90);g=ImageDraw.Draw(im);ga=ImageDraw.Draw(al);PIEL=[(74,26,24),(28,52,56),(66,44,28),(30,28,32),(96,74,46),(52,34,66),(44,56,40),(112,96,70),(88,42,22),(34,40,62)];LATON=(176,136,66);mezcla=lambda c,k:tuple(int(min(255,v*k)) for v in c)
+for q in range(32):
+    x0,y0=(q%16)*64,(q//16)*512
+    if q==30:
+        for i in range(0,64,2):s=int(az.integers(-34,20));g.rectangle([x0+i,y0,x0+i+1,y0+511],fill=(150+s,134+s,102+s));ga.rectangle([x0+i,y0,x0+i+1,y0+511],fill=90+s)
+        continue
+    p=mezcla(PIEL[int(az.integers(len(PIEL)))],az.uniform(.75,1.2));g.rectangle([x0,y0,x0+63,y0+511],fill=p)
+    if q==31:continue
+    n=int(az.integers(3,6));ys=[int(512*(i+.9)/(n+.8)) for i in range(n)];osc=mezcla(p,.55);oro=LATON if az.random()<.75 else mezcla(p,1.7)
+    for yb in ys:
+        g.rectangle([x0,y0+yb-7,x0+63,y0+yb+7],fill=mezcla(p,1.15));ga.rectangle([x0,y0+yb-7,x0+63,y0+yb+7],fill=190)
+        for s in(-12,12):g.line([x0,y0+yb+s,x0+63,y0+yb+s],fill=oro,width=2)
+        g.line([x0,y0+yb+8,x0+63,y0+yb+8],fill=osc,width=2)
+    for y1 in(6,498):g.rectangle([x0,y0+y1,x0+63,y0+y1+6],fill=oro if az.random()<.6 else osc)
+    a0,b0=ys[0]+22,ys[1]-22 # título en runas
+    if az.random()<.55:g.rectangle([x0+7,y0+a0,x0+56,y0+b0],fill=osc,outline=oro,width=2)
+    for yr in range(a0+10,b0-14,22):g.line([x0+32,y0+yr,x0+32,y0+yr+14],fill=oro,width=3);g.line([(x0+int(az.integers(18,46)),y0+yr+int(az.integers(0,14))) for _ in range(3)],fill=oro,width=3)
+    for i in range(1,n-1):
+        cy=y0+(ys[i]+ys[i+1])//2;r=int(az.integers(6,13));cx=x0+32
+        if az.random()<.5:g.ellipse([cx-r,cy-r,cx+r,cy+r],outline=oro,width=3)
+        else:g.polygon([(cx,cy-r-4),(cx+r,cy),(cx,cy+r+4),(cx-r,cy)],outline=oro)
+c=np.asarray(im).astype(float);h=np.asarray(al.filter(ImageFilter.GaussianBlur(3)))/255.;med=ruido(1.7,3,300);fino=ruido(1,40,500);gas=suave(.7,1.9,med);c=c*(.82+med*.13+fino*.05)[...,None]+gas[...,None]*np.array([34,26,18]);bx=np.minimum((X*16)%1,1-(X*16)%1);c*=(.45+.55*suave(0,.16,bx))[...,None]
+mediana('lomos',c,h+med*.02+fino*.008,np.clip(.72+gas*.2-suave(120,190,c.max(-1))*.3,.25,1),5,0)
+# --- cielo de la peste: sol enfermo tras el humo, tejados torcidos y la torre del reloj
+W,H=2048,1024;y,x=np.mgrid[0:H,0:W].astype(float);LX,LY=1120,470;dl=np.hypot((x-LX)*.8,y-LY);dr=np.hypot(x-LX,y-LY);c=color(y/H,(20,24,17),(44,48,28),(92,92,46),(150,138,66),(128,112,56),(90,80,44));luz=np.exp(-dl/230)
+nub=nb(2.1,2,300,1.8,.55)+nb(1.8,6,400,1.3,.7)*.35;c+=(luz*.75)[...,None]*np.array([190,190,92]);sol=suave(62,55,dr+nb(1.8,3,60,1,1)*1.5)[...,None]*.85;c=c*(1-sol)+np.array([252,244,176])*sol
+n1=suave(-.1,1.8,nub)*suave(620,260,y);c=c*(1-n1[...,None]*.78)+(np.array([30,34,24])+np.array([170,164,80])*(luz*.9)[...,None])*n1[...,None]*.78
+def humo(x0,y0,ancho):
+    global c;s=np.clip((y0-y)/y0,0,1);eje=x0+s*260+np.sin(s*7+x0)*26*s;m=(np.exp(-((x-eje)/(ancho*(.25+s*2.6)))**2)*suave(0,.03,s)*suave(1,.45,s)*(.55+.4*nub.clip(-1,1.2)))[...,None]*.8;c=c*(1-m)+np.array([34,37,24])*m
+def pueblo(base,e,col,nie,luces,torre=None):
+    global c;im=Image.new('L',(W,H),0);g=ImageDraw.Draw(im);g.rectangle([0,base-22*e,W,H],fill=255);L=Image.new('L',(W,H),0);gl=ImageDraw.Draw(L);x0=-40.
+    while x0<W+40:
+        w=az.uniform(46,92)*e;hh=az.uniform(50,130)*e;inc=az.uniform(-9,9)*e;yb=base-hh;pico=w*az.uniform(.7,1.35)
+        g.polygon([(x0,H),(x0+inc,yb),(x0+w+inc,yb),(x0+w,H)],fill=255);g.polygon([(x0+inc-7*e,yb+3),(x0+w*az.uniform(.35,.65)+inc*2,yb-pico),(x0+w+inc+7*e,yb+3)],fill=255)
+        if az.random()<.6:cx=x0+w*az.uniform(.15,.8)+inc;g.rectangle([cx,yb-pico*.8,cx+8*e,yb],fill=255)
+        if az.random()<.2:g.polygon([(x0+w*.3,yb-pico*.4),(x0+w*.5+inc*3,yb-pico-az.uniform(60,150)*e),(x0+w*.7,yb-pico*.4)],fill=255)
+        for i in range(3):
+            if az.random()<luces:wx,wy=x0+w*az.uniform(.2,.75)+inc,yb+hh*az.uniform(.15,.8);gl.rectangle([wx,wy,wx+5*e,wy+9*e],fill=int(az.uniform(120,255)))
+        x0+=w*az.uniform(.72,1.05)
+    if torre:
+        cx,yt,a=torre;g.polygon([(cx-a,H),(cx-a*.92,yt),(cx+a*.92,yt),(cx+a,H)],fill=255);g.rectangle([cx-a*1.18,yt-10,cx+a*1.18,yt+8],fill=255);g.rectangle([cx-a*1.05,yt+a*2.5,cx+a*1.05,yt+a*2.5+9],fill=255);g.line([cx+a*.12,yt-a*5.1,cx+a*.12,yt-a*4.4],fill=255,width=4)
+        g.polygon([(cx-a*1.1,yt-8),(cx-a*.5,yt-a*1.5),(cx+a*.12,yt-a*4.6),(cx+a*.55,yt-a*1.5),(cx+a*1.1,yt-8)],fill=255)
+        for s in(-1,1):g.polygon([(cx+s*a*1.18-9,yt),(cx+s*a*1.18,yt-a*1.3),(cx+s*a*1.18+9,yt)],fill=255)
+        for t in(-.6,0,.6):g.ellipse([cx+t*a-a*.17,yt+a*2.75,cx+t*a+a*.17,yt+a*3.6],fill=0)
+    m=(np.asarray(im.filter(ImageFilter.GaussianBlur(.8)))/255.)[...,None];k=np.array(col,float)+np.clip((y-base+150*e)/(260*e),0,1)[...,None]*np.array(nie,float);c=c*(1-m)+k*m;l=lambda r:(np.asarray(L.filter(ImageFilter.GaussianBlur(r)))/255.)[...,None];c+=l(1)*np.array([190,220,80])+l(9)*np.array([90,120,40])
+    if torre: # esfera del reloj
+        cy=yt+a*1.25;e=np.hypot(x-cx,y-cy);r=a*.74;es=suave(r,r-2,e)[...,None];an=np.arctan2(y-cy,x-cx);ma=(np.abs(((an/6.2832*12)%1)-.5)>.42)&(e>r*.72)&(e<r*.93);c=c*(1-es)+np.array([226,226,132])*(1-.35*(e/r))[...,None]*es;c[ma|((e>r*.95)&(e<r*1.12))]=(20,24,16)
+        q=Image.new('L',(W,H),0);gq=ImageDraw.Draw(q);gq.line([cx,cy,cx-r*.42,cy-r*.3],fill=255,width=6);gq.line([cx,cy,cx+r*.1,cy-r*.8],fill=255,width=4);qq=(np.asarray(q)/255.)[...,None];c=c*(1-qq)+np.array([16,18,12])*qq;c+=np.exp(-np.maximum(0,e-r)/55)[...,None]*(1-es)*np.array([52,58,22])
+pueblo(690,.62,(92,90,50),(44,40,20),0);humo(560,640,46);humo(1540,650,60);pueblo(735,.9,(54,56,34),(56,54,28),.12,(865,372,58));humo(300,700,60);humo(1900,680,50);pueblo(820,1.25,(27,31,21),(48,48,26),.3)
+im=Image.new('L',(W,H),0);g=ImageDraw.Draw(im) # cuervos
+for i in range(34):cx,cy,s,a=az.uniform(500,1700),az.uniform(140,520),az.uniform(3,10),az.uniform(-.4,.5);g.line([(cx-s*1.6,cy-s*a),(cx-s*.6,cy-s*.7),(cx,cy),(cx+s*.7,cy-s*.7),(cx+s*1.6,cy-s*a*.5)],fill=255,width=max(1,int(s*.32)))
+q=(np.asarray(im.filter(ImageFilter.GaussianBlur(.6)))/255.)[...,None];c=c*(1-q)+np.array([16,18,12])*q;ban=(suave(600,830,y)*suave(-.2,1.6,nb(2.2,2,60,2.2,.5)+.4)*.5)[...,None];c=c*(1-ban)+np.array([120,116,62])*ban;guarda('cieloplaga',c/255,86)
 open(os.path.join(RAIZ,'js','texturas.js'),'w',encoding='utf8').write('// Generado por herramientas/texturas.py\nconst TEXTURAS='+json.dumps(SAL)+';\n')
