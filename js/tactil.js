@@ -1,7 +1,7 @@
 // Controles en la pantalla para teléfonos y tabletas: palanca a la izquierda y botones a la derecha.
 // Se esconden solos si hay un mando conectado o si se usa el teclado.
 
-const LIGERO=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),ES_APP=/JuramentoApp/.test(navigator.userAgent);
+const LIGERO=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),ES_APP=/JuramentoApp/.test(navigator.userAgent),EXE=window.chrome&&chrome.webview; // EXE: la ventana de Oathbreakers.exe
 const Tactil={
   on:matchMedia('(hover:none) and (pointer:coarse)').matches,dedos:new Map(),dir:{x:0,y:0},pide:'',ve:null,sinPantalla:false,
   // En un duelo con un solo mando, el mando es el jugador 1 y la pantalla el 2
@@ -10,7 +10,7 @@ const Tactil={
   iniciar(){
     const T=this.el=$('tactil');this.base=T.querySelector('.palanca');this.bola=this.base.firstElementChild;this.bot=[...T.querySelectorAll('[data-b]')];
     addEventListener('pointerdown',e=>{if(e.pointerType==='touch')this.on=true},true);
-    addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;Sonido.despertar();if(!ES_APP&&!this.sinPantalla&&!document.fullscreenElement)this.pantalla()});
+    addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;Sonido.despertar();if(!ES_APP&&!EXE&&!this.sinPantalla&&!document.fullscreenElement)this.pantalla()});
     addEventListener('keydown',e=>{if(TECLAS.some(m=>Object.values(m).some(l=>l.includes(e.code))))this.on=false});
     addEventListener('contextmenu',e=>{if(this.on)e.preventDefault()});addEventListener('resize',()=>this.medir());
     T.addEventListener('pointerdown',e=>{e.preventDefault();const m=e.target.closest('[data-m]');if(m){Entrada.menuP[0].add(m.dataset.m);return}

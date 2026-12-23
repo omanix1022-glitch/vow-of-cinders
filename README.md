@@ -4,8 +4,9 @@ A 2.5D fighting game with a dark fantasy look. Four fighters (Kaelor, Vornak, Va
 
 ## Play
 
-- **PC:** download the project (Code → Download ZIP), extract it and double-click `jugar.html`. Nothing to install, no internet needed.
+- **Windows 10 or 11:** download `Oathbreakers.exe` from the Releases page and double-click it. Nothing to install. F11 switches between full screen and a window.
 - **Android 8 or newer:** install `Oathbreakers.apk` from the Releases page. It has on-screen controls.
+- **From the source:** double-click `jugar.html` to play in the browser, no internet needed.
 
 ## Controls
 
@@ -18,11 +19,12 @@ A 2.5D fighting game with a dark fantasy look. Four fighters (Kaelor, Vornak, Va
 
 Hold back to block, and tap forward or back twice to dash. Each fighter's special moves are listed in the game under **Moves and Controls**.
 
-## Build the Android app
+## Build
 
-With Python and Android Studio installed on Windows:
+With Python on Windows. The Android app also needs Android Studio.
 
 ```
+python herramientas/windows.py
 python herramientas/android.py
 ```
 

@@ -1,5 +1,7 @@
 # Originales de Mixamo y modelos sin convertir: pesan mucho y Mixamo no permite repartirlos sueltos
 referencias/
-# La app se descarga desde Releases
+# El juego ya armado se descarga desde Releases
 *.apk
+*.exe
+*.nupkg
 __pycache__/

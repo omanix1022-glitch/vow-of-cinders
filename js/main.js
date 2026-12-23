@@ -67,7 +67,7 @@ function camIntro(dt){
   esc.camara(o,dt,J.toma<3);
 }
 
-function titulo(){$('carga')?.remove();$('intro').hidden=true;$('intro').innerHTML='';J.arena='fuego';vitrina('kaelor','vornak');abrir('titulo',{titulo:LOGO,clase:'titulo',items:[['Versus CPU',()=>{Entreno.activo=false;dificultad()}],['Two-Player Duel',()=>{if(Tactil.on&&!Entrada.mandos[0]&&!Entrada.mandos[1])return aviso('Connect a Bluetooth controller to play with two people');Entreno.activo=J.cpu=false;elige()}],['Training',()=>{Entreno.activo=J.cpu=true;elige()}],['Moves and Controls',()=>ayuda(titulo)],['Options',()=>opciones(titulo)]]});}
+function titulo(){$('carga')?.remove();$('intro').hidden=true;$('intro').innerHTML='';J.arena='fuego';vitrina('kaelor','vornak');abrir('titulo',{titulo:LOGO,clase:'titulo',items:[['Versus CPU',()=>{Entreno.activo=false;dificultad()}],['Two-Player Duel',()=>{if(Tactil.on&&!Entrada.mandos[0]&&!Entrada.mandos[1])return aviso('Connect a Bluetooth controller to play with two people');Entreno.activo=J.cpu=false;elige()}],['Training',()=>{Entreno.activo=J.cpu=true;elige()}],['Moves and Controls',()=>ayuda(titulo)],['Options',()=>opciones(titulo)],...(EXE?[['Quit Game',()=>EXE.postMessage('salir')]]:[])]});}
 const NIVEL_V=[1,.8,.6,.4,.2,0],pct=v=>v?Math.round(v*100)+'%':'off';
 function opciones(volver,i=0){
   const baja=(k,n)=>()=>{Sonido[k]=NIVEL_V[(NIVEL_V.findIndex(v=>Math.abs(v-Sonido[k])<.05)+1)%6];Sonido.guardar();opciones(volver,n)};
@@ -75,9 +75,9 @@ function opciones(volver,i=0){
 }
 function creditos(volver){
   const C=[['Music','“Colossal Boss Battle Theme”, Matthew Pablo (CC-BY 3.0, matthewpablo.com)<br>“Final Confrontation”, tcarisland (CC-BY 4.0)<br>“Fantasy Choir 3”, cesisco<br>“Cathedral”, Umplix'],['Drums','Audio by Tera Mangala (Didier Poglio), store.teramangala.com (CC-BY 4.0)'],['Sound effects','StarNinjas, qubodup, Independent.nu, Ben Jaszczak, Brian Nelson, rubberduck, artisticdude, IgnasD, bart, themightyglider, AntumDeluge, SketchMan3, pauliuw, trazzz123, HaelDB, cicifyre, Nocturnal_Vanguard, Sorth, kurt and SpringySpringo, on OpenGameArt.org'],['Animation','Motion capture from Mixamo (Adobe)'],['Software','three.js']];
-  abrir('creditos',{titulo:'Credits',clase:'ayuda',atras:volver,items:[['Back',volver]],html:`<dl class="cred">${C.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="nota">${ES_APP?'CC-BY licenses: creativecommons.org/licenses/by/3.0 and /by/4.0':'Full licenses and links are in CREDITS.txt.'}</p>`});
+  abrir('creditos',{titulo:'Credits',clase:'ayuda',atras:volver,items:[['Back',volver]],html:`<dl class="cred">${C.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="nota">${ES_APP||EXE?'CC-BY licenses: creativecommons.org/licenses/by/3.0 and /by/4.0':'Full licenses and links are in CREDITS.txt.'}</p>`});
 }
-function pantalla(){Tactil.sinPantalla=!!document.fullscreenElement;document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>aviso('Press F11 for full screen'))}
+function pantalla(){if(EXE)return EXE.postMessage('pantalla');Tactil.sinPantalla=!!document.fullscreenElement;document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>aviso('Press F11 for full screen'))}
 const equipo=i=>Entrada.mandos[i]||J.cpu&&Entrada.mandos[1]?'Controller':Tactil.on?'Touch':'Keyboard';
 const quien=i=>J.cpu?i?Entreno.activo?'Training dummy':'CPU · '+NIVELES[J.nivel].nombre:'You · '+equipo(0):`Player ${i+1} · ${equipo(i)}`;
 function dificultad(){
@@ -236,6 +236,7 @@ let esc;
 function arrancar(){
   try{esc=new Escena($('lienzo'))}catch(e){$('carga').innerHTML='<p>Your browser could not start 3D graphics. Open the game in Chrome or Edge and check that hardware acceleration is turned on.</p>';return}
   Entrada.iniciar();Tactil.iniciar();for(const ev of['keydown','pointerdown'])addEventListener(ev,e=>{Sonido.despertar();if(!e.key||!/^(F\d+|Control|Alt|Shift|Meta|Tab|AudioVolume.*)$/.test(e.key))J.toque=J.estado==='espera'||J.estado==='intro'});
+  if(EXE)addEventListener('keydown',e=>{if(e.code==='F11'&&!e.repeat)pantalla()});
   addEventListener('blur',pausa);document.addEventListener('visibilitychange',()=>{if(document.hidden){pausa();Sonido.callar()}else Sonido.volver()});
   addEventListener('gamepadconnected',e=>aviso('Controller connected'));addEventListener('gamepaddisconnected',()=>{aviso('Controller disconnected');pausa()});
   // Se dibuja todo una vez detrás de la carga: así la portada y la primera pelea no se traban
