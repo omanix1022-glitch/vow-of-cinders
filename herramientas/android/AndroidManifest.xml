@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.ultimojuramento.juego">
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+  <uses-feature android:name="android.hardware.gamepad" android:required="false"/>
+  <application android:label="Oathbreakers" android:icon="@mipmap/icono" android:theme="@style/Juego" android:appCategory="game" android:allowBackup="true">
+    <activity android:name=".Juego" android:exported="true" android:screenOrientation="sensorLandscape" android:launchMode="singleTask"
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode|fontScale|layoutDirection|locale">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

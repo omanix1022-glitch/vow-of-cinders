@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="tinta">#0d0c0c</color>
+  <style name="Juego" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/tinta</item><item name="android:colorBackground">@color/tinta</item><item name="android:windowFullscreen">true</item></style>
+</resources>

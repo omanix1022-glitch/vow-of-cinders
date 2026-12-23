@@ -1,0 +1,42 @@
+OATHBREAKERS - CREDITS
+
+If you share the game, keep this file: several licenses require naming their authors.
+
+MUSIC
+- Cathedral of Ash: "Colossal Boss Battle Theme" (Blackmoor Colossus), by Matthew Pablo, www.matthewpablo.com
+  CC-BY 3.0 license (creativecommons.org/licenses/by/3.0). Converted to ogg.
+  opengameart.org/content/colossal-boss-battle-theme
+- Forest of the Dead Moon: "Final Confrontation", by tcarisland
+  CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Trimmed and looped.
+  opengameart.org/node/165847
+- Title screen: "Fantasy Choir 3", by cesisco. CC0. opengameart.org/content/fantasy-choir-3-orchestral-pieces
+- End of fight: "Cathedral", by Umplix. CC0. opengameart.org/content/cathedral-0
+
+DRUMS
+- Audio by Tera Mangala (Didier Poglio) - https://store.teramangala.com
+  CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Trimmed, volume adjusted.
+  opengameart.org/content/10-shamanic-tribal-ritual-drum-hits-100-acoustic-one-shots-wav
+
+EFFECTS (CC0, published on opengameart.org; trimmed, volume adjusted)
+- 20 Sword Sound Effects: StarNinjas
+- Swishes, hits, impacts, wet towel and flare ignition: qubodup (Iwan Gabovitch)
+- 37 hits/punches: Independent.nu
+- Medieval weapon impacts: Ben Jaszczak and Brian Nelson
+- Metal and wood, creatures, RPG and SFX: rubberduck
+- RPG Sound Pack and Freeze Spell: artisticdude
+- Breaking ice: IgnasD
+- Ice spells: bart
+- Fire: themightyglider and AntumDeluge
+- Wind: SketchMan3
+- Beasts: pauliuw and trazzz123
+- Kaelor's voice (Male Grunt/Yelling sounds): HaelDB
+- Astrid's voice: cicifyre (Female RPG Voice Starter Pack) and Nocturnal_Vanguard (Female Hurt Grunts & Groans)
+- Vaelen's voice (Ghost Voice Pack): Sorth
+- Dark magic: qubodup
+- Astrid's pistol (Gunshots, Black Powder): kurt. Mechanism (Gun reload sounds): SpringySpringo
+
+ANIMATION
+- Motion capture: Mixamo (Adobe)
+
+SOFTWARE
+- three.js, MIT license

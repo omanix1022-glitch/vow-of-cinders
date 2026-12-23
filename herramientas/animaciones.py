@@ -1,0 +1,66 @@
+# Convierte las animaciones de Mixamo (referencias/*-animations/*.fbx) en js/movimientos3d.js
+# Uso: python herramientas/animaciones.py
+# Guarda, a 30 cuadros por segundo, cuánto gira cada hueso respecto a la pose en T; actores.js lo pasa a cada personaje.
+import os,base64,json
+import numpy as np
+import fbx
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));K=R+'/referencias/kaelor-animations/';V=R+'/referencias/vorna-animations/';G=K+'great sword '
+E=R+'/referencias/Vaelen, el Escriba sin Rostro animations/';A_=R+'/referencias/Astrid, la Sombra de la Plaga animations/pistol '
+Q=['Hips','Spine','Spine1','Spine2','Neck','Head']+[l+b for l in('Right','Left')for b in('Shoulder','Arm','ForeArm','Hand','Foot','ToeBase')]
+ESP=np.array([.8032,.5930,-.0562]) # eje de la espada dentro de la mano derecha, medido en la guardia
+# nombre: (archivo, primer cuadro, último cuadro, avance, espejo). Cuadros a 60 por segundo.
+# avance: q = quieto (se conserva el vaivén), l = quita el avance parejo (caminar), s = quita el avance suavizado
+CLIPS={
+ 'k_idle':(G+'idle (2)',0,222,'q'),'k_anda':(G+'walk',0,82,'l'),'k_atras':(G+'run',0,44,'l'),'k_corre':(G+'run (2)',0,36,'l'),
+ 'k_agacha':(G+'crouching (3)',0,110,'q'),'k_agacha2':(G+'crouching (5)',0,84,'q'),'k_levanta':(G+'crouching (2)',0,42,'s'),'k_salta':(G+'jump (2)',0,54,'q'),
+ 'k_bloquea':(G+'blocking (2)',0,58,'q'),'k_choque':(G+'impact',0,52,'q'),'k_golpe2':(G+'impact (2)',0,72,'q'),'k_golpe3':(G+'impact (3)',0,76,'q'),'k_golpe5':(G+'impact (5)',0,58,'q'),'k_golpe4':(G+'impact (4)',0,40,'q'),
+ 'k_tajo':(G+'slash',0,76,'q'),'k_tajo3':(G+'slash (3)',0,110,'q'),'k_tajo4':(G+'slash (4)',0,108,'s'),'k_tajo5':(G+'slash (5)',0,86,'q'),'k_ataque':(G+'attack',0,72,'q'),
+ 'k_salto':(G+'jump attack',0,130,'s'),'k_desliza':(G+'slide attack',0,128,'s'),'k_giro':(G+'high spin attack',0,112,'s'),
+ 'k_patada':(G+'kick',0,90,'q'),'k_patada2':(G+'kick (2)',0,104,'q'),'k_conjuro':(K+'spell cast',0,68,'q'),'k_invoca':(G+'casting',0,288,'q'),'k_poder':(G+'power up',0,210,'q'),
+ 'k_muere':(K+'two handed sword death',0,144,'s'),
+ 'v_idle':(V+'mutant breathing idle',0,240,'q'),'v_anda':(V+'mutant walking',0,84,'l'),'v_corre':(V+'mutant run',0,52,'l'),
+ 'v_puno':(V+'mutant punch',0,66,'q'),'v_zarpazo':(V+'mutant swiping',0,160,'s',1),'v_salto':(V+'mutant jump attack',0,200,'s'),'v_brinca':(V+'mutant jumping',0,190,'q'),
+ 'v_ruge':(V+'mutant roaring',0,324,'q'),'v_muere':(V+'mutant dying',0,240,'s'),
+ 'e_idle':(E+'standing idle',0,112,'q'),'e_anda':(E+'Standing Walk Forward',0,68,'l'),'e_atras':(E+'Standing Walk Back',0,72,'l'),'e_corre':(E+'Standing Sprint Forward',0,34,'l'),'e_huye':(E+'Standing Run Back',0,37,'l'),
+ 'e_agacha':(E+'Crouch Idle',0,81,'q'),'e_salta':(E+'Standing Jump',0,141,'q'),'e_bloquea':(E+'Standing Block React Large',0,80,'q'),'e_golpe':(E+'Standing React Large From Front',0,82,'s'),'e_golpe1':(E+'Standing React Small From Front',0,71,'q'),
+ 'e_mano1':(E+'Standing 1H Magic Attack 01',0,126,'q'),'e_mano2':(E+'Standing 1H Magic Attack 02',0,122,'q'),'e_mano3':(E+'Standing 1H Magic Attack 03',0,126,'q'),'e_alza':(E+'standing 1H cast spell 01',0,110,'q'),
+ 'e_brota':(E+'Standing 2H Cast Spell 01',0,130,'q'),'e_empuja':(E+'Standing 2H Magic Attack 01',0,150,'q'),'e_empuja2':(E+'Standing 2H Magic Attack 02',0,146,'q'),'e_suelo':(E+'Standing 2H Magic Area Attack 01',0,163,'q'),'e_estalla':(E+'Standing 2H Magic Area Attack 02',0,180,'q'),
+ 'a_idle':(A_+'idle',0,80,'q'),'a_anda':(A_+'walk',0,48,'l'),'a_atras':(A_+'walk backward',0,62,'l'),'a_corre':(A_+'run',0,30,'l'),'a_huye':(A_+'run backward',0,32,'l'),'a_salta':(A_+'jump',0,120,'q'),
+ 'a_rodilla':(A_+'kneeling idle',0,120,'q'),'a_baja':(A_+'stand to kneel',0,60,'q'),'a_sube':(A_+'kneel to stand',0,82,'q'),'a_lanza':(E+'Standing 1H Magic Attack 01',0,126,'q',1),
+}
+def cuat(M): # matrices -> cuaterniones xyzw, continuos en el tiempo
+    m=M.reshape(-1,3,3);t=np.stack([1+m[:,0,0]-m[:,1,1]-m[:,2,2],1-m[:,0,0]+m[:,1,1]-m[:,2,2],1-m[:,0,0]-m[:,1,1]+m[:,2,2],1+m[:,0,0]+m[:,1,1]+m[:,2,2]],1);k=t.argmax(1);q=np.zeros((len(m),4))
+    a,b,c=m[:,2,1]-m[:,1,2],m[:,0,2]-m[:,2,0],m[:,1,0]-m[:,0,1];d,e,f=m[:,1,0]+m[:,0,1],m[:,0,2]+m[:,2,0],m[:,2,1]+m[:,1,2]
+    F=np.stack([np.stack([t[:,0],d,e,a],1),np.stack([d,t[:,1],f,b],1),np.stack([e,f,t[:,2],c],1),np.stack([a,b,c,t[:,3]],1)],1);q=F[np.arange(len(m)),k];q/=np.linalg.norm(q,axis=1)[:,None]
+    for i in range(1,len(q)):
+        if q[i]@q[i-1]<0:q[i]*=-1
+    return q
+def suaviza(x,s=9):
+    n=s*3;k=np.exp(-.5*(np.arange(-n,n+1)/s)**2);k/=k.sum();return np.convolve(np.concatenate([2*x[0]-x[n:0:-1],x,2*x[-1]-x[-2:-n-2:-1]]),k,'valid')
+ref=fbx.animacion(V+'mutant breathing idle.fbx');ir=ref['nombres'].index;W0,P0=ref['W0'],ref['P0']
+u=lambda v:[round(float(x),4) for x in v/np.linalg.norm(v)]
+base={'q':Q,'cadera':round(float(P0[ir('Hips')][1]),4),'tobillo':round(float(P0[ir('LeftFoot')][1]),4),'dedo':round(float(P0[ir('LeftToeBase')][1]),4),'espada':u(W0[ir('RightHand')]@ESP),'brazo':{}}
+for l in('Right','Left'):
+    p=lambda b:P0[ir(l+b)]
+    base['brazo'][l]={'U':u(p('ForeArm')-p('Arm')),'F':u(p('Hand')-p('ForeArm')),'H':u(p('HandMiddle1')-p('Hand')),'nud':u(p('HandIndex1')-p('HandPinky1'))}
+print(base)
+M=np.diag([-1.,1,1]);otro=lambda b:b.replace('Right','#').replace('Left','Right').replace('#','Left');sal={};tot=0
+for n,c in CLIPS.items():
+    a=fbx.animacion(c[0]+'.fbx');ix=a['nombres'].index;esp=len(c)>4;i1=min(c[2],a['n']-1);fr=np.arange(c[1],i1+1,2);W,P=a['W'],a['P'].copy()
+    h=P[:,ix('Hips')];z=h[:,2]
+    if c[3]=='l':raiz=z[c[1]]+(z[i1]-z[c[1]])*(np.arange(a['n'])-c[1])/(i1-c[1]);avance=z[i1]-z[c[1]]
+    elif c[3]=='s':raiz=suaviza(z);avance=0
+    else:raiz=np.full(a['n'],z[c[1]]);avance=0
+    P[:,:,2]-=raiz[:,None]
+    if c[3]=='s':x=suaviza(h[:,0].copy(),14);P[:,:,0]-=x[:,None]
+    else:P[:,:,0]-=h[:,0].mean() if c[3]=='l' else h[c[1],0]
+    P=P[fr];W=W[fr];m=lambda b:ix(otro(b) if esp else b);mr=lambda b:ir(otro(b) if esp else b);es=np.array([-1.,1,1]) if esp else np.ones(3);S=[P[:,ix('Hips')]*es]
+    D=lambda b:(lambda d:M@d@M if esp else d)(W[:,m(b)]@W0[mr(b)].T)
+    for l in('Right','Left'):S+=[P[:,m(l+'Foot')]*es,P[:,m(l+'ToeBase')]*es]
+    pol=[D(l+'UpLeg')[:,:,2] for l in('Right','Left')]
+    ma=lambda l:P[:,ix(l+'Hand')]*.05+P[:,ix(l+'HandMiddle1')]*.95
+    dos=np.clip((.46-np.linalg.norm(ma('Right')-ma('Left'),axis=1))/.14,0,1) if c[0].startswith(K) else np.zeros(len(fr))
+    A=np.concatenate([np.concatenate(S,1)*8000,np.concatenate(pol,1)*32000,dos[:,None]*32000]+[cuat(D(b))*32000 for b in Q],1)
+    A=np.clip(np.round(A),-32767,32767).astype('<i2');tot+=A.nbytes
+    sal[n]={'i':c[1],'n':len(fr),'a':round(float(avance),4),'d':base64.b64encode(A.tobytes()).decode()};print(n,A.shape,'avance %.2f'%avance,'manos %.1f-%.1f'%(dos.min(),dos.max()),'cadera y %.2f-%.2f z %.2f-%.2f'%(S[0][:,1].min(),S[0][:,1].max(),S[0][:,2].min(),S[0][:,2].max()))
+open(R+'/js/movimientos3d.js','w',encoding='utf8').write('// Generado por herramientas/animaciones.py a partir de Mixamo. No editar a mano.\nconst MOV3D='+json.dumps({'base':base,'clips':sal},separators=(',',':'))+';\n');print('KB',tot//1024)

@@ -1,0 +1,88 @@
+"""Recorta, iguala y empaqueta los sonidos y la música.
+Uso: python -I sonidos.py <carpeta con los audios bajados> <ffmpeg> [solo-efectos]
+Escribe js/sonidos.js (efectos en base64, para que funcionen con doble clic) y musica/*.ogg."""
+import sys,os,glob,subprocess,base64,json,site
+sys.path.append(site.getusersitepackages())
+import numpy as np
+A,FF=sys.argv[1],sys.argv[2];P=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));SR=44100
+
+def busca(n):
+    r=[f for f in glob.glob(glob.escape(A)+'/**/'+glob.escape(n),recursive=True) if os.path.isfile(f)]
+    if not r:raise SystemExit('Falta '+n)
+    return r[0]
+def lee(f,ch=1):
+    a=np.frombuffer(subprocess.run([FF,'-v','error','-i',f,'-f','f32le','-ac',str(ch),'-ar',str(SR),'-'],capture_output=True,check=True).stdout,np.float32).copy()
+    return a if ch==1 else a.reshape(-1,ch)
+def oido(a):
+    """Volumen percibido: pico de la energía en ventanas de 60 ms, pesando las frecuencias como el oído."""
+    s=np.fft.rfft(a);f=np.fft.rfftfreq(len(a),1/SR);f2=f*f+1e-9
+    w=12194**2*f2*f2/((f2+20.6**2)*np.sqrt((f2+107.7**2)*(f2+737.9**2))*(f2+12194**2));w=np.maximum(w*1.26,.12)
+    b=np.fft.irfft(s*w,len(a));n=int(SR*.06);c=np.cumsum(np.concatenate([[0],b*b]));return np.sqrt(np.max(c[n:]-c[:-n])/n) if len(b)>n else np.sqrt((b*b).mean())
+def recorta(a,ini=None,dur=None,nivel=.16):
+    if ini is not None:a=a[int(max(0,ini)*SR):]
+    if dur:a=a[:int(dur*SR)]
+    p=np.abs(a).max();i=max(0,int(np.argmax(np.abs(a)>p*.05))-int(.004*SR));fin=len(a)-int(np.argmax(np.abs(a[::-1])>p*.012));a=a[i:min(len(a),fin+int(.03*SR))].copy()
+    n=min(len(a)//3,int(.06*SR));a[-n:]*=np.linspace(1,0,n)**2;m=min(len(a),int(.002*SR));a[:m]*=np.linspace(0,1,m)
+    a*=nivel/(oido(a)+1e-9);q=np.abs(a).max()
+    if q>.97:a=np.tanh(a/q*min(q,1.6))/np.tanh(min(q,1.6))*.97 # aprieta los picos en vez de cortarlos
+    return a
+def ogg(a,q='3',ch=1,destino=None):
+    d=destino or os.path.join(A,'_tmp.ogg');subprocess.run([FF,'-v','error','-y','-f','f32le','-ac',str(ch),'-ar',str(SR),'-i','-','-c:a','libvorbis','-q:a',q,'-map_metadata','-1',d],input=a.astype(np.float32).tobytes(),check=True)
+    if not destino:return base64.b64encode(open(d,'rb').read()).decode()
+
+# grupo: [archivo | (archivo, inicio, duración)]
+N='Norse Sword';G={
+ 'aire':['swish-%d.wav'%i for i in(1,3,4,6,7,9)],
+ 'airel':['swish-%d.wav'%i for i in(10,11,12,13)],
+ 'filo':['sword.%d.ogg'%i for i in(1,2,3,4,7,10)],
+ 'desenvaina':['sword-unsheathe.wav','sword-unsheathe3.wav'],
+ 'puno':['hit%02d.mp3.flac'%i for i in(6,10,12,17,22,28,31,32)],
+ 'fuerte':['hit%02d.mp3.flac'%i for i in(2,7,11,18,24,35)],
+ 'grave':['qubodupPunch%02d.flac'%i for i in(1,2,4,5)],
+ 'carne':['qubodupImpactMeat01.flac','qubodupImpactMeat02.flac','hit13.mp3.flac','hit16.mp3.flac'],
+ 'acero':[('Sabre Katana Blade on Blade.wav',.44,.75),('Sabre Katana Blade on Blade.wav',1.23,.55),('Sabre Katana Blade on Blade.wav',12.26,.8),('Dagger '+N+' Blade on Blade.wav',.08,.38),('Axe Sabre Blade on Blade.wav',.96,.44),('Spear Spear Blade on Blade.wav',1.27,.9)],
+ 'acerof':[('Mace '+N+' Blade.wav',.58,.5),('Mace '+N+' Blade.wav',3.64,.9),('Mace '+N+' Blade.wav',5.30,.44),('Axe '+N+' Blade on Blade.wav',2.07,.68),('Spear Spear Blade on Blade.wav',3.59,1.2),('Seax '+N+' Blade on Blade.wav',6.02,1.0)],
+ 'cuerno':[('Axe Spear Haft on Haft.wav',.68,.6),('Axe Spear Haft on Haft.wav',1.37,.38),('Spear Spear Haft on Haft.wav',1.56,.6),('Mace Spear Haft.wav',2.98,.8),('Axe Spear Blade on haft.wav',2.12,.8)],
+ 'fuego':['spell_fire_0%d.ogg'%i for i in(1,2,4,6)],
+ 'llamarada':['spell_fire_03.ogg','spell_fire_05.ogg','ignition.flac'],
+ 'prende':['flame.ogg','spell_fire_07.ogg'],
+ 'hielo':['LedasLuzta.ogg','LedasLuzta2.ogg','sfx100v2_glass_05.ogg','sfx100v2_glass_06.ogg'],
+ 'hielof':['LedasLuzta33.ogg','LedasLuzta4.ogg','LedasLuzta5.ogg'],
+ 'escarcha':['freeze.wav','coldsnap.wav'],
+ 'piedra':['stones_01.ogg','stones_02.ogg','stones_03.ogg','sfx100v2_stones_03.ogg'],
+ 'trueno':[('sfx100v2_thunder_01.ogg',0,3)],
+ 'cuerpo':['wet_towel_on_floor-%02d.flac'%i for i in(1,4,6,9)],
+ 'pisada':['stomp_01.ogg','qubodupImpactStone.flac'],
+ 'malla':['chainmail1.wav','chainmail2.wav'],
+ 'kataque':['3yell3.wav','3yell4.wav','3grunt1.wav','3grunt4.wav'],'kesfuerzo':['3yell5.wav','3yell8.wav','3yell7.wav'],'kgrito':['3yell9.wav'],'kduele':['3grunt2.wav','3grunt3.wav','3grunt5.wav'],'kmuere':['3yell14.wav'],
+ 'vataque':['grunt_06.ogg','grunt_09.ogg','roar_01.ogg','monster_09.ogg'],'vesfuerzo':['roar_04.ogg','roar_05.ogg','roar_06.ogg'],'vgrito':[('roar.wav',.2,2.6)],'vgrito2':[('Beast Growl 1.wav',0,1.3)],'vduele':['troll_02.ogg','troll_03.ogg','hurt_05.ogg'],'vmuere':['Dieing Beast.wav'],
+ 'aataque':['Type 3/attack%d.wav'%i for i in(1,2,3)],'aesfuerzo':['Type 3/attack3.wav','Type 3/jump2.wav',('female_hurt_grunts_groans_1.ogg',4.96,.5)],'agrito':[('female_hurt_grunts_groans_1.ogg',7.36,.72)],'aduele':['Type 3/damaged%d.wav'%i for i in(1,2,3)]+[('female_hurt_grunts_groans_1.ogg',3.72,.36)],'amuere':[('female_hurt_grunts_groans_1.ogg',9.38,.9),('female_hurt_grunts_groans_1.ogg',11.68,.85)],
+ 'eataque':[('output (1).wav',2.0,.6),('output (5).wav',.9,.6),('output (8).wav',2.7,.65)],'eesfuerzo':[('output (8).wav',.6,.95),('output (5).wav',2.4,1)],'egrito':[('output (4).wav',.5,2.6)],'eduele':[('output (1).wav',.06,.36),('output (12).wav',.06,.34),('output (3).wav',.06,.4)],'emuere':[('output (13).wav',.08,2.4)],
+ 'disparo':[('Black Powder.wav',t,d) for t,d in((.12,.66),(.82,.66),(1.52,.66),(2.92,.52))],'gatillo':['shotguncock_0.wav'],'seco':['lock_01.ogg'],'vidrio':['sfx100v2_glass_0%d.ogg'%i for i in(1,2,3,4)],'pagina':['book_0%d.ogg'%i for i in(1,2,3,4)],'oscuro':['fout-02.flac','fout-01.flac',('fout-03.flac',0,1.9)],
+ 'tambor':['01_Shaman_Low_Drum_Hit.wav'],'tambor2':['03_Shaman_Kettle_Drum.wav'],'tambor3':['08_Shaman_Double_Strike.wav'],'toque':['10_Shaman_High_Skin_Accent.wav'],
+ 'fogata':['fireloop.ogg'],'viento':['whoosh.ogg'],
+}
+def bucle(a,s):
+    """Funde el final con el principio para que la repetición no se note."""
+    n=int(s*SR);t=np.linspace(0,1,n,dtype=np.float32);t=t[:,None] if a.ndim>1 else t;b=a[n:].copy();b[-n:]=a[-n:]*np.cos(t*np.pi/2)+a[:n]*np.sin(t*np.pi/2);return b
+sal={}
+for g,l in G.items():
+    sal[g]=[]
+    for x in l:
+        n,i,d=x if isinstance(x,tuple) else (x,None,None);a=lee(busca(n))
+        if g in('fogata','viento'):a=bucle(a,.6);a*=.1/(oido(a)+1e-9);a=np.clip(a,-.97,.97)
+        else:a=recorta(a,i,d)
+        sal[g].append(ogg(a));print(g,n,'%.2f s'%(len(a)/SR),'pico %.2f'%np.abs(a).max())
+open(P+'/js/sonidos.js','w',encoding='utf8',newline='\n').write('// Generado por herramientas/sonidos.py. Autores y licencias en CREDITS.txt\nconst MUESTRAS='+json.dumps(sal,separators=(',',':'))+';\n')
+print('js/sonidos.js',os.path.getsize(P+'/js/sonidos.js')//1024,'KB')
+if len(sys.argv)>3:sys.exit()
+
+def sonoro(a):
+    m=a.mean(1);n=int(SR*3);e=np.array([(m[i:i+n]**2).mean() for i in range(0,len(m)-n,n)]);return np.sqrt(np.mean(np.sort(e)[len(e)//2:]))
+os.makedirs(P+'/musica',exist_ok=True)
+for n,f,ini,fin,cruce in(('titulo','Fantasy Choir 3.wav',0,88,3),('catedral','Blackmoor Colossus Loop.wav',0,None,0),('bosque','final.mp3',0,161,3),('final','cate.wav',0,71,3)):
+    a=lee(busca(f),2)[int(ini*SR):None if fin is None else int(fin*SR)]
+    if cruce:a=bucle(a,cruce)
+    a=a*(.13/sonoro(a));q=np.abs(a).max()
+    if q>.98:a=np.where(np.abs(a)>.8,np.sign(a)*(.8+.18*np.tanh((np.abs(a)-.8)/.18)),a)
+    ogg(a,'4',2,P+'/musica/%s.ogg'%n);print(n,'%.1f s'%(len(a)/SR),'pico %.2f'%q,os.path.getsize(P+'/musica/%s.ogg'%n)//1024,'KB')

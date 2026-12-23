@@ -1,0 +1,5 @@
+# Originales de Mixamo y modelos sin convertir: pesan mucho y Mixamo no permite repartirlos sueltos
+referencias/
+# La app se descarga desde Releases
+*.apk
+__pycache__/

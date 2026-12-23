@@ -1,0 +1,150 @@
+// Sonido y música. Los efectos vienen de js/sonidos.js (MUESTRAS) y la música de la carpeta musica/.
+// Cada golpe mezcla varias capas grabadas: el aire, el contacto, un golpe grave, el elemento y la voz.
+
+const VOZ={kaelor:{ataque:'kataque',esfuerzo:'kesfuerzo',duele:'kduele',muere:'kmuere',r:.9},vornak:{ataque:'vataque',esfuerzo:'vesfuerzo',duele:'vduele',muere:'vmuere',r:.94},
+  vaelen:{ataque:'eataque',esfuerzo:'eesfuerzo',duele:'eduele',muere:'emuere',r:.82},astrid:{ataque:'aataque',esfuerzo:'aesfuerzo',duele:'aduele',muere:'amuere',r:.93}};
+const Sonido={
+  c:null,buf:{},ult:{},vMusica:.8,vEfectos:.8,pistas:{},voces:[null,null],amb:{},cx:0,baja:1,
+  // Se decodifica al cargar para que el primer golpe ya suene
+  preparar(){
+    try{const o=JSON.parse(localStorage.getItem('juramento')||'{}');if(o.m>=0)this.vMusica=o.m;if(o.e>=0)this.vEfectos=o.e}catch(e){}
+    for(const n of['titulo','catedral','bosque','final']){const a=new Audio('musica/'+n+'.ogg');a.loop=true;a.preload='auto';a.volume=0;this.pistas[n]={a,v:0}}
+    const O=window.OfflineAudioContext;if(!O)return Promise.resolve();const c=new O(1,1,44100),l=[];
+    for(const g in MUESTRAS){this.buf[g]=[];MUESTRAS[g].forEach((b,i)=>{const s=atob(b),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);l.push(c.decodeAudioData(u.buffer).then(d=>{this.buf[g][i]=d}).catch(()=>{}))});MUESTRAS[g]=null}
+    return Promise.all(l);
+  },
+  guardar(){try{localStorage.setItem('juramento',JSON.stringify({m:this.vMusica,e:this.vEfectos}))}catch(e){}if(this.gan)this.gan.gain.value=this.vEfectos},
+  despertar(){
+    if(this.c){if(this.c.state==='suspended')this.c.resume().catch(()=>{});return}
+    const C=window.AudioContext||window.webkitAudioContext;if(C)this.armar(new C());
+  },
+  armar(c){
+    this.c=c;const s=this.sal=c.createDynamicsCompressor();s.threshold.value=-12;s.knee.value=8;s.ratio.value=6;s.attack.value=.003;s.release.value=.16;
+    this.gan=c.createGain();this.gan.gain.value=this.vEfectos;s.connect(this.gan).connect(c.destination);
+    // dos ecos: la nave de piedra y el claro del bosque
+    const eco=(seg,caida,agudo,vol)=>{const n=c.sampleRate*seg|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const q=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){const u=i/n,a=agudo*(1-u*.8);y+=((Math.random()*2-1)-y)*a;q[i]=y*Math.pow(1-u,caida)*(i<n*.012?.2:1)}}
+      const v=c.createConvolver(),g=c.createGain();v.buffer=b;g.gain.value=vol;v.connect(g).connect(s);return v};
+    this.ecos={fuego:eco(3.2,3,.55,.5),hielo:eco(1.5,3.6,.35,.35)};this.eco=this.ecos.fuego;
+  },
+  get listo(){return!!this.c&&this.c.state==='running'},
+
+  /* --- piezas --- */
+  // Toca una variante del grupo sin repetir la anterior. x = lugar en el escenario; r = velocidad; f = corte de agudos
+  toca(g,{v=1,r=1,x=null,eco=0,ret=0,f=0,az=.06,i}={}){
+    const l=this.buf[g];if(!this.c||this.c.state!=='running'&&!this.prueba||!l||!l.length)return null;
+    let k=i===undefined?Math.random()*l.length|0:i;if(i===undefined&&l.length>1&&k===this.ult[g])k=(k+1)%l.length;this.ult[g]=k;if(!l[k])return null;
+    const c=this.c,t=c.currentTime+ret,s=c.createBufferSource(),n=c.createGain();let u=s;s.buffer=l[k];s.playbackRate.value=r*(1+(Math.random()*2-1)*az);n.gain.value=v*(.92+Math.random()*.16);
+    if(f){const q=c.createBiquadFilter();q.type='lowpass';q.frequency.value=f;u=u.connect(q)}
+    u=u.connect(n);if(x!==null&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=Math.max(-.7,Math.min(.7,(x-this.cx)*.2));u=u.connect(p)}
+    u.connect(this.sal);if(eco){const e=c.createGain();e.gain.value=eco;u.connect(e).connect(this.eco)}
+    s.start(t);return{s,n};
+  },
+  // Golpe muy grave: se siente más de lo que se oye
+  bajo(v,dur,f0,f1,ret=0){
+    if(!this.listo&&!this.prueba)return;const c=this.c,t=c.currentTime+ret,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(this.sal);o.start(t);o.stop(t+dur+.02);
+  },
+  // Una sola voz por peleador: la nueva calla a la anterior
+  voz(i,tipo,que,x,v=1,o={}){
+    const z=VOZ[tipo],a=this.voces[i];if(!this.c)return;if(a)a.n.gain.setTargetAtTime(0,this.c.currentTime,.03);
+    this.voces[i]=this.toca(z[que]||que,{v,r:z.r,x,eco:.25,az:.04,...o});
+  },
+
+  /* --- pelea --- */
+  ataque(e,f){
+    const g=e.g,x=f.x,H=g.rango>=2,T=f.tipo,ka=T==='kaelor';if(g.sup)return;
+    if(g.esp){
+      this.voz(e.i,f.tipo,'esfuerzo',x,.8);
+      if(ka){this.toca('aire',{v:.8,r:.55,x});this.toca(g.id==='ola'?'fuego':'prende',{v:.75,x,eco:.3});if(g.id!=='ola')this.toca('filo',{v:.4,r:.75,x,ret:g.st/60})}
+      else if(T==='vaelen'){this.toca('pagina',{v:.8,x,eco:.3});this.toca('oscuro',{i:g.id==='tinta'?0:1,v:.4,r:1.15,x,eco:.4});if(g.id==='tinta')this.toca('aire',{v:.9,r:.55,x,ret:.06})}
+      else if(T==='astrid'){if(g.bala)this.toca('gatillo',{v:.5,r:1.2,x});else if(g.tp)this.toca('aire',{v:.6,r:.45,x,eco:.4});else this.toca('airel',{v:.7,r:.7,x,ret:.16})}
+      else{this.toca('aire',{v:.7,r:.62,x,ret:g.id==='embestida'?.18:.1});if(g.id==='zarpa')this.toca('escarcha',{i:1,v:.45,r:1.15,x,eco:.4});if(g.id==='embestida')for(let k=0;k<4;k++)this.toca('pisada',{v:.5,r:.9,x,ret:.2+k*.085})}
+      return;
+    }
+    const ret=Math.max(0,(g.st-5)/60);
+    if(g.agarre)return void this.toca('malla',{v:.45,x});
+    if(T==='vaelen'&&(H||Math.random()<.4))this.toca('pagina',{v:H?.55:.3,r:1.1,x,ret});
+    if(T==='astrid'&&g.el==='corte')this.toca('filo',{v:.22,r:1.15,x,ret});
+    if(g.tr==='S'){this.toca('aire',{v:.95,r:.58,x,ret});this.toca('filo',{v:.28,r:.8,x,ret})}
+    else if(H)this.toca('aire',{v:.8,r:ka?.78:.68,x,ret});else this.toca(g.tr==='R'?'aire':'airel',{v:.5,r:g.tr==='R'?1:.9,x,ret});
+    if(H&&Math.random()<.6)this.voz(e.i,f.tipo,'ataque',x,.6,{ret:ret*.6});
+  },
+  golpe(e,victima){
+    const x=e.x,H=e.heavy||e.esp,k=e.ko?1.25:e.esp?1.1:H?1:.72,varios=e.g&&e.g.golpesEn;
+    if(H){this.toca('fuerte',{v:.85*k,x,eco:.2});this.toca('grave',{v:.8*k,r:.9,x,eco:.15});this.bajo(.55*k,.2,120,38)}else{this.toca('puno',{v:.9,x});this.bajo(.25,.1,150,55)}
+    if(e.el==='corte'){this.toca('carne',{v:.6*k,x});this.toca('filo',{v:.55*k,r:.9,x,eco:.25})}
+    if(e.el==='garra'){this.toca('carne',{v:.75*k,r:1.05,x});this.toca('filo',{v:.18*k,r:1.35,x})}
+    if(e.el==='fuego'){this.toca('carne',{v:.4*k,x});this.toca(varios?'fuego':'llamarada',{v:varios?.6:.95,x,eco:.35})}
+    if(e.el==='hielo'){this.toca('hielof',{v:.8*k,x,eco:.4});this.toca('hielo',{v:.45,x,ret:.04,eco:.3})}
+    if(e.el==='runa'){this.toca('oscuro',{i:0,v:(H?.75:.35)*k,r:1.2,x,eco:.4});this.toca('carne',{v:.4*k,x});if(H)this.toca('pagina',{v:.45,r:.8,x})}
+    if(e.el==='veneno'){this.toca('carne',{v:.6*k,r:.9,x});if(!varios)this.toca('fuego',{v:.3,r:1.5,x,f:3500})}
+    if(e.contra){this.toca('acerof',{v:.4,r:.8,x,eco:.5});this.toca('tambor2',{v:.7,eco:.4})}
+    if(e.ko){this.toca('tambor',{v:1.3,r:.8,eco:.8});this.toca('trueno',{v:.5,r:.8,eco:.5,ret:.05});this.toca('fuerte',{v:1,r:.6,x,eco:.6});this.voz(e.i,victima,'muere',x,1.1,{eco:.6,ret:.06})}
+    else if(!varios&&Math.random()<(H?.85:.3))this.voz(e.i,victima,'duele',x,H?.85:.6,{ret:.03});
+  },
+  bloqueo(e,tipo){
+    const x=e.x,H=e.heavy;
+    if(e.perfecto){this.toca('acerof',{v:1,r:1.08,x,eco:.7});this.toca('acero',{v:.7,r:1.4,x,eco:.8,ret:.02});this.toca('tambor2',{v:.8,eco:.4});return}
+    if(tipo==='vaelen'){this.toca('oscuro',{i:0,v:H?.6:.4,r:1.5,x,eco:.3});this.toca('cuerno',{v:.45,r:1.1,x})}else if(tipo==='kaelor'||tipo==='astrid')this.toca(H?'acerof':'acero',{v:H?.85:.6,x,eco:.3});else{this.toca('cuerno',{v:H?1:.75,r:.85,x,eco:.2});if(e.g&&e.g.el==='corte')this.toca('acero',{v:.35,r:.85,x,eco:.2})}
+    this.bajo(H?.35:.16,.1,140,60);if(e.g&&e.g.el==='fuego')this.toca('fuego',{v:.4,x});if(e.g&&e.g.el==='hielo')this.toca('hielo',{v:.5,x});
+  },
+  armadura(e){this.toca('cuerno',{v:1,r:.7,x:e.x,eco:.3});this.toca('piedra',{v:.6,x:e.x});this.voz(e.i,'vornak','vgrito2',e.x,.6)},
+  zafa(e){this.toca('acerof',{v:.7,x:e.x,eco:.4});this.toca('malla',{v:.5,x:e.x})},
+  agarra(f){this.toca('malla',{v:.6,x:f.x});this.toca('puno',{v:.5,r:.8,x:f.x});this.voz(f.i,f.tipo,'esfuerzo',f.x,.7,{ret:.1})},
+  aprieta(e){this.toca('hielo',{v:.6,r:.8,x:e.x,eco:.3});this.toca('grave',{v:.5,r:.7,x:e.x})},
+  proyectil(f,tipo){const x=f.x;
+    if(tipo==='glifo')return void(this.toca('oscuro',{i:1,v:.8,r:1.1,x,eco:.5}),this.toca('pagina',{v:.6,r:.8,x}));
+    if(tipo==='sello')return void(this.toca('oscuro',{i:2,v:.6,r:1.2,x,eco:.5}),this.toca('piedra',{v:.35,x}));
+    if(tipo==='bala')return void this.pistola(f);if(tipo==='frasco')return void this.toca('aire',{v:.5,r:.9,x});
+    this.toca('llamarada',{v:1,r:.85,x:f.x,eco:.5});this.toca('piedra',{v:.4,x:f.x})},
+  pistola(f,v=1.15){this.toca('disparo',{v,x:f.x,eco:.5});this.bajo(.55,.16,150,40)},
+  sinBalas(x){this.toca('seco',{v:.7,x})},recarga(x){this.toca('gatillo',{v:.28,r:1.1,x})},
+  vidrio(x){this.toca('vidrio',{v:.9,x,eco:.3});this.toca('fuego',{v:.45,r:1.6,x,ret:.04,f:4000})},
+  veneno(x){this.toca('fuego',{v:.4,r:1.7,x,f:3000,eco:.3})},
+  sombra(x){this.toca('oscuro',{i:0,v:.8,r:.8,x,eco:.6});this.toca('aire',{v:.7,r:.5,x})},
+  runa(x,n){this.toca('acero',{i:0,v:.22,r:.8+n*.22,x,eco:.8,az:0});this.toca('pagina',{v:.35,r:1.2,x})},
+  potente(f){this.toca('oscuro',{i:2,v:.9,r:.9,x:f.x,eco:.7});this.toca('tambor2',{v:.8,eco:.5})},
+  brota(x){this.toca('oscuro',{i:0,v:1,r:.75,x,eco:.6});this.toca('piedra',{v:.7,x});this.toca('grave',{v:.6,r:.8,x});this.bajo(.5,.3,90,36)},
+  apaga(x){this.toca('fuego',{v:.35,r:.8,x,f:2600})},
+  super(f){
+    const x=f.x,T=f.tipo,ka=T==='kaelor';this.voz(f.i,T,{kaelor:'kgrito',vornak:'vgrito',vaelen:'egrito',astrid:'agrito'}[T],x,1.15,{eco:.6,ret:.12});this.toca('tambor',{v:1.2,r:.9,eco:.7});this.bajo(.6,.8,46,95);
+    // el estallido llega cuando termina la pausa del súper, casi un segundo después
+    if(ka){this.toca('desenvaina',{v:.9,x,eco:.6});this.toca('prende',{v:.9,r:.8,x,eco:.5,ret:.25});this.toca('aire',{v:1.1,r:.45,x,ret:.86});for(const t of[.98,1.12])this.toca('llamarada',{v:1.1,r:.75,x,ret:t,eco:.5});this.toca('trueno',{v:.8,r:.9,ret:.98,eco:.4});this.toca('piedra',{v:.8,r:.8,ret:1})}
+    else if(T==='vaelen'){this.toca('oscuro',{i:2,v:1,r:.8,x,eco:.8,ret:.1});for(let k=0;k<5;k++)this.toca('pagina',{v:.6,r:.8+k*.12,x,ret:.2+k*.13});this.toca('trueno',{v:.7,r:.9,ret:1.1,eco:.4});[1.1,1.2,1.3,1.42].forEach((t,k)=>{this.toca('oscuro',{i:0,v:1,r:.9-k*.08,x,ret:t,eco:.6});this.toca('piedra',{v:.6,x,ret:t})})}
+    else if(T==='astrid'){this.toca('gatillo',{v:.9,x,eco:.6,ret:.15});this.toca('gatillo',{v:.7,r:1.2,x,eco:.5,ret:.45});this.toca('aire',{v:1,r:.5,x,ret:.8})}
+    else{this.toca('escarcha',{i:0,v:.8,x,eco:.6,ret:.15});this.toca('tambor3',{v:.8,eco:.6,ret:.5});for(const t of[.98,1.06])this.toca('hielof',{v:.95,r:.8,x,ret:t,eco:.6});this.toca('escarcha',{i:1,v:.9,r:.8,x,ret:.96,eco:.6})}
+  },
+  salto(f){this.toca('airel',{v:.35,r:.75,x:f.x});if(f.tipo==='kaelor')this.toca('malla',{v:.2,x:f.x})},
+  dash(f){this.toca('airel',{v:.45,r:.65,x:f.x});this.toca('pisada',{v:.3,x:f.x,f:1800})},
+  aterriza(f){const vk=f.tipo==='vornak';this.toca('pisada',{v:vk?.4:.24,r:vk?.8:1.05,x:f.x,f:2200})},
+  paso(f){const vk=f.tipo==='vornak';this.toca('pisada',{v:vk?.2:.1,r:vk?.85:1.2,x:f.x,f:1300,az:.12})},
+  cae(x,fuerte){this.toca('cuerpo',{v:.9,r:.85,x,eco:.2});this.toca('piedra',{v:fuerte?.6:.3,x,ret:.03});this.bajo(.5,.2,90,34)},
+  congela(x){this.toca('escarcha',{i:0,v:.9,x,eco:.5});this.toca('hielo',{v:.6,x,eco:.4})},
+  descongela(x){this.toca('hielof',{v:.9,x,eco:.5});this.toca('hielo',{v:.5,r:1.2,x,ret:.05})},
+  alRojo(f){this.toca('prende',{v:1,r:.85,x:f.x,eco:.5});this.toca('desenvaina',{v:.5,r:.8,x:f.x,eco:.5});this.toca('tambor2',{v:.7,eco:.4})},
+  cura(x){this.toca('escarcha',{i:1,v:.18,r:1.6,x,eco:.5})},
+  ronda(){this.toca('tambor3',{v:.9,r:.9,eco:.6})},
+  pelea(){this.toca('tambor',{v:1.3,eco:.7});this.toca('acerof',{v:.4,r:.7,eco:.7})},
+
+  /* --- menús y portada --- */
+  menu(){this.toca('toque',{v:.35,r:1.1,az:.03})},
+  ok(){this.toca('tambor2',{v:.6,r:1.1,eco:.4,az:.02});this.toca('acero',{v:.16,r:.7,eco:.6})},
+  juramento(){this.toca('acerof',{v:.9,r:.62,eco:1});this.toca('tambor',{v:1.4,r:.75,eco:1});this.toca('trueno',{v:.8,r:.85,eco:.6});this.toca('llamarada',{v:.7,r:.7,eco:.6,ret:.05});this.toca('hielof',{v:.5,r:.7,eco:.6,ret:.08});this.bajo(.7,.9,70,26)},
+
+  /* --- música y ambiente, en cada cuadro --- */
+  mezcla(dt,pista,vol,arena){
+    this.baja+=(vol-this.baja)*Math.min(1,dt*(vol<this.baja?9:2));
+    for(const n in this.pistas){
+      const p=this.pistas[n],on=n===pista;if(!on&&!p.v){if(!p.a.paused)p.a.pause();continue}
+      if(on&&p.a.paused){if(!p.pide&&this.despierto()){if(p.v<.1)p.a.currentTime=0;p.pide=true;p.a.play().catch(()=>{}).then(()=>{p.pide=false})}if(p.v<.1)p.v=0}
+      else p.v=on?Math.min(1,p.v+dt/.9):Math.max(0,p.v-dt/.9);
+      p.a.volume=Math.max(0,Math.min(1,p.v*this.vMusica*.6*this.baja));
+    }
+    if(!this.listo)return;this.eco=this.ecos[arena];
+    for(const[g,a,v]of[['fogata','fuego',.5],['viento','hielo',.7]]){let q=this.amb[g];if(!q){const b=this.buf[g]&&this.buf[g][0];if(!b)continue;q=this.amb[g]=this.c.createGain();q.gain.value=0;const s=this.c.createBufferSource();s.buffer=b;s.loop=true;s.connect(q).connect(this.gan);s.start()}
+      q.gain.setTargetAtTime(a===arena?v:0,this.c.currentTime,.5)}
+  },
+  despierto(){return this.listo||!!(navigator.userActivation&&navigator.userActivation.hasBeenActive)},
+  callar(){for(const n in this.pistas)this.pistas[n].a.pause();if(this.listo)this.c.suspend().catch(()=>{})},
+  volver(){if(this.c)this.c.resume().catch(()=>{})},
+};
