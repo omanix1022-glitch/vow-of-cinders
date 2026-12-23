@@ -1,7 +1,7 @@
-# Crea Oathbreakers.exe, el juego entero en un solo archivo para Windows 10 y 11.
+# Crea VowOfCinders.exe, el juego entero en un solo archivo para Windows 10 y 11.
 # Uso: python herramientas/windows.py   (solo la primera vez baja WebView2 de Microsoft, 10 MB)
 import os,sys,shutil,subprocess,tempfile,zipfile,hashlib,urllib.request
-AQUI=os.path.dirname(os.path.abspath(__file__));JUEGO=os.path.dirname(AQUI);FUENTE=os.path.join(AQUI,'windows');SALIDA=os.path.join(JUEGO,'Oathbreakers.exe')
+AQUI=os.path.dirname(os.path.abspath(__file__));JUEGO=os.path.dirname(AQUI);FUENTE=os.path.join(AQUI,'windows');SALIDA=os.path.join(JUEGO,'VowOfCinders.exe')
 CSC=os.path.join(os.environ['WINDIR'],'Microsoft.NET','Framework64','v4.0.30319','csc.exe')
 V='1.0.4402.50';HUELLA='ce932a5fc2e49a050839434eec3d31f8ff0b7cb8e2ffcc79cb541b256f4b1f2b';PAQUETE=os.path.join(FUENTE,f'webview2-{V}.nupkg')
 if not os.path.exists(PAQUETE):urllib.request.urlretrieve(f'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/{V}/microsoft.web.webview2.{V}.nupkg',PAQUETE)

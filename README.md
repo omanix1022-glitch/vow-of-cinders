@@ -1,11 +1,11 @@
-# Oathbreakers
+# Vow of Cinders
 
 A 2.5D fighting game with a dark fantasy look. Four fighters (Kaelor, Vornak, Vaelen and Astrid), two arenas, three CPU difficulty levels, a two-player duel and a training mode.
 
 ## Play
 
-- **Windows 10 or 11:** download `Oathbreakers.exe` from the Releases page and double-click it. Nothing to install. F11 switches between full screen and a window.
-- **Android 8 or newer:** install `Oathbreakers.apk` from the Releases page. It has on-screen controls.
+- **Windows 10 or 11:** download `VowOfCinders.exe` from the Releases page and double-click it. Nothing to install. F11 switches between full screen and a window.
+- **Android 8 or newer:** install `VowOfCinders.apk` from the Releases page. It has on-screen controls.
 - **From the source:** double-click `jugar.html` to play in the browser, no internet needed.
 
 ## Controls

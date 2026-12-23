@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.WinForms;
 static class Programa{
   static Stream Recurso(string n){return Assembly.GetExecutingAssembly().GetManifestResourceStream(n);}
   public static byte[] Bytes(string n){using(Stream s=Recurso(n)){if(s==null)return null;MemoryStream m=new MemoryStream();s.CopyTo(m);return m.ToArray();}}
-  public static readonly string Datos=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Oathbreakers");
+  public static readonly string Datos=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VowOfCinders");
 
   [STAThread] static void Main(string[] a){
     AppDomain.CurrentDomain.AssemblyResolve+=(o,e)=>{byte[] b=Bytes(new AssemblyName(e.Name).Name+".dll");return b==null?null:Assembly.Load(b);};
@@ -28,7 +28,7 @@ class Ventana:Form{
   bool completa;FormWindowState antes;
 
   public Ventana(string[] a){
-    args=a;Text="Oathbreakers";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);BackColor=Color.FromArgb(13,12,12);
+    args=a;Text="Vow of Cinders";Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);BackColor=Color.FromArgb(13,12,12);
     StartPosition=FormStartPosition.CenterScreen;ClientSize=new Size(1280,720);MinimumSize=new Size(640,400);
     web.Dock=DockStyle.Fill;web.DefaultBackgroundColor=BackColor;Controls.Add(web);
     if(Array.IndexOf(a,"--window")<0)Pantalla();
@@ -45,10 +45,10 @@ class Ventana:Form{
       CoreWebView2EnvironmentOptions op=new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required --force_high_performance_gpu"+(extra==null?"":" --remote-debugging-port="+extra));
       await web.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(null,Path.Combine(Programa.Datos,"datos"),op));
     }catch(WebView2RuntimeNotFoundException){
-      if(MessageBox.Show("Oathbreakers needs Microsoft Edge WebView2, which is missing on this PC. Open the official download page?",Text,MessageBoxButtons.YesNo,MessageBoxIcon.Information)==DialogResult.Yes)
+      if(MessageBox.Show("Vow of Cinders needs Microsoft Edge WebView2, which is missing on this PC. Open the official download page?",Text,MessageBoxButtons.YesNo,MessageBoxIcon.Information)==DialogResult.Yes)
         System.Diagnostics.Process.Start("https://developer.microsoft.com/microsoft-edge/webview2/");
       Close();return;
-    }catch(Exception e){MessageBox.Show("Oathbreakers could not start.\n\n"+e.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Error);Close();return;}
+    }catch(Exception e){MessageBox.Show("Vow of Cinders could not start.\n\n"+e.Message,Text,MessageBoxButtons.OK,MessageBoxIcon.Error);Close();return;}
     CoreWebView2 w=web.CoreWebView2;CoreWebView2Settings s=w.Settings;
     s.AreDefaultContextMenusEnabled=s.AreDevToolsEnabled=s.IsZoomControlEnabled=s.IsStatusBarEnabled=s.AreBrowserAcceleratorKeysEnabled=false;
     w.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);w.WebResourceRequested+=Servir;

@@ -1,7 +1,7 @@
 // Controles en la pantalla para teléfonos y tabletas: palanca a la izquierda y botones a la derecha.
 // Se esconden solos si hay un mando conectado o si se usa el teclado.
 
-const LIGERO=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),ES_APP=/JuramentoApp/.test(navigator.userAgent),EXE=window.chrome&&chrome.webview; // EXE: la ventana de Oathbreakers.exe
+const LIGERO=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),ES_APP=/JuramentoApp/.test(navigator.userAgent),EXE=window.chrome&&chrome.webview; // EXE: la ventana de VowOfCinders.exe
 const Tactil={
   on:matchMedia('(hover:none) and (pointer:coarse)').matches,dedos:new Map(),dir:{x:0,y:0},pide:'',ve:null,sinPantalla:false,
   // En un duelo con un solo mando, el mando es el jugador 1 y la pantalla el 2

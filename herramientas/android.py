@@ -1,9 +1,9 @@
-# Crea Oathbreakers.apk, la app para Android con el juego entero dentro.
+# Crea VowOfCinders.apk, la app para Android con el juego entero dentro.
 # Uso: python herramientas/android.py            (necesita Android Studio instalado)
 #      python herramientas/android.py instalar   (además la instala en el teléfono conectado por USB)
 #      con "depurar" se puede inspeccionar desde chrome://inspect
 import os,sys,shutil,subprocess,tempfile,time,zipfile,glob
-AQUI=os.path.dirname(os.path.abspath(__file__));JUEGO=os.path.dirname(AQUI);FUENTE=os.path.join(AQUI,'android');SALIDA=os.path.join(JUEGO,'Oathbreakers.apk')
+AQUI=os.path.dirname(os.path.abspath(__file__));JUEGO=os.path.dirname(AQUI);FUENTE=os.path.join(AQUI,'android');SALIDA=os.path.join(JUEGO,'VowOfCinders.apk')
 SDK=os.environ.get('ANDROID_HOME') or os.path.join(os.environ['LOCALAPPDATA'],'Android','Sdk')
 JDK=os.environ.get('JAVA_HOME') or r'C:\Program Files\Android\Android Studio\jbr'
 def ultimo(patron):

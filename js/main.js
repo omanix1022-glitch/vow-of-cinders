@@ -34,7 +34,7 @@ function vitrina(a,b){ // personajes de muestra detrás del menú
 const LOGO=(()=>{
   const m=(a,b,u)=>a.map((v,i)=>Math.round(v+(b[i]-v)*u)),F=[255,142,64],H=[245,232,208],E=[140,212,242];let n=0;
   const L=t=>[...t].map((c,i)=>{const u=i/(t.length-1),k=u<.5?m(F,H,u*2):m(H,E,u*2-1);return`<b style="--i:${n++};--k:rgb(${k});--g:rgba(${u<.5?F:E},${(Math.abs(u-.5)*1.5).toFixed(2)})">${c}</b>`}).join('');
-  return`<span class="logo" role="img" aria-label="Oathbreakers"><span class="l2">${L('Oathbreakers')}</span><svg viewBox="0 0 540 34" aria-hidden="true"><defs><linearGradient id="hj"><stop stop-color="#ff8e40"/><stop offset=".5" stop-color="#f5e8d0"/><stop offset="1" stop-color="#8cd4f2"/></linearGradient></defs><path fill="url(#hj)" d="M0 17l7-7 7 7-7 7zM16 14.5h58v5H16zM76 1l7 5v22l-7 5-3-7V8zM85 11h390l65 6-65 6H85zM96 16.2v1.6h372v-1.6z" fill-rule="evenodd"/></svg></span>`;
+  return`<span class="logo" role="img" aria-label="Vow of Cinders"><span class="l2">${L('Vow of Cinders')}</span><svg viewBox="0 0 540 34" aria-hidden="true"><defs><linearGradient id="hj"><stop stop-color="#ff8e40"/><stop offset=".5" stop-color="#f5e8d0"/><stop offset="1" stop-color="#8cd4f2"/></linearGradient></defs><path fill="url(#hj)" d="M0 17l7-7 7 7-7 7zM16 14.5h58v5H16zM76 1l7 5v22l-7 5-3-7V8zM85 11h390l65 6-65 6H85zM96 16.2v1.6h372v-1.6z" fill-rule="evenodd"/></svg></span>`;
 })();
 /* ---------- portada animada: dos retratos, un choque y el nombre ---------- */
 const FRASES=['One swore to the ash.','The other swore to the frost.'],CORTES=[2.9,5.8,7.1];
