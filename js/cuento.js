@@ -26,6 +26,8 @@ const CAPITULOS={
 const SUBIDA={facil:[0,.2,.4,.05],normal:[.35,.7,1,.6],dificil:[1.2,1.5,1.8,1.35]};
 const otroNivel=()=>{const k=Object.keys(NIVELES);J.nivel=k[(k.indexOf(J.nivel)+1)%k.length]};
 
+// The Vow suelta ascuas mientras pelea
+function arde(f,dt){const azul=J.act[f.i].alt;if(Math.random()<dt*(f.furia?46:20))esc.fx.rescoldos(f.x,f.y+az(.6,2.3),1,azul?COL.hielo:undefined);if(f.furia&&!azul&&Math.random()<dt*14)esc.fx.llama(f.x+az(-.5,.5),f.y+az(.05,1.9),az(-.3,.3),az(.5,1.3))}
 const Cuento={
   activo:false,tipo:'kaelor',n:0,
   hechos:(()=>{try{return JSON.parse(localStorage.getItem('juramento-cuento'))||{}}catch(e){return{}}})(), // por guerrero: n = capítulos ganados, fin = ya terminó una vez
@@ -57,8 +59,6 @@ const Cuento={
       if(de!==J.nivel){de=J.nivel;const f=SUBIDA[de][this.n],i=Math.min(1,f|0),a=N[i],b=N[i+1],m=(x,y)=>x+(y-x)*(f-i);v={...a};for(const c in a)if(typeof a[c]==='number')v[c]=m(a[c],b[c]);v.reac=Math.round(v.reac);v.espera=a.espera.map((x,j)=>m(x,b.espera[j]))}
       return v}});return r;
   },
-  // El juramento suelta ascuas mientras pelea
-  arde(f,dt){if(!this.jefe)return;if(Math.random()<dt*(f.furia?46:20))esc.fx.rescoldos(f.x,f.y+az(.6,2.3),1);if(f.furia&&Math.random()<dt*14)esc.fx.llama(f.x+az(-.5,.5),f.y+az(.05,1.9),az(-.3,.3),az(.5,1.3))},
 
   fin(g){
     const t=this.tipo,n=this.n;
@@ -68,7 +68,7 @@ const Cuento={
     abrir('fin',{titulo:DATOS[this.rival].nombre+' has fallen',sub:CAPITULOS[t][n][2],clase:'bajo cap',items:[['Continue',()=>n===2?Relato.ver('voto',{quien:t,musica:'final',al:()=>this.capitulo(3)}):this.capitulo(n+1)],['Quit to title',titulo]]});
   },
   final(){
-    this.sale();const t=this.tipo,faltan=TIPOS.filter(q=>!this.de(q).fin),sig=faltan[0];J.arena=CASA[t];vitrina(t,sig||TIPOS.find(q=>q!==t));cortina();
+    this.sale();const t=this.tipo,faltan=HEROES.filter(q=>!this.de(q).fin),sig=faltan[0];J.arena=CASA[t];vitrina(t,sig||HEROES.find(q=>q!==t));cortina();
     abrir('finhistoria',{titulo:'The End',sub:sig?`${DATOS[t].nombre}’s story is told. ${faltan.length===1?'One more remains.':'Others remain.'}`:'Every story is told. The vow is at rest.',clase:'bajo cap',atras:titulo,
       items:[...(sig?[['Next Story: '+DATOS[sig].nombre,()=>this.elige(sig)]]:[]),['Credits',()=>creditos(()=>this.final())],['Quit to title',titulo]]});
   },

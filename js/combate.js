@@ -5,19 +5,20 @@ const GRAV=.0062,LIMITE=6.2,MAX_SEP=5.4,BOTONES=['LP','HP','LK','HK','TH'];
 const LIBRE=new Set(['idle','walk','crouch']);
 // TOQUE = cuadros para que dos toques cuenten como doble. GUARDA = cuadros que se recuerda un botón apretado antes de tiempo.
 // VENTANA = cuadros tras pegar en los que se puede seguir con otro golpe. TOPE = cuánto se puede pegar a alguien en el aire.
+const JEFE={vida:118,dmg:1.06}; // el jefe de la historia aguanta y pega más que el mismo personaje en manos del jugador
 const TOQUE=15,GUARDA=8,VENTANA=10,TOPE=5;
 
-function crearPeleador(tipo,i){
-  const d=DATOS[tipo];
-  return{i,tipo,d,medidor:0,rondas:0,calor:0,rojo:0,...estadoRonda(d,i)};
+function crearPeleador(tipo,i,jefe){
+  const d=jefe?{...DATOS[tipo],vida:JEFE.vida}:DATOS[tipo];
+  return{i,tipo,jefe,d,medidor:0,rondas:0,calor:0,rojo:0,...estadoRonda(d,i)};
 }
 function estadoRonda(d,i){
   return{x:i?1.5:-1.5,y:0,vx:0,vy:0,cara:i?-1:1,st:'idle',t:0,hp:d.vida,gris:0,mv:null,conecto:false,golpes:0,heavy:false,
-    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0};
+    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0,aguante:0};
 }
 
 class Combate{
-  constructor(a,b){this.f=[crearPeleador(a,0),crearPeleador(b,1)];this.ronda=1;this.inmortal=false;this.ev=[];this.iniciar()}
+  constructor(a,b,jefe=false){this.f=[crearPeleador(a,0,false),crearPeleador(b,1,jefe)];this.ronda=1;this.inmortal=false;this.ev=[];this.iniciar()}
   iniciar(){
     this.f.forEach((f,i)=>Object.assign(f,estadoRonda(f.d,i),{calor:0,rojo:0}));
     this.proy=[];this.fase='intro';this.tf=0;this.reloj=99*60;this.stop=0;this.pausaSup=0;this.supDe=-1;this.ganador=-1;
@@ -102,7 +103,7 @@ class Combate{
   atacar(f,[g,heavy],o){
     const de=f.st==='atk'&&f.mv,corria=f.st==='run',lejos=Math.abs(o.x-f.x);
     f.luz=g.rango===1?de&&de.rango===1?f.luz+1:1:0;f.deCorrer=corria;f.pego=false;
-    this.poner(f,'atk',{mv:g,heavy,pot:false,conecto:false,golpes:0,tocado:false,armadura:g.arm?1:0,bajo:g.id[0]==='c'&&g.id!=='colmillo'});
+    this.poner(f,'atk',{mv:g,heavy,pot:false,conecto:false,golpes:0,tocado:false,armadura:g.arm||f.jefe&&g.armJ?1:0,aguante:f.jefe?99:1,bajo:g.id[0]==='c'&&g.id!=='colmillo'});
     if(f.y<=0){f.vx=0;f.cara=o.x>=f.x?1:-1;
       if(corria)f.emp=f.cara*.085;else if(de&&o.st==='hit'&&!g.tp)f.emp=f.cara*Math.max(0,Math.min(.15,(lejos+Math.abs(o.emp)*6-1)*.16))} // en una cadena da un paso hacia donde el rival va a quedar
     if(g.sup)f.medidor=0;else if(g.esp)f.medidor=Math.min(100,f.medidor+2);
@@ -244,7 +245,7 @@ class Combate{
   impacto(f,o,g,[x,y],proy){
     const heavy=g.rango>=2,dir=proy&&proy.vx?Math.sign(proy.vx):Math.sign(o.x-f.x)||f.cara,pot=proy?proy.pot:f.pot;const suyo=!proy||f.st==='atk'&&f.mv===g;if(suyo)f.tocado=true;
     let dmg=g.dmg/(g.golpesEn?g.golpesEn.length:1);
-    if(f.rojo)dmg*=1.2;if(f.furia)dmg*=1.12;if(o.rojo)dmg*=1.15;
+    if(f.rojo)dmg*=1.2;if(f.furia)dmg*=1.12;if(f.jefe)dmg*=JEFE.dmg;if(o.rojo)dmg*=1.15;
     if(pot)dmg*=1.35;
     if(this.fase!=='fight')return;
     // Escritura: cada especial que llega al rival escribe una letra
@@ -259,9 +260,10 @@ class Combate{
       if(g.esp)this.dano(o,Math.min(dmg*.14,o.hp-1));
       f.medidor=Math.min(100,f.medidor+(g.sup?0:dmg*.7));this.empujarAtacante(f,o,g,dir,proy);
       this.stop=heavy?9:6;this.emit('bloqueo',{g,x,y,heavy,i:o.i,dir});return}
-    // a The Vow los golpes ligeros no le cortan un ataque que ya empezó
-    if(o.tipo==='voto'&&g.rango===1&&o.st==='atk'&&!o.mv.agarre&&o.y<=0&&o.t<o.mv.st+o.mv.ac){this.dano(o,Math.min(dmg*.7,o.hp-1));f.medidor=Math.min(100,f.medidor+dmg);this.stop=5;this.emit('armadura',{x,y,i:o.i,leve:true});return}
-    if(o.armadura>0&&o.st==='atk'&&o.mv.arm&&o.t>=o.mv.arm[0]&&o.t<=o.mv.arm[1]&&!g.sup){
+    // a The Vow un golpe ligero no le corta un ataque que ya empezó (como jefe, ninguno)
+    if(o.tipo==='voto'&&o.aguante>0&&g.rango===1&&o.st==='atk'&&!o.mv.agarre&&o.y<=0&&o.t<o.mv.st+o.mv.ac){o.aguante--;this.dano(o,Math.min(dmg*.7,o.hp-1));f.medidor=Math.min(100,f.medidor+dmg);this.stop=5;this.emit('armadura',{x,y,i:o.i,leve:true});return}
+    const arm=o.mv&&(o.mv.arm||o.mv.armJ);
+    if(o.armadura>0&&o.st==='atk'&&arm&&o.t>=arm[0]&&o.t<=arm[1]&&!g.sup){
       o.armadura--;this.dano(o,Math.min(dmg*.6,o.hp-1));this.stop=9;this.emit('armadura',{x,y,i:o.i});return}
     const contra=o.st==='atk'&&!o.conecto,castigo=contra&&o.t>=o.mv.st+o.mv.ac;
     o.combo++;if(suyo)f.pego=true;const esc=Math.max(.3,Math.pow(.88,o.combo-1));dmg*=esc*(contra?1.15:1);
@@ -298,7 +300,7 @@ class Combate{
       o.x+=(tx-o.x)*k;o.y=g.alza?t<48?Math.sin(Math.min(1,Math.max(0,t-8)/34)*1.57)*1.25:Math.max(.05,1.25-((t-47)/7)**2*1.2):g.cmd?Math.max(0,Math.sin(Math.min(1,t/42)*1.57)*.5):Math.min(.15,t*.01);
       if(g.cmd&&!g.alza&&t%13===12&&t<40){this.stop=3;this.emit('aprieta',{x:o.x,y:1.4+o.y})}}
     if(t===g.gr&&o.st==='thrown'){
-      const dmg=g.dmg*(f.rojo?1.2:1)*(o.rojo?1.15:1);o.combo=1;o.comboD=dmg;this.dano(o,dmg);o.muerto=o.hp<=0;o.hambre=0;
+      const dmg=g.dmg*(f.jefe?JEFE.dmg:1)*(f.rojo?1.2:1)*(o.rojo?1.15:1);o.combo=1;o.comboD=dmg;this.dano(o,dmg);o.muerto=o.hp<=0;o.hambre=0;
       if(g.cura)this.curar(f,g.cura*2);f.medidor=Math.min(100,f.medidor+dmg);o.medidor=Math.min(100,o.medidor+dmg*.6);
       if(g.ven)o.ven=Math.max(o.ven,g.ven);
       this.poner(o,'launch',{vy:g.cmd?.03:.07,vx:f.cara*(g.cmd?.03:.06),y:Math.max(.05,o.y)});o.aereo=TOPE;

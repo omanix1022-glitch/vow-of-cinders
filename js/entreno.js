@@ -1,7 +1,7 @@
 // Modo entrenamiento: muñeco obediente, vida y súper que se rellenan, y lectura en pantalla de lo que haces.
 
 const POSTURAS={quieto:'Stands still',agachado:'Crouches',salta:'Jumps',cubre:'Always blocks',despues:'Blocks after the first hit',facil:'Fights on Easy',normal:'Fights on Normal',dificil:'Fights on Hard'};
-const NOMBRES={LP:'Light punch',HP:'Heavy punch',LK:'Light kick',HK:'Heavy kick',cLP:'Crouching light punch',cHP:'Crouching heavy punch',cLK:'Crouching light kick',cHK:'Sweep',jL:'Jumping light attack',jH:'Jumping heavy attack',TH:'Throw'};
+const NOMBRES={LP:'Light punch',HP:'Heavy punch',LK:'Light kick',HK:'Heavy kick',cLP:'Crouching light punch',cHP:'Crouching heavy punch',cLK:'Crouching light kick',cHK:'Sweep',jL:'Jumping light attack',jH:'Jumping heavy attack',TH:'Throw',furia:'Wrath'};
 const FLECHAS={7:'↖',8:'↑',9:'↗',4:'←',5:'·',6:'→',1:'↙',2:'↓',3:'↘'},LETRAS={tactil:{LP:'X',HP:'Y',LK:'A',HK:'B',TH:'Throw',ESP:'Special',SUP:'Super'},mando:{LP:'X',HP:'Y',LK:'A',HK:'B',TH:'LB'},tecla:{LP:'F',HP:'G',LK:'V',HK:'B',TH:'H'},flechas:{LP:'K',HP:'L',LK:',',HK:'.',TH:'O'}};
 const SANO=new Set(['idle','walk','crouch','prejump','air','run','back','land','atk','block']);
 
@@ -35,7 +35,7 @@ const Entreno={
     S.reloj=99*60;this.anota(e);
     S.f.forEach((f,i)=>{
       const mal=!SANO.has(f.st)||f.combo||f.st==='block';this.calma[i]=mal?0:this.calma[i]+1;
-      if(this.calma[i]>45&&f.hp<f.d.vida){f.hp=f.d.vida;f.gris=0}
+      if(this.calma[i]>45&&f.hp<f.d.vida){f.hp=f.d.vida;f.gris=f.furia=0}
       if(this.superLleno&&LIBRE.has(f.st))f.medidor=100;if(this.calma[i]>45)f.balas=3;
     });
     if(Reto.activo)Reto.antes(S);
@@ -53,7 +53,7 @@ const Entreno={
   evento(e,S){
     if(Reto.activo)Reto.evento(e,S);const f=S.f[0];
     if(e.t==='ataque'&&e.i===0){
-      if(e.g.esp)this.pista(`<b>${this.nombre(f,e.g)}</b> done right`,true);
+      if(e.g.id==='furia');else if(e.g.esp)this.pista(`<b>${this.nombre(f,e.g)}</b> done right`,true);
       else if(f.y<=0){const t=this.fallo(S,f,e.g);if(t)this.pista(t)}
       this.ult={g:e.g,esp:e.g.esp,nom:this.nombre(f,e.g),dano:0,est:'Whiffed'};this.datos();
     }else if(e.t==='golpe'&&e.de===0){

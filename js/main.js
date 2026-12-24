@@ -1,7 +1,7 @@
 // Une todo: menús, marcador y bucle del juego.
 const $=id=>document.getElementById(id),esMenu=()=>J.estado!=='pelea';
 const J={estado:'carga',sim:null,act:[],acc:0,ant:0,vel:1,arena:'fuego',sel:[{p:0,ok:false},{p:1,ok:false}],menu:null,quieto:0,pie:[0,0],combo:[0,0],retraso:[1,1],cpu:false,nivel:'normal',rival:null};
-const TIPOS=['kaelor','vornak','vaelen','astrid'],ARENAS={fuego:'Cathedral of Ash',hielo:'Forest of the Dead Moon',runa:'The Sealed Archive',peste:'Plague Square'},TEMAS={fuego:'catedral',hielo:'bosque',runa:'archivo',peste:'plaza'};
+const TIPOS=['kaelor','vornak','vaelen','astrid','voto'],HEROES=TIPOS.slice(0,4),ARENAS={fuego:'Cathedral of Ash',hielo:'Forest of the Dead Moon',runa:'The Sealed Archive',peste:'Plague Square'},TEMAS={fuego:'catedral',hielo:'bosque',runa:'archivo',peste:'plaza'};
 const elenco={};
 const actor=(tipo,alt)=>elenco[tipo+alt]||(elenco[tipo+alt]=new Actor(tipo,alt));
 const maniqui=(x,cara,tipo)=>({x,y:0,cara,tipo,d:DATOS[tipo],st:'idle',t:0,mv:null,vy:0,paso:0,calor:0,rojo:0,combo:0,runas:0,balas:3,ven:0,furia:0});
@@ -118,7 +118,7 @@ function eligeArena(){$('elige').hidden=true;abrir('arena',{titulo:'Choose the a
 function pelea(){
   cerrar();$('elige').hidden=true;const t=J.sel.map(s=>TIPOS[s.p]);if(Cuento.jefe)t[1]='voto';
   J.act=[actor(t[0],0),actor(t[1],t[0]===t[1]?1:0)];esc.usar(J.arena,J.act);
-  J.sim=new Combate(t[0],t[1]);J.rival=Entreno.activo?Entreno:Cuento.activo?Cuento.contrario():J.cpu?new Rival(1,J.nivel):null;$('entreno').hidden=!Entreno.activo;J.estado='pelea';J.tt=null;J.acc=0;J.vel=1;Entrada.limpiar();J.pie=[0,0];esc.apaga=0;
+  J.sim=new Combate(t[0],t[1],Cuento.jefe);J.rival=Entreno.activo?Entreno:Cuento.activo?Cuento.contrario():J.cpu?new Rival(1,J.nivel):null;$('entreno').hidden=!Entreno.activo;J.estado='pelea';J.tt=null;J.acc=0;J.vel=1;Entrada.limpiar();J.pie=[0,0];esc.apaga=0;
   $('hud').hidden=false;J.sim.f.forEach((f,i)=>{const h=$('h'+i);h.style.setProperty('--c',f.d.color);h.querySelector('.nom').textContent=Cuento.activo?Cuento.nombre(i):f.d.nombre+(J.cpu&&i&&!Entreno.activo?' · CPU':'')});if(Entreno.activo){J.sim.inmortal=true;Entreno.empezar(J.sim);if(!Reto.activo)grande('Training',900)}
   J.act.forEach((a,i)=>{a.pr=null;a.estela=[];a.xAnt=J.sim.f[i].x});esc.camPelea(J.sim,1,true);cortina();
 }
@@ -225,7 +225,7 @@ function cuadro(dt){
   if(J.sim){
     if(J.estado!=='pelea'&&J.estado!=='fin')dj=0;
     const S=J.sim,q=S.stop>0||S.pausaSup>0;S.f.forEach((f,i)=>{J.act[i].actualizar(f,q&&!(S.pausaSup>0&&i===S.supDe)?dj*.02:dj,J.estado==='pelea'?Math.min(1,J.acc/PASO):1,q);J.act[i].G.visible=!(f.st==='atk'&&f.mv.tp&&f.t>f.mv.tp-5&&f.t<=f.mv.tp+1);esc.fx.cinta(i,J.act[i],f)});
-    if(!q&&dj)esc.fx.ambiente(S,dj);if(dj){Cuento.arde(S.f[1],dj);esc.camPelea(S,dj)}marcador(dt);esc.dibujar(q?dj*.35:dj);
+    if(!q&&dj)esc.fx.ambiente(S,dj);if(dj){S.f.forEach(f=>f.tipo==='voto'&&arde(f,dj));esc.camPelea(S,dj)}marcador(dt);esc.dibujar(q?dj*.35:dj);
   }else{
     const dm=dt*(J.estado==='intro'?pasoIntro(dt):1);J.man.forEach((f,i)=>{f.t+=dm*60;J.act[i].actualizar(f,dm);esc.fx.cinta(i,J.act[i],f)});const t=esc.t;
     if(J.estado==='intro')camIntro(dt);else if(J.estado==='historia')esc.camara(camHistoria(),dt);else esc.camara(['titulo','opciones','creditos','espera'].includes(J.estado)?{x:Math.sin(t*.12)*.5,y:1.15,d:6.9,look:1.72,r:2}:{x:0,y:1.45,d:6.6,look:J.estado==='arena'?1:1.3,r:4},dt);esc.osc*=.9;esc.dibujar(dt);

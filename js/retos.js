@@ -6,6 +6,7 @@ const COMBOS={
   vornak:[['First Blood','LP LK HP'],['Cold Claws','LP HP zarpa'],['Stampede','r.HP HK embestida'],['Falling Horns','jH LP LK HP'],['Raise the Horns','cHP ^ jL jH'],['The Hunt','jH LP LP HP HK zarpa'],['Winter Sky','cLK cLP cHP ^ jL jL jH'],['Dead Moon Rises','LP LK HP super HP HK embestida']],
   vaelen:[['First Letters','LP LK HP'],['Signed Line','LP HP glifo'],['Running Script','r.HP HK glifo'],['Falling Page','jH LP LK HK'],['Turn the Page','cHP ^ jL jH'],['Spilled Ink','LP LP LK HP tinta'],['Words in the Air','cLK cLP cHP ^ jL jL jH'],['The Final Chapter','jH LP LK HP tinta super']],
   astrid:[['First Symptoms','LP LK HP'],['Point Blank','LP HP bala'],['Hit and Run','r.HP HK bala'],['Falling Crow','jH LP LK HP HK'],['Off the Ground','cHP ^ jL jH'],['Clay Pigeon','LP LP LK cHP balaAlta'],['Flock of Crows','cLK cLP cHP ^ jL jL jH'],['Dance of the Plague','jH LP LK HP HK bala super']],
+  voto:[['First Vow','LP LK HP'],['Broken Ground','LP HP puno'],['Unstoppable','r.HP HK carga'],['Falling Mountain','jH LP LK HP'],['Raise the Altar','cHP ^ jL jH'],['Hammer and Anvil','LP LP LK HP HK carga'],['Burning Sky','cLK cLP cHP ^ jL jL jH'],['The Debt Is Paid','jH LP LK HP HK carga super']],
 };
 const pasosDe=t=>t.split(' ');
 

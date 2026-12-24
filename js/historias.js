@@ -22,7 +22,7 @@ const HISTORIAS={
     'What is left of the plague lives in her blood. It will die when the vow does, so she keeps three bullets loaded: one for the knight, one for the beast and one for the scribe.'],
     busca:'An end to the vow, before anyone learns what she did.'},
 };
-const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste'}; // el lugar de cada uno
+const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'fuego'}; // el lugar de cada uno
 
 // Sin acciones: elegir guerrero. Con acciones: el menú de la historia de t0 (las pone Cuento)
 function historias(t0,acciones,volver=titulo){
@@ -31,8 +31,8 @@ function historias(t0,acciones,volver=titulo){
     c.innerHTML=`<h1>${d.nombre}</h1><h2>${d.titulo}</h2>${h.texto.map(p=>`<p>${p}</p>`).join('')}<p class="busca"><b>Seeks</b>${h.busca}</p>`;c.scrollTop=0;
     J.arena=CASA[t];J.act=[actor(t,0)];J.man=[maniqui(0,1,t)];J.act[0].pr=null;J.act[0].mezcla=1;esc.usar(J.arena,J.act);
   };
-  abrir('historia',{clase:'historia',atras:volver,items:acciones||[...TIPOS.map(t=>[DATOS[t].nombre,()=>Cuento.elige(t),()=>ve(t)]),['Back',titulo]],html:'<div class="relato"></div>'});
-  if(acciones)ve(t0);else if(t0)marcar(TIPOS.indexOf(t0),true);
+  abrir('historia',{clase:'historia',atras:volver,items:acciones||[...HEROES.map(t=>[DATOS[t].nombre,()=>Cuento.elige(t),()=>ve(t)]),['Back',titulo]],html:'<div class="relato"></div>'});
+  if(acciones)ve(t0);else if(t0)marcar(HEROES.indexOf(t0),true);
 }
 // El guerrero queda a la izquierda y el texto a la derecha, con cualquier forma de pantalla
 const camHistoria=()=>{const alto=J.man[0].tipo==='vornak'?.35:0,d=4.7+alto;return{x:d*.134*esc.cam.aspect,y:1.35,d,look:1.12+alto*.4,r:5}};

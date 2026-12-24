@@ -62,7 +62,7 @@ class Rival{
     if(m){const b=m[2]==='HP'?'HP':(H?'H':'L')+m[2];this.cola=[...m[0].split(' ').map(n=>({num:+n})),{num:m[1],b},{num:m[1]}]}
     else if(id[0]==='c')this.cola=[{num:2,b:id.slice(1)},...Array(f.st==='atk'?13:3).fill({num:2})];
     else this.cola=[{num:5,b:id}];
-    this.libreEn=this.k+this.cola.length+entre(...this.n.espera)*(f.furia?.55:1);
+    this.libreEn=this.k+this.cola.length+entre(...this.n.espera)*(f.furia&&f.jefe?.55:1);
     return this.cola.shift();
   }
   puede(S,f,id){

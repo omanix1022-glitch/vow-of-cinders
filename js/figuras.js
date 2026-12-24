@@ -42,10 +42,11 @@ class Figura{
       kaelor:'float k=smoothstep(2.6,5.,c.r/(c.g+.004))*(1.-smoothstep(.25,.4,c.r));diffuseColor.rgb=mix(c*vec3(1.05,1.08,1.14),vec3(c.g*1.6,c.r*.34+c.g,c.r*1.5),k);',
       vornak:'float k=smoothstep(1.05,1.6,c.b/(c.r+.004));diffuseColor.rgb=mix(c,vec3(c.b*1.35,c.r*.75,c.r*.8),k);',
       vaelen:'float k=smoothstep(.95,1.35,c.b/(c.r+.004));diffuseColor.rgb=mix(c,vec3(c.b*1.7,c.r*.45,c.r*.55),k);',
-      astrid:'float k=smoothstep(1.1,1.7,c.b/(c.r+.004));diffuseColor.rgb=mix(c*vec3(.8,.84,.95),vec3(c.b*2.,c.r*.7,c.r*.8),k);'}[tipo]+'}')};
+      astrid:'float k=smoothstep(1.1,1.7,c.b/(c.r+.004));diffuseColor.rgb=mix(c*vec3(.8,.84,.95),vec3(c.b*2.,c.r*.7,c.r*.8),k);',
+      voto:'diffuseColor.rgb=mix(vec3(dot(c,vec3(.33))),c.bgr,.35)*vec3(1.05,1.12,1.25);'}[tipo]+'}')};
     // destello del cuerpo al recibir un golpe, más fuerte en el contorno
     // la piel que se estira bajo los brazos del jefe queda con las normales del revés: ahí manda la cara
-    if(tipo==='voto')this.mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','{vec3 c=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal=normalize(mix(c,normal,smoothstep(-.1,.45,dot(c,normal))));}\n#include <normal_fragment_maps>')};
+    if(tipo==='voto'){const color=this.mat.onBeforeCompile;this.mat.onBeforeCompile=s=>{color.call(this.mat,s);if(alt)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=totalEmissiveRadiance.bgr*vec3(1.,1.2,1.)+totalEmissiveRadiance.g*vec3(0.,.5,.3);');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','{vec3 c=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal=normalize(mix(c,normal,smoothstep(-.1,.45,dot(c,normal))));}\n#include <normal_fragment_maps>')}};
     this.golpe={value:new THREE.Vector3()};const base=this.mat.onBeforeCompile;
     this.mat.onBeforeCompile=(s,r)=>{base.call(this.mat,s,r);s.uniforms.uGolpe=this.golpe;s.fragmentShader='uniform vec3 uGolpe;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=uGolpe*(.05+.75*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2));\n#include <opaque_fragment>')};
     this.mat.customProgramCacheKey=()=>tipo+alt;
@@ -121,11 +122,11 @@ class Figura{
     this.anim.push(t=>{const k=.8+Math.sin(t*2.6)*.14+Math.sin(t*7.1)*.06;br.material.opacity=.55*k;luz.intensity=1.6*k;this.carga.material.opacity+=(this.cargaV*.55*k-this.carga.material.opacity)*.12});
   }
   // El jefe final: ascuas en los ojos, el pecho y la espalda, y fuego en puños y hombros que crece con la furia
-  voto(){
-    this.furia=0;this.furiaV=0;const ojos=[],llamas=[];
-    for(const s of[-1,1]){ojos.push(this.pega(glow(this.B,0xff6a1c,.17,0,0,0,.9),'Head',s*.019,.905,.098));this.pega(glow(this.B,0xffe2a0,.055,0,0,0,1),'Head',s*.019,.905,.1)}
-    const pecho=this.pega(glow(this.B,0xff5a18,.8,0,0,0,.4),'Spine2',0,.715,.13),luz=this.pega(new THREE.PointLight(0xff5a1c,3,3.4,1.6),'Spine2',0,.7,.24),atras=this.pega(new THREE.PointLight(0xff4a14,2.4,3,1.6),'Spine2',0,.74,-.26);
-    const llama=(hueso,x,y,z,n,tam)=>{const g=this.pega(group(),hueso,x,y,z),l=[];this.pegados[this.pegados.length-1].recto=true;for(let i=0;i<n;i++)l.push(glow(g,i%3?0xff5a14:0xffb050,tam,0,0,0,.5));llamas.push({l,tam,f:Math.random()*6,k:hueso.includes('Hand')?1:.7})};
+  voto(alt){
+    const [fu,cl,ro]=alt?[0x3c8cff,0xc8f0ff,0x2a6cff]:[0xff5a14,0xffb050,0xff4a14];this.furia=0;this.furiaV=0;const ojos=[],llamas=[];
+    for(const s of[-1,1]){ojos.push(this.pega(glow(this.B,fu,.17,0,0,0,.9),'Head',s*.019,.905,.098));this.pega(glow(this.B,alt?cl:0xffe2a0,.055,0,0,0,1),'Head',s*.019,.905,.1)}
+    const pecho=this.pega(glow(this.B,fu,.8,0,0,0,.4),'Spine2',0,.715,.13),luz=this.pega(new THREE.PointLight(fu,3,3.4,1.6),'Spine2',0,.7,.24),atras=this.pega(new THREE.PointLight(ro,2.4,3,1.6),'Spine2',0,.74,-.26);
+    const llama=(hueso,x,y,z,n,tam)=>{const g=this.pega(group(),hueso,x,y,z),l=[];this.pegados[this.pegados.length-1].recto=true;for(let i=0;i<n;i++)l.push(glow(g,i%3?fu:cl,tam,0,0,0,.5));llamas.push({l,tam,f:Math.random()*6,k:hueso.includes('Hand')?1:.7})};
     for(const[s,l]of[[-1,'Right'],[1,'Left']]){llama(l+'HandMiddle1',s*.285,.35,.05,7,.3);llama('Spine2',s*.13,.845,-.03,6,.3)}
     const p=(h,x,y,z)=>this.pega(group(),h,x,y,z);this.garra=[p('RightHandMiddle1',-.3,.45,.03),p('RightHandMiddle1',-.29,.31,.08)];this.astas=[p('LeftHandMiddle1',.3,.45,.03),p('LeftHandMiddle1',.29,.31,.08)];
     this.anim.push(t=>{const k=this.furiaV+=(this.furia-this.furiaV)*.05,b=Math.pow(Math.max(0,Math.sin(t*(2+k))),4);

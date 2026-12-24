@@ -1,6 +1,6 @@
 # Vow of Cinders
 
-A 2.5D fighting game with a dark fantasy look. Four fighters (Kaelor, Vornak, Vaelen and Astrid), a story mode with narrated scenes, four arenas, three CPU difficulty levels, a two-player duel, a training mode, and 32 combo challenges.
+A 2.5D fighting game with a dark fantasy look. Five fighters (Kaelor, Vornak, Vaelen, Astrid and The Vow), a story mode with narrated scenes, four arenas, three CPU difficulty levels, a two-player duel, a training mode, and 40 combo challenges.
 
 ## Play
 
@@ -17,7 +17,7 @@ A 2.5D fighting game with a dark fantasy look. Four fighters (Kaelor, Vornak, Va
 | Keyboard, player 2 | Arrow keys | K | L | , | . | O |
 | Touch | Stick | X | Y | A | B | Throw |
 
-Hold back to block. Tap forward twice and hold to run, or tap back twice to hop away. Each fighter's special moves are listed in the game under **Moves and Controls**, and their combos under **Combo List**. In **Challenges** you land each combo to unlock the next one. In **Story Mode** each fighter crosses the lands of the other three before facing The Vow itself, a giant who fights bare-handed, and progress is saved after every chapter.
+Hold back to block. Tap forward twice and hold to run, or tap back twice to hop away. Each fighter's special moves are listed in the game under **Moves and Controls**, and their combos under **Combo List**. In **Challenges** you land each combo to unlock the next one. In **Story Mode** Kaelor, Vornak, Vaelen and Astrid each cross the lands of the other three before facing The Vow itself, a giant who fights bare-handed, and progress is saved after every chapter. The Vow can also be played in every other mode, with a little less strength than he has as the final boss.
 
 ## Build
 
