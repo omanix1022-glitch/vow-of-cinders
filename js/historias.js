@@ -22,7 +22,7 @@ const HISTORIAS={
     'What is left of the plague lives in her blood. It will die when the vow does, so she keeps three bullets loaded: one for the knight, one for the beast and one for the scribe.'],
     busca:'An end to the vow, before anyone learns what she did.'},
 };
-const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'fuego'}; // el lugar de cada uno
+const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol'}; // el lugar de cada uno
 
 // Sin acciones: elegir guerrero. Con acciones: el menú de la historia de t0 (las pone Cuento)
 function historias(t0,acciones,volver=titulo){

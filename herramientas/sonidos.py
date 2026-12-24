@@ -96,11 +96,11 @@ def pareja(a):
     return a*np.interp(np.arange(len(a)),np.arange(len(g))*n+n/2,g)[:,None].astype(np.float32)
 os.makedirs(P+'/musica',exist_ok=True)
 # nombre, archivo, trozos que se tocan seguidos (de, a), segundos de fundido. Los cortes caen donde la música se parece más.
-for n,f,trozos,cruce in(('titulo','Fantasy Choir 3.wav',[(0,88)],3),('catedral','sb_thesummoning.mp3',[(43.82,100.91),(156.5,199.96)],2.5),('bosque','HourOfTheWitch.mp3',[(73.93,192.94)],1),('archivo','EyesInTheVoid.mp3',[(48.18,223.66)],1),('plaza','Balefire.mp3',[(185.16,291.16)],1),('final','cate.wav',[(0,71)],3)):
+for n,f,trozos,cruce in(('titulo','Fantasy Choir 3.wav',[(0,88)],3),('catedral','sb_thesummoning.mp3',[(43.82,100.91),(156.5,199.96)],2.5),('bosque','HourOfTheWitch.mp3',[(73.93,192.94)],1),('archivo','EyesInTheVoid.mp3',[(48.18,223.66)],1),('plaza','Balefire.mp3',[(185.16,291.16)],1),('desierto','march-of-midnight.mp3',[(16.64,119.56)],1),('final','cate.wav',[(0,71)],3)):
     m=lee(busca(f),2);a=None;k=int(cruce*SR);t=np.linspace(0,np.pi/2,k,dtype=np.float32)[:,None]
     for i,j in trozos:b=m[int(i*SR):int(j*SR)];a=b if a is None else np.concatenate([a[:-k],a[-k:]*np.cos(t)+b[:k]*np.sin(t),b[k:]])
     a=bucle(a,cruce)
-    if n in('catedral','bosque','archivo','plaza'):a=pareja(a)
+    if n in('catedral','bosque','archivo','plaza','desierto'):a=pareja(a)
     a=a*(.13/sonoro(a));q=np.abs(a).max()
     if q>.98:a=np.where(np.abs(a)>.8,np.sign(a)*(.8+.18*np.tanh((np.abs(a)-.8)/.18)),a)
     ogg(a,'4',2,P+'/musica/%s.ogg'%n);print(n,'%.1f s'%(len(a)/SR),'pico %.2f'%q,os.path.getsize(P+'/musica/%s.ogg'%n)//1024,'KB')

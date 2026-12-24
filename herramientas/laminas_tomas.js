@@ -33,6 +33,17 @@ function ciudad(s,t,fl,tiempo){
   const R=[0,1,2].map(()=>piedra(3));for(let i=0;i<40;i++){const x=rr(-12,12),z=rr(-9,-1.5),k=rr(.04,.3);t.pon(R[i%3],piso,x,lomas(x,z)+k*.2,z,rnd()*6,rnd()*6,0,{s:[k,k*.7,k]})}pasto(s,1500,[0x2a201a,0x3a2a1e],-13,13,-9,-1,.3);
   bruma(s,tiempo,-20,3,60,7,[.6,.2,.05],.6,.03);bruma(s,tiempo,-11,1.2,46,4,[.36,.12,.04],.55,.05);bruma(s,tiempo,-6,.6,36,2.4,[.12,.05,.03],.5,-.05);
   return{fuegos:[],telas:[],llamas:[],piso,prof:(x,y,z)=>1-.35*suav(-6,-26,z)}}
+// Piezas por código: los escenarios ya usan modelos, las láminas no
+function espadaClavada(t,mat,x,y,z,ry,rx,rz,s){t.en(x,y,z,{ry,rx,rz,s},()=>{t.pon(extruye([[-.045,-.1],[.045,-.1],[.038,.78],[-.038,.78]],.012,[],.006),mat);t.pon(taper([V(-.17,.8,.006),V(0,.77,.006),V(.17,.8,.006)],.02,.016,{seg:6,rad:5}),mat);t.pon(new THREE.CylinderGeometry(.015,.019,.22,6),mat,0,.89,.006);t.pon(new THREE.SphereGeometry(.03,7,5),mat,0,1.01,.006)})}
+function cuervo(t,m,x,y,z,ry,s=1){t.en(x,y,z,{ry,s},()=>{t.pon(loft([[-.17,.012,.03,0,-.05],[-.09,.035,.03,0,-.01],[0,.058,.062,0,.02],[.07,.05,.055,0,.05],[.11,.034,.036,0,.1],[.15,.036,.036,0,.125],[.19,.016,.016,0,.125]],'z',{seg:9,rows:18}),m,0,.1,0);t.pon(new THREE.ConeGeometry(.013,.075,5),m,0,.222,.215,1.75);for(const l of[-1,1]){t.pon(loft([[-.2,.004,.018],[-.05,.012,.045],[.07,.01,.03]],'z',{seg:6,rows:6}),m,l*.055,.115,0);t.pon(new THREE.CylinderGeometry(.005,.005,.09,4),m,l*.02,.045,.01)}})}
+function arbolViejo(t,mat,x,z,h,det){
+  const y=lomas(x,z)-.06,R=h*.036;t.huella(x,z,R*3.4,.6);
+  const crece=(p,d,l,r,n)=>{const c=[p.clone()],q=p.clone(),e=d.clone(),pasos=n===det?5:3;for(let i=0;i<pasos;i++){e.add(V(rr(-.3,.3),rr(-.12,.22),rr(-.2,.2))).normalize();q.addScaledVector(e,l/pasos);c.push(q.clone())}
+    const rf=r*(n?.5:.12);t.pon(taper(c,r,rf,{seg:n===det?14:n>1?6:4,rad:n===det?11:n>1?6:4,rough:n===det?.05:0}),mat,0,0,0,0,0,0,{uv:[Math.max(1,Math.round(r*9)),l*.55],suelta:1});
+    if(n){const k=n===det?5:3;for(let i=0;i<k;i++){const f=n===det?.42+.58*i/(k-1):rr(.35,1),w=f*pasos,a=Math.min(w|0,pasos-1),o=c[a].clone().lerp(c[a+1],w-a),lado=(i%2?1:-1)*rr(.45,1.15);i===k-1?crece(c[pasos],e,l*rr(.5,.7),rf,n-1):crece(o,e.clone().multiplyScalar(.55).add(V(lado,rr(0,.75),rr(-.6,.6))).normalize(),l*rr(.42,.68),(r+(rf-r)*Math.pow(f,.85))*rr(.55,.8),n-1)}}};
+  crece(V(x,y,z),V(rr(-.16,.16),1,0).normalize(),h*.55,R,det);
+  if(det>2)for(let i=0;i<7;i++){const a=i*.9+rnd()*.5,l=R*rr(3,5);t.pon(taper([V(x+Math.cos(a)*R*.2,y+R*1.9,z+Math.sin(a)*R*.2),V(x+Math.cos(a)*R*1.15,y+R*1.1,z+Math.sin(a)*R*1.15),V(x+Math.cos(a)*l*.7,y+R*.45,z+Math.sin(a)*l*.7),V(x+Math.cos(a+.3)*l,y-.1,z+Math.sin(a+.3)*l)],R*.5,R*.16,{seg:9,rad:6}),mat,0,0,0,0,0,0,{uv:[2,l*.6]})}
+}
 // Un claro en primavera
 function prado(s,t,fl,tiempo){
   const piso=materia('nieve',{rep:.2,tinte:0x6c7c3a,fl}),corteza=materia('corteza',{nativo:true,tinte:0x9a8468,fl}),roca=materia('roca',{rep:.6,tinte:0x8c8a78,fl});

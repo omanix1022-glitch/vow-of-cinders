@@ -5,3 +5,5 @@ referencias/
 *.exe
 *.nupkg
 __pycache__/
+# Assets descargados, aún sin integrar
+/assets/

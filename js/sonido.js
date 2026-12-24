@@ -9,7 +9,7 @@ const Sonido={
   // Se decodifica al cargar para que el primer golpe ya suene
   preparar(){
     try{const o=JSON.parse(localStorage.getItem('juramento')||'{}');if(o.m>=0)this.vMusica=o.m;if(o.e>=0)this.vEfectos=o.e;if(o.v>=0)this.vVoz=o.v}catch(e){}
-    for(const n of['titulo','catedral','bosque','archivo','plaza','final']){const a=new Audio('musica/'+n+'.ogg');a.loop=true;a.preload='auto';a.volume=0;this.pistas[n]={a,v:0}}
+    for(const n of['titulo','catedral','bosque','archivo','plaza','desierto','final']){const a=new Audio('musica/'+n+'.ogg');a.loop=true;a.preload='auto';a.volume=0;this.pistas[n]={a,v:0}}
     const O=window.OfflineAudioContext;if(!O)return Promise.resolve();const c=new O(1,1,44100),l=[];
     for(const g in MUESTRAS){this.buf[g]=[];MUESTRAS[g].forEach((b,i)=>{const s=atob(b),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);l.push(c.decodeAudioData(u.buffer).then(d=>{this.buf[g][i]=d}).catch(()=>{}))});MUESTRAS[g]=null}
     return Promise.all(l);
@@ -22,10 +22,10 @@ const Sonido={
   armar(c){
     this.c=c;const s=this.sal=c.createDynamicsCompressor();s.threshold.value=-12;s.knee.value=8;s.ratio.value=6;s.attack.value=.003;s.release.value=.16;
     this.gan=c.createGain();this.gan.gain.value=this.vEfectos;s.connect(this.gan).connect(c.destination);
-    // un eco por lugar: la nave de piedra, el claro, el archivo hondo y la plaza
+    // un eco por lugar: la nave de piedra, el claro, el archivo hondo, la plaza y el desierto, casi sin eco
     const eco=(seg,caida,agudo,vol)=>{const n=c.sampleRate*seg|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const q=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){const u=i/n,a=agudo*(1-u*.8);y+=((Math.random()*2-1)-y)*a;q[i]=y*Math.pow(1-u,caida)*(i<n*.012?.2:1)}}
       const v=c.createConvolver(),g=c.createGain();v.buffer=b;g.gain.value=vol;v.connect(g).connect(s);return v};
-    this.ecos={fuego:eco(3.2,3,.55,.5),hielo:eco(1.5,3.6,.35,.35),runa:eco(3.8,2.6,.5,.45),peste:eco(1,4.2,.3,.45)};this.eco=this.ecos.fuego;
+    this.ecos={fuego:eco(3.2,3,.55,.5),hielo:eco(1.5,3.6,.35,.35),runa:eco(3.8,2.6,.5,.45),peste:eco(1,4.2,.3,.45),sol:eco(.9,4.6,.25,.2)};this.eco=this.ecos.fuego;
   },
   get listo(){return!!this.c&&this.c.state==='running'},
 
@@ -148,7 +148,7 @@ const Sonido={
       p.a.volume=Math.max(0,Math.min(1,p.v*this.vMusica*.6*this.baja));
     }
     if(!this.listo)return;this.eco=this.ecos[arena];
-    for(const[g,v]of[['viento',{hielo:.7,peste:.28}]]){let q=this.amb[g];if(!q){const b=this.buf[g]&&this.buf[g][0];if(!b)continue;q=this.amb[g]=this.c.createGain();q.gain.value=0;const s=this.c.createBufferSource();s.buffer=b;s.loop=true;s.connect(q).connect(this.gan);s.start()}
+    for(const[g,v]of[['viento',{hielo:.7,peste:.28,sol:.62}]]){let q=this.amb[g];if(!q){const b=this.buf[g]&&this.buf[g][0];if(!b)continue;q=this.amb[g]=this.c.createGain();q.gain.value=0;const s=this.c.createBufferSource();s.buffer=b;s.loop=true;s.connect(q).connect(this.gan);s.start()}
       q.gain.setTargetAtTime(v[arena]||0,this.c.currentTime,.5)}
   },
   despierto(){return this.listo||!!(navigator.userActivation&&navigator.userActivation.hasBeenActive)},

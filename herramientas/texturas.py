@@ -221,7 +221,5 @@ def pueblo(base,e,col,nie,luces,torre=None):
         cy=yt+a*1.25;e=np.hypot(x-cx,y-cy);r=a*.74;es=suave(r,r-2,e)[...,None];an=np.arctan2(y-cy,x-cx);ma=(np.abs(((an/6.2832*12)%1)-.5)>.42)&(e>r*.72)&(e<r*.93);c=c*(1-es)+np.array([226,226,132])*(1-.35*(e/r))[...,None]*es;c[ma|((e>r*.95)&(e<r*1.12))]=(20,24,16)
         q=Image.new('L',(W,H),0);gq=ImageDraw.Draw(q);gq.line([cx,cy,cx-r*.42,cy-r*.3],fill=255,width=6);gq.line([cx,cy,cx+r*.1,cy-r*.8],fill=255,width=4);qq=(np.asarray(q)/255.)[...,None];c=c*(1-qq)+np.array([16,18,12])*qq;c+=np.exp(-np.maximum(0,e-r)/55)[...,None]*(1-es)*np.array([52,58,22])
 pueblo(690,.62,(92,90,50),(44,40,20),0);humo(560,640,46);humo(1540,650,60);pueblo(735,.9,(54,56,34),(56,54,28),.12,(865,372,58));humo(300,700,60);humo(1900,680,50);pueblo(820,1.25,(27,31,21),(48,48,26),.3)
-im=Image.new('L',(W,H),0);g=ImageDraw.Draw(im) # cuervos
-for i in range(34):cx,cy,s,a=az.uniform(500,1700),az.uniform(140,520),az.uniform(3,10),az.uniform(-.4,.5);g.line([(cx-s*1.6,cy-s*a),(cx-s*.6,cy-s*.7),(cx,cy),(cx+s*.7,cy-s*.7),(cx+s*1.6,cy-s*a*.5)],fill=255,width=max(1,int(s*.32)))
-q=(np.asarray(im.filter(ImageFilter.GaussianBlur(.6)))/255.)[...,None];c=c*(1-q)+np.array([16,18,12])*q;ban=(suave(600,830,y)*suave(-.2,1.6,nb(2.2,2,60,2.2,.5)+.4)*.5)[...,None];c=c*(1-ban)+np.array([120,116,62])*ban;guarda('cieloplaga',c/255,86)
+ban=(suave(600,830,y)*suave(-.2,1.6,nb(2.2,2,60,2.2,.5)+.4)*.5)[...,None];c=c*(1-ban)+np.array([120,116,62])*ban;guarda('cieloplaga',c/255,86)
 open(os.path.join(RAIZ,'js','texturas.js'),'w',encoding='utf8').write('// Generado por herramientas/texturas.py\nconst TEXTURAS='+json.dumps(SAL)+';\n')

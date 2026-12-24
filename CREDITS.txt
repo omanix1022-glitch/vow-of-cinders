@@ -7,7 +7,8 @@ MUSIC
 - Forest of the Dead Moon: 'Hour Of The Witch' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 - The Sealed Archive: 'Eyes In The Void' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 - Plague Square: 'Balefire' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
-  All four: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Shortened, looped, volume evened out.
+- Desert of Broken Oaths: 'March of Midnight' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+  All five: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Shortened, looped, volume evened out.
   If you post a video with this music, name it in the description.
 - Title screen: "Fantasy Choir 3", by cesisco. CC0. opengameart.org/content/fantasy-choir-3-orchestral-pieces
 - End of fight: "Cathedral", by Umplix. CC0. opengameart.org/content/cathedral-0
@@ -39,6 +40,30 @@ EFFECTS (CC0, published on opengameart.org; trimmed, volume adjusted)
 NARRATOR
 - Synthetic voice made with Kokoro-82M, by hexgrad. Apache License 2.0. huggingface.co/hexgrad/Kokoro-82M
   Generated with kokoro-onnx, by thewh1teagle. MIT license. github.com/thewh1teagle/kokoro-onnx
+
+3D MODELS (Plague Square)
+- Statue: This work is based on "Plague Doctor" (https://sketchfab.com/3d-models/plague-doctor-600af294145c4c299d661816ee293cec)
+  by FedeOde (https://sketchfab.com/FedeOde) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- House: "Half-timbered House" by Kovonic. https://sketchfab.com/3d-models/5fe4f1fd877f4ebd884c1c0248b28e20
+- House: "Medieval Half Timbered House" by digital_lance. https://sketchfab.com/3d-models/55df021409ac4fd28e908932e7574624
+- House: "Middle age noble house" by skodvirr. https://sketchfab.com/3d-models/a1e53ba0833444fea23369ff38316282
+  All four: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Modified: simplified, partly reshaped,
+  and given new textures and materials.
+
+3D MODELS (Cathedral of Ash, Forest of the Dead Moon and Desert of Broken Oaths)
+- Kneeling knights: "the penitent Guardian" by gunsesfercho. https://sketchfab.com/3d-models/e708c4b868694c3aa09e65e6babc863a
+- Pews: "Church Pew Bench" by torricane. https://sketchfab.com/3d-models/9b8ceb6bc94745b69b822cdeccb3a6d2
+- Swords: "medieval sword" by lowseb. https://sketchfab.com/3d-models/da574cba504e4b83a3293f3d3bd067fb
+- Angel: "Weeping Angel Statue" by ItsKrish7. https://sketchfab.com/3d-models/35a940c0b7014dd787a08349bd0cb272
+- Tombs: "Gravestones" by Mehrus. https://sketchfab.com/3d-models/c8f26938ade646b2aa2decd7bb5cc82b
+- Tree: "Old tree" by evolveduk. https://sketchfab.com/3d-models/3cb4d59eb4844dc4802480e9ee53785e
+- Tree: "Dead Tree" by MaX3Dd. https://sketchfab.com/3d-models/33ccce6111604656a4b5709483670ec3
+- Colossal head: "Toppled Colossal Statue Fragment" by s8819296. https://sketchfab.com/3d-models/38c060a5908e42ce974402a196ef783b
+- Stone knight: "Stone Knight" by mzee92. https://sketchfab.com/3d-models/c3e3712fd5164e44abdab658981cb395
+- Skull: "Dragon Skull" by dgeraci. https://sketchfab.com/3d-models/239e53da30624980990c43a1f2415255
+  All ten: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Modified: simplified, partly cut or reshaped,
+  and given new textures and materials.
+- Queen statue: "Gothic Statue" by Benny Weimer (Poly Haven), CC0. https://polyhaven.com/a/gothic_statue
 
 ANIMATION
 - Motion capture: Mixamo (Adobe)

@@ -1,6 +1,6 @@
 # Vow of Cinders
 
-A 2.5D fighting game with a dark fantasy look. Five fighters (Kaelor, Vornak, Vaelen, Astrid and The Vow), a story mode with narrated scenes, four arenas, three CPU difficulty levels, a two-player duel, a training mode, and 40 combo challenges.
+A 2.5D fighting game with a dark fantasy look. Five fighters (Kaelor, Vornak, Vaelen, Astrid and The Vow), a story mode with narrated scenes, five arenas, three CPU difficulty levels, a two-player duel, a training mode, and 40 combo challenges.
 
 ## Play
 
@@ -36,4 +36,4 @@ The scripts that convert models and animations need the original files (`referen
 
 ## Credits
 
-Music, sound and animation credits are in [CREDITS.txt](CREDITS.txt). Keep that file if you share the game.
+Music, sound, 3D model and animation credits are in [CREDITS.txt](CREDITS.txt). Keep that file if you share the game.
