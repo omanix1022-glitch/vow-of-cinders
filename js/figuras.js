@@ -5,7 +5,7 @@ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),cargas=[];
 function textura(src,srgb){const t=new THREE.Texture(),i=new Image();i.src=src;t.image=i;t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;cargas.push(i.decode().then(()=>{t.needsUpdate=true}));return t}
 const PIEZA={};
 for(const[n,d]of Object.entries(MODELOS3D)){
-  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
+  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
   for(let i=0;i<p.length;i++)P[i]=(d.min[i%3]+p[i]/65535*d.tam[i%3])*esc;for(let i=0;i<u.length;i++)U[i]=d.umin[i%2]+u[i]/65535*d.utam[i%2];
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(bytes(d.N).buffer),3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
   const I=bytes(d.I);g.setIndex(new THREE.BufferAttribute(d.n<65536?new Uint16Array(I.buffer):new Uint32Array(I.buffer),1));
@@ -44,6 +44,8 @@ class Figura{
       vaelen:'float k=smoothstep(.95,1.35,c.b/(c.r+.004));diffuseColor.rgb=mix(c,vec3(c.b*1.7,c.r*.45,c.r*.55),k);',
       astrid:'float k=smoothstep(1.1,1.7,c.b/(c.r+.004));diffuseColor.rgb=mix(c*vec3(.8,.84,.95),vec3(c.b*2.,c.r*.7,c.r*.8),k);'}[tipo]+'}')};
     // destello del cuerpo al recibir un golpe, más fuerte en el contorno
+    // la piel que se estira bajo los brazos del jefe queda con las normales del revés: ahí manda la cara
+    if(tipo==='voto')this.mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','{vec3 c=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal=normalize(mix(c,normal,smoothstep(-.1,.45,dot(c,normal))));}\n#include <normal_fragment_maps>')};
     this.golpe={value:new THREE.Vector3()};const base=this.mat.onBeforeCompile;
     this.mat.onBeforeCompile=(s,r)=>{base.call(this.mat,s,r);s.uniforms.uGolpe=this.golpe;s.fragmentShader='uniform vec3 uGolpe;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=uGolpe*(.05+.75*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2));\n#include <opaque_fragment>')};
     this.mat.customProgramCacheKey=()=>tipo+alt;
@@ -62,7 +64,7 @@ class Figura{
     const h=this.id,w=h[l+'Hand'].b,med=h[l+'HandMiddle1'].b,nud=h[l+'HandIndex1'].b.clone().sub(h[l+'HandPinky1'].b),dir=med.clone().sub(w).normalize();
     nud.addScaledVector(dir,-nud.dot(dir)).normalize();const s=l==='Left'?1:-1,palma=dir.clone().cross(nud).normalize();if(palma.x*s>0)palma.negate(); // la palma mira al cuerpo
     const eje=dir.clone().cross(palma).normalize();
-    return{l,nud,dir,palma,eje,inv:marco(dir,nud,new THREE.Quaternion()).invert(),centro:w.clone().lerp(med,.95).addScaledVector(palma,this.tipo==='kaelor'?.045:.03),
+    return{l,nud,dir,palma,eje,inv:marco(dir,nud,new THREE.Quaternion()).invert(),centro:w.clone().lerp(med,.95).addScaledVector(palma,{kaelor:.045,voto:.06}[this.tipo]||.03),
       f:this.h.filter(x=>x.n.startsWith(l+'Hand')&&/[123]$/.test(x.n)).map(x=>({x,pulgar:x.n.includes('Thumb'),k:+x.n.slice(-1)})),fin:this.h.filter(x=>x.n.startsWith(l+'Hand')&&x.n.endsWith('4'))}
   }
   pega(obj,hueso,x,y,z){const e=PIEZA[this.tipo].esc;this.B.add(obj);this.pegados.push({obj,h:this.id[hueso],o:V(x*e,y*e,z*e)});return obj}
@@ -118,6 +120,18 @@ class Figura{
     for(const[x,y]of[[-.035,.74],[-.012,.718],[.012,.695]])this.pega(glow(this.B,ven,.07,0,0,0,.5),'Spine2',x,y,.1);
     this.anim.push(t=>{const k=.8+Math.sin(t*2.6)*.14+Math.sin(t*7.1)*.06;br.material.opacity=.55*k;luz.intensity=1.6*k;this.carga.material.opacity+=(this.cargaV*.55*k-this.carga.material.opacity)*.12});
   }
+  // El jefe final: ascuas en los ojos, el pecho y la espalda, y fuego en puños y hombros que crece con la furia
+  voto(){
+    this.furia=0;this.furiaV=0;const ojos=[],llamas=[];
+    for(const s of[-1,1]){ojos.push(this.pega(glow(this.B,0xff6a1c,.17,0,0,0,.9),'Head',s*.019,.905,.098));this.pega(glow(this.B,0xffe2a0,.055,0,0,0,1),'Head',s*.019,.905,.1)}
+    const pecho=this.pega(glow(this.B,0xff5a18,.8,0,0,0,.4),'Spine2',0,.715,.13),luz=this.pega(new THREE.PointLight(0xff5a1c,3,3.4,1.6),'Spine2',0,.7,.24),atras=this.pega(new THREE.PointLight(0xff4a14,2.4,3,1.6),'Spine2',0,.74,-.26);
+    const llama=(hueso,x,y,z,n,tam)=>{const g=this.pega(group(),hueso,x,y,z),l=[];this.pegados[this.pegados.length-1].recto=true;for(let i=0;i<n;i++)l.push(glow(g,i%3?0xff5a14:0xffb050,tam,0,0,0,.5));llamas.push({l,tam,f:Math.random()*6,k:hueso.includes('Hand')?1:.7})};
+    for(const[s,l]of[[-1,'Right'],[1,'Left']]){llama(l+'HandMiddle1',s*.285,.35,.05,7,.3);llama('Spine2',s*.13,.845,-.03,6,.3)}
+    const p=(h,x,y,z)=>this.pega(group(),h,x,y,z);this.garra=[p('RightHandMiddle1',-.3,.45,.03),p('RightHandMiddle1',-.29,.31,.08)];this.astas=[p('LeftHandMiddle1',.3,.45,.03),p('LeftHandMiddle1',.29,.31,.08)];
+    this.anim.push(t=>{const k=this.furiaV+=(this.furia-this.furiaV)*.05,b=Math.pow(Math.max(0,Math.sin(t*(2+k))),4);
+      this.mat.emissiveIntensity=1.5+b*.5+k*(1.5+b*.8);pecho.material.opacity=.26+b*.16+k*.25;luz.intensity=2.6+b*1.2+k*3.2;atras.intensity=2.2+b+k*3;for(const o of ojos)o.scale.setScalar(.17+k*.14+Math.sin(t*11)*.01);
+      for(const{l,tam,f,k:q}of llamas)l.forEach((s,i)=>{const u=(t*(.8+k*.35)+f+i/l.length)%1,m=q*(.62+k*.55);s.position.set(Math.sin(t*3+i*2+f)*.05,-.05+u*(.34+k*.24),Math.cos(t*2.3+i*1.7+f)*.05);s.scale.setScalar(tam*m*(1.1-u*.85));s.material.opacity=(.3+k*.25)*(1-u)*Math.min(1,u*6)})});
+  }
   // Coloca un hueso siguiendo a su padre
   sigue(h){const p=this.h[h.pa];if(p){h.q.copy(p.q);h.p.copy(h.b).sub(p.b).applyQuaternion(p.q).add(p.p)}return h}
   punto(h,b,out){return out.copy(b).sub(h.b).applyQuaternion(h.q).add(h.p)}
@@ -128,7 +142,7 @@ class Figura{
     const pon=(b,p,q)=>{_x.copy(b).applyQuaternion(q);_x.subVectors(p,_x);_m.compose(_x,q,UNO).toArray(M,i++*16)};
     for(const h of this.h)pon(h.b,h.p,h.q);for(const t of this.telas)for(const n of t.n)pon(n.b,n.p,n.q);
     if(this.sk.boneTexture)this.sk.boneTexture.needsUpdate=true;
-    for(const g of this.pegados){this.punto(g.h,g.o,g.obj.position);g.obj.quaternion.copy(g.h.q)}
+    for(const g of this.pegados){this.punto(g.h,g.o,g.obj.position);if(!g.recto)g.obj.quaternion.copy(g.h.q)}
   }
 }
 

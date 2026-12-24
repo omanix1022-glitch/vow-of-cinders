@@ -1,0 +1,38 @@
+// Las historias: quién es cada guerrero y qué busca. Las cuatro cuentan partes del mismo juramento.
+// Orden de los hechos: Vaelen escribe el juramento y entierran a Vornak → 300 años → la peste sale del hielo → Astrid cambia una línea → arde el reino de Kaelor
+const HISTORIAS={
+  kaelor:{texto:[
+    'For three hundred years, twelve knights at a time swore the Vow of Cinders. As long as one of them stood, the cathedral fire would never die, and the long winter would stay outside the kingdom. Kaelor was the last to take it.',
+    'One night the fire left the altar. It climbed the walls, crossed the rooftops and took the whole kingdom before dawn. Kaelor buried eleven brothers and made a crown from their broken swords.',
+    'The vow still holds, so he cannot die. He burns inside his armor and remembers the words he swore. They were not the words his brothers had taught him.'],
+    busca:'The name of whoever changed the vow.'},
+  vornak:{texto:[
+    'Before there was a kingdom, Vornak kept the forest. He led the herds through the snow, and the villages left bread for him where the trees began.',
+    'Then a king wanted a winter that would obey. His knights chained Vornak alive beneath the ice and built their cathedral within sight of the grave. For three hundred years he listened to its bells. Hunger took his face. His heart froze, but it never stopped.',
+    'When the kingdom burned, the ice cracked and the chains gave way. He came home to dead trees under a dead moon. One warm thing is left in the world, and it wears a crown of swords.'],
+    busca:'The last fire, so he can put it out.'},
+  vaelen:{texto:[
+    'A king once asked for a fire that would never die. Vaelen found the words for it: a guardian under the ice to hold the winter, and twelve knights to feed the flame.',
+    'A vow like that has to be signed with something that cannot be replaced. Vaelen signed with a face. The king read the price, sealed the archive and left the scribe inside, where nobody would ever ask about it.',
+    'Three centuries later, the ink woke Vaelen. One line of the vow had been changed, in handwriting that looked exactly like the scribe’s own. The last page is still blank.'],
+    busca:'An ending for the vow, and the face it was signed with.'},
+  astrid:{texto:[
+    'Astrid was a doctor in a city that had run out of graves. The sickness came up through the wells, out of very old ice, and no medicine could touch it. In the end, a bullet was the only mercy she had left.',
+    'She had heard of a fire that never dies. She broke into the Sealed Archive, found the vow and changed one line, copying the scribe’s hand, so the fire would burn the plague away. It burned everything else.',
+    'What is left of the plague lives in her blood. It will die when the vow does, so she keeps three bullets loaded: one for the knight, one for the beast and one for the scribe.'],
+    busca:'An end to the vow, before anyone learns what she did.'},
+};
+const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste'}; // el lugar de cada uno
+
+// Sin acciones: elegir guerrero. Con acciones: el menú de la historia de t0 (las pone Cuento)
+function historias(t0,acciones,volver=titulo){
+  const ve=t=>{
+    const d=DATOS[t],h=HISTORIAS[t],c=$('menu').querySelector('.relato');c.style.setProperty('--c',d.color);
+    c.innerHTML=`<h1>${d.nombre}</h1><h2>${d.titulo}</h2>${h.texto.map(p=>`<p>${p}</p>`).join('')}<p class="busca"><b>Seeks</b>${h.busca}</p>`;c.scrollTop=0;
+    J.arena=CASA[t];J.act=[actor(t,0)];J.man=[maniqui(0,1,t)];J.act[0].pr=null;J.act[0].mezcla=1;esc.usar(J.arena,J.act);
+  };
+  abrir('historia',{clase:'historia',atras:volver,items:acciones||[...TIPOS.map(t=>[DATOS[t].nombre,()=>Cuento.elige(t),()=>ve(t)]),['Back',titulo]],html:'<div class="relato"></div>'});
+  if(acciones)ve(t0);else if(t0)marcar(TIPOS.indexOf(t0),true);
+}
+// El guerrero queda a la izquierda y el texto a la derecha, con cualquier forma de pantalla
+const camHistoria=()=>{const alto=J.man[0].tipo==='vornak'?.35:0,d=4.7+alto;return{x:d*.134*esc.cam.aspect,y:1.35,d,look:1.12+alto*.4,r:5}};

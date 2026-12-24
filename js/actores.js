@@ -83,7 +83,7 @@ const _t3=[0,0,0],_s=V(0,0,0),_g=V(0,0,0),_mv=V(0,0,0),_gr=V(0,-11,0);
 
 class Actor{
   constructor(tipo,alt){
-    this.tipo=tipo;this.alt=alt;this.d=DATOS[tipo];this.vk=tipo==='vornak';this.pv=this.vk?1.1:1;
+    this.tipo=tipo;this.alt=alt;this.d=DATOS[tipo];this.vk=tipo==='vornak';this.jefe=tipo==='voto';this.pv=this.vk?1.1:this.jefe?1.3:1;this.abre=this.vk?1.25:this.jefe?1.3:1;
     const m=this.m=new Figura(tipo,alt);
     this.G=group();this.Y=group(this.G);this.Y.rotation.y=Math.PI/2;this.Y.add(m.B);
     this.p=new Float32Array(25);this.luzG=0;this.colG=[1,1,1];
@@ -100,7 +100,7 @@ class Actor{
     this.pisoPie=this.vk?h.LeftToeBase.b.y+.008:h.LeftFoot.b.y;this.esc=(h.Hips.b.y-this.pisoPie)/(B.cadera-(this.vk?B.dedo:B.tobillo));
     // prisión de hielo
     const im=new THREE.MeshStandardMaterial({color:0x8fd4e8,roughness:.08,metalness:.1,transparent:true,opacity:.55,flatShading:true,emissive:0x1f6f8c,emissiveIntensity:.5,depthWrite:false});
-    this.hielo=group();const s=this.vk?1.25:1;
+    this.hielo=group();const s=this.vk?1.25:this.jefe?1.5:1;
     for(let i=0;i<11;i++){const a=i/11*6.28,r=.3*s;mesh(new THREE.ConeGeometry((.13+.05*(i%3))*s,(1+.35*(i*7%4))*s,5).translate(0,.4*s,0),im,this.hielo,Math.cos(a)*r,0,Math.sin(a)*r,Math.sin(a)*.22,i,-Math.cos(a)*.22)}
     this.hielo.visible=false;
   }
@@ -136,7 +136,7 @@ class Actor{
     const c=MOV3D.clips[nombre],B=MOV3D.base,u=limita((q-c.i)/2,0,c.n-1),i=Math.min(u|0,c.n-1),j=Math.min(i+1,c.n-1),k=u-i,a=i*c.w,b=j*c.w,D=c.v,g=n=>(D[a+n]+(D[b+n]-D[a+n])*k),e=this.esc,v=o.v;
     const y0=this.vk?B.dedo:B.tobillo,P=n=>g(n)/8000;
     v[0]=P(0)*e;v[1]=this.pisoPie+(P(1)-y0)*e;v[2]=P(2)*e;
-    for(const[s,n]of[[-1,3],[1,9]]){const w=this.vk?n+3:n,x=PIE[s];v[x]=P(w)*e*(this.vk?1.25:1);v[x+1]=this.pisoPie+Math.max(this.vk?-.02:-.03,P(w+1)-y0)*e;v[x+2]=(P(w+2)-(this.vk?.13:0))*e}
+    for(const[s,n]of[[-1,3],[1,9]]){const w=this.vk?n+3:n,x=PIE[s];v[x]=P(w)*e*this.abre;v[x+1]=this.pisoPie+Math.max(this.vk?-.02:-.03,P(w+1)-y0)*e;v[x+2]=(P(w+2)-(this.vk?.13:0))*e}
     for(let n=0;n<6;n++)v[9+n]=g(15+n);v[DOS]=g(21)/32000;v[JAW]=0;
     for(let n=0;n<N3;n++){const x=22+n*4;_q1.set(D[a+x],D[a+x+1],D[a+x+2],D[a+x+3]).normalize();_q2.set(D[b+x],D[b+x+1],D[b+x+2],D[b+x+3]).normalize();o.q[n].copy(_q1).slerp(_q2,k)}
     _v.fromArray(B.espada).applyQuaternion(o.q[QI.RightHand]);v[ESP]=_v.x;v[ESP+1]=_v.y;v[ESP+2]=_v.z;
@@ -211,7 +211,7 @@ class Actor{
     switch(f.st){
       case'hit':{const k=f.bajo||f.alto===false?1:-1,s=.7+Math.min(.8,(f.aturd||16)/28);r.lp.v+=k*2*s;r.hp.v+=k*4*s;r.tw.v-=2*s;r.hd.v+=(Math.random()<.5?-2.5:2.5)*s;r.hy.v-=.5*s;r.ro.v+=(Math.random()-.5)*2.5*s;break}
       case'block':r.lp.v-=2;r.hy.v-=.5;r.hp.v+=1.6;break;
-      case'land':r.hy.v-=this.vk?1.6:1.2;r.lp.v+=1.2;r.hp.v+=1.8;break;
+      case'land':r.hy.v-=this.jefe?2.2:this.vk?1.6:1.2;r.lp.v+=1.2;r.hp.v+=1.8;break;
     }
   }
   destella(col,k){this.colG=col;this.luzG=k}
@@ -262,8 +262,8 @@ class Actor{
     suma(m.sigue(h.Head)).premultiply(giro(r.hp.x,r.hd.x*.6,0,_q2));
     if(m.jaw)m.sigue(m.jaw).q.multiply(giro(limita(v[JAW]*.5-.12,-.15,.55),0,0,_q));
     // brazos
-    const g=f.mv,atk=f.st==='atk'||f.st==='grab',dos=m.sword?limita(v[DOS],0,1):0,cierra=this.mago?.22+(atk?-.12:0):vk?(atk&&g.tr==='R'?-.1:f.st==='grab'||atk&&g.agarre?.55:.2):Math.max(dos*1.25,atk&&/^c?LP$/.test(g.id)?1.1:.32);
-    this.puno.L+=(cierra-this.puno.L)*Math.min(1,dt*18);if(vk||this.mago)this.puno.R=this.puno.L;
+    const g=f.mv,atk=f.st==='atk'||f.st==='grab',dos=m.sword?limita(v[DOS],0,1):0,cierra=this.jefe?(f.st==='grab'||atk&&g.agarre?-.25:.62):this.mago?.22+(atk?-.12:0):vk?(atk&&g.tr==='R'?-.1:f.st==='grab'||atk&&g.agarre?.55:.2):Math.max(dos*1.25,atk&&/^c?LP$/.test(g.id)?1.1:.32);
+    this.puno.L+=(cierra-this.puno.L)*Math.min(1,dt*18);if(this.jefe)m.furia=f.furia||0;if(vk||this.mago||this.jefe)this.puno.R=this.puno.L;
     if(this.mago){m.nRunas=f.runas||0;m.magia+=((atk&&f.t<g.st+g.ac+4?g.esp?1:.6:0)-m.magia)*Math.min(1,dt*12)}if(m.canon)m.cargaV=(f.balas??3)/3;const pu=giro(lp,tw,ro),S=_s.fromArray(v,ESP).applyQuaternion(pu).normalize(),mango=_g;
     for(const s of[-1,1]){
       const M=m.miembros[s],k=s<0?'R':'L',D=m.dedos[k];suma(m.sigue(M.C));suma(m.sigue(M.U));suma(m.sigue(M.F));suma(m.sigue(M.H));
@@ -289,7 +289,7 @@ class Actor{
     // telas
     m.anim.forEach(g=>g(this.t));
     const suelo=q=>{const w=y+q.y;if(w<.025)q.y+=.025-w},mi=m.miembros;
-    const ch=[[C.p,h.Spine1.p,vk?.17:.19],[h.Spine1.p,h.Neck.p,vk?.17:.18]];for(const s of[-1,1])ch.push([mi[s].T.p,mi[s].N.p,vk?.13:.125,1],[mi[s].N.p,mi[s].A.p,vk?.08:.1,1]);
+    const J=this.jefe,ch=[[C.p,h.Spine1.p,J?.26:vk?.17:.19],[h.Spine1.p,h.Neck.p,J?.28:vk?.17:.18]];for(const s of[-1,1])ch.push([mi[s].T.p,mi[s].N.p,J?.23:vk?.13:.125,1],[mi[s].N.p,mi[s].A.p,J?.17:vk?.08:.1,1]);
     for(const T of m.telas)T.paso(dt,this.t,_mv.set(0,dy,mov),_gr,T.t.nombre==='cadena'?[]:ch,suelo);
     if(m.sword){ // espada al rojo
       this.calorV+=((f.rojo?1:0)-this.calorV)*Math.min(1,dt*4);const k=this.calorV,l=.85+Math.sin(this.t*9)*.1;

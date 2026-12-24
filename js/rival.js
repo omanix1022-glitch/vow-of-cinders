@@ -19,10 +19,12 @@ const ESTILO={
     ['avanza',2.1,9,2.6],['corre',3,9,.6],['atras',0,2.8,1.6],['escapa',0,1.6,.9],['brinca',1.8,3.6,.8],['cubre',0,2.6,1.6],['quieto',2,9,.8]],
   astrid:[['bala',1.9,9,2],['balaH',2.6,4,.4],['frasco',1.5,2.4,1.3],['frascoH',2.6,3.8,1.8],['sombra',1.6,4.5,.7],['sombraH',0,1.4,.4],['HP',.9,1.8,2.8],['cHK',.9,1.75,2.2],['HK',.8,1.4,1.3],['LP',0,1.2,2.2],['cLP',0,1.2,1.5],['cLK',0,1.25,2.2],['LK',0,1.25,1],['TH',0,.95,1.8],
     ['avanza',1.4,9,2.8],['corre',2.2,9,1.4],['atras',0,2.6,1.2],['escapa',0,1.5,.8],['brinca',1.8,3.8,1.4],['cubre',0,2.4,1.3],['quieto',2.2,9,.6]],
+  voto:[['puno',1.8,9,1.5],['punoH',2.6,9,1.7],['carga',1.7,3,1.3],['cargaH',2.4,3.9,1.4],['HP',1,2.4,2.8],['cHK',1.1,2.3,1.9],['HK',1,2,1.5],['LP',0,1.8,2],['cLK',0,1.7,1.3],['cLP',0,1.7,1],['TH',0,1.1,1.1],['condena',0,1.4,1.7],
+    ['avanza',1.3,9,4.2],['corre',2.8,9,1],['atras',0,1.8,.35],['brinca',2.2,3.8,.8],['cubre',0,2.4,.8],['quieto',2,9,.8]],
 };
-const MOVS={ola:['2 2 3 3',6,'P'],colmillo:['6 6 2 2',3,'P'],paso:['2 2 1 1',4,'K'],zarpa:['2 2 3 3',6,'P'],embestida:['2 2 1 1',4,'K'],abrazo:['4 4 1 2 2 3',6,'P'],super:['2 2 3 3 6 6 2 2 3 3',6,'HP'],glifo:['2 2 3 3',6,'P'],tinta:['6 6 2 2',3,'P'],sello:['2 2 1 1',4,'P'],bala:['2 2 3 3',6,'P'],frasco:['2 2 1 1',4,'P'],sombra:['2 2 1 1',4,'K']};
+const MOVS={ola:['2 2 3 3',6,'P'],colmillo:['6 6 2 2',3,'P'],paso:['2 2 1 1',4,'K'],zarpa:['2 2 3 3',6,'P'],embestida:['2 2 1 1',4,'K'],abrazo:['4 4 1 2 2 3',6,'P'],super:['2 2 3 3 6 6 2 2 3 3',6,'HP'],glifo:['2 2 3 3',6,'P'],tinta:['6 6 2 2',3,'P'],sello:['2 2 1 1',4,'P'],bala:['2 2 3 3',6,'P'],frasco:['2 2 1 1',4,'P'],sombra:['2 2 1 1',4,'K'],puno:['2 2 3 3',6,'P'],carga:['2 2 1 1',4,'K'],condena:['4 4 1 2 2 3',6,'P']};
 // Con qué se levanta, con qué baja a quien salta (y en cuántos cuadros sale) y hasta dónde se acerca
-const DESPIERTA={kaelor:'colmillo',vaelen:'tinta'},ANTIAEREO={kaelor:[['colmillo',10],['cHP',9]],vornak:[['cHP',10]],vaelen:[['tinta',11],['cHP',10]],astrid:[['cHP',9]]},CERCA={kaelor:1.7,vornak:1,vaelen:2.1,astrid:1.5};
+const DESPIERTA={kaelor:'colmillo',vaelen:'tinta'},ANTIAEREO={kaelor:[['colmillo',10],['cHP',9]],vornak:[['cHP',10]],vaelen:[['tinta',11],['cHP',10]],astrid:[['cHP',9]],voto:[['cHP',12]]},CERCA={kaelor:1.7,vornak:1,vaelen:2.1,astrid:1.5,voto:1.2};
 const PASEOS=new Set(['avanza','corre','atras','escapa','brinca','cubre','quieto']),CAIDO=new Set(['launch','down','getup']);
 const suerte=p=>Math.random()<p,entre=(a,b)=>a+Math.random()*(b-a);
 const sortea=l=>{let r=Math.random()*l.reduce((s,q)=>s+q[1],0);for(const q of l)if((r-=q[1])<=0)return q[0];return''};
@@ -60,14 +62,14 @@ class Rival{
     if(m){const b=m[2]==='HP'?'HP':(H?'H':'L')+m[2];this.cola=[...m[0].split(' ').map(n=>({num:+n})),{num:m[1],b},{num:m[1]}]}
     else if(id[0]==='c')this.cola=[{num:2,b:id.slice(1)},...Array(f.st==='atk'?13:3).fill({num:2})];
     else this.cola=[{num:5,b:id}];
-    this.libreEn=this.k+this.cola.length+entre(...this.n.espera);
+    this.libreEn=this.k+this.cola.length+entre(...this.n.espera)*(f.furia?.55:1);
     return this.cola.shift();
   }
   puede(S,f,id){
     if(id==='super')return f.medidor>=100;
     const g=f.d.golpes[id]||f.d.golpes[id.slice(0,-1)];if(g.bala&&f.balas<=0)return false;
+    if(/^(zarpa|puno)/.test(id)&&f.hist.slice(0,16).some(h=>h[0]===-f.cara&&!h[1]))return false; // venir de atrás sacaría el agarre
     if(g.proy)return!S.proy.some(p=>p.de===f.i&&p.g.proy.tipo===g.proy.tipo);
-    if(id.startsWith('zarpa'))return!f.hist.slice(0,16).some(h=>h[0]===-f.cara&&!h[1]); // venir de atrás sacaría el Abrazo
     return true;
   }
   // El golpe que más duele de los que llegan a tiempo
@@ -151,7 +153,7 @@ class Rival{
   neutral(S,f,o,d,v,lejos){
     const n=this.n,k=this.k,cubierto=v.st==='block'||v.st==='crouch',pared=Math.abs(f.x)>LIMITE-1&&f.x*lejos>0;
     const l=ESTILO[f.tipo].filter(([id,a,b])=>d>=a&&d<=b&&(PASEOS.has(id)||this.puede(S,f,id))).map(([id,,,p])=>{
-      if(cubierto&&/^(TH|abrazo|paso)/.test(id))p*=1+2.5*n.combo;
+      if(cubierto&&/^(TH|abrazo|condena|paso)/.test(id))p*=1+2.5*n.combo;
       if(pared){if(id==='atras'||id==='escapa')p=0;if(id==='brinca')p*=2}
       if(id==='cubre'&&f.hp<f.d.vida*.25)p*=1.6;
       if(MOVS[id.replace(/H$/,'')]||id==='corre')p*=.5+n.combo*.6;
@@ -187,9 +189,9 @@ class Rival{
     if(o.st!=='block'){
       if(g.rango===1){pon('LP',1.2);pon('LK',.8);pon('HP',3);pon('cHK',1.5);if(d<1.2)pon('cHP',2)}
       else pon('super',n.sup*9);
-      if(g.rango===2){const[alza,sigue]={kaelor:[[['colmilloH',6]],[['colmilloH',2.5],['ola',2.5],['paso',.8]]],vornak:[[],[['zarpa',2.5],['embestida',2]]],vaelen:[[['tintaH',5]],[['tinta',2],['glifoH',2.5],['sello',1]]],astrid:[[['balaH',4]],[['bala',3],['frasco',1]]]}[T];for(const[id,p]of g.launch?alza:sigue)pon(id,p)}
+      if(g.rango===2){const[alza,sigue]={kaelor:[[['colmilloH',6]],[['colmilloH',2.5],['ola',2.5],['paso',.8]]],vornak:[[],[['zarpa',2.5],['embestida',2]]],vaelen:[[['tintaH',5]],[['tinta',2],['glifoH',2.5],['sello',1]]],astrid:[[['balaH',4]],[['bala',3],['frasco',1]]],voto:[[],[['puno',2],['carga',2]]]}[T];for(const[id,p]of g.launch?alza:sigue)pon(id,p)}
     }else{ // bloqueado: más presión, o parar para no regalar un castigo
-      if(g.rango===1){pon('cHK',1);pon('HP',1)}else if(g.rango===2)for(const[id,p]of{kaelor:[['ola',1.6]],vornak:[['embestida',.5]],vaelen:[['glifo',1.3],['sello',1]],astrid:[['bala',1],['frasco',.9],['sombra',.4]]}[T])pon(id,p);
+      if(g.rango===1){pon('cHK',1);pon('HP',1)}else if(g.rango===2)for(const[id,p]of{kaelor:[['ola',1.6]],vornak:[['embestida',.5]],vaelen:[['glifo',1.3],['sello',1]],astrid:[['bala',1],['frasco',.9],['sombra',.4]],voto:[['puno',.9],['carga',.4]]}[T])pon(id,p);
       L.push(['',1.6]);
     }
     const id=L.length&&sortea(L);return id?this.lanza(f,id):{};

@@ -21,6 +21,7 @@ CLIPS={
  'v_idle':(V+'mutant breathing idle',0,240,'q'),'v_anda':(V+'mutant walking',0,84,'l'),'v_corre':(V+'mutant run',0,52,'l'),
  'v_puno':(V+'mutant punch',0,66,'q'),'v_zarpazo':(V+'mutant swiping',0,160,'s',1),'v_salto':(V+'mutant jump attack',0,200,'s'),'v_brinca':(V+'mutant jumping',0,190,'q'),
  'v_ruge':(V+'mutant roaring',0,324,'q'),'v_muere':(V+'mutant dying',0,240,'s'),
+ 'v_puno2':(V+'mutant punch',0,66,'q',1),'v_directo':(V+'jump attack',144,226,'s',1),'v_flexiona':(V+'mutant flexing muscles',60,250,'q'),
  'e_idle':(E+'standing idle',0,112,'q'),'e_anda':(E+'Standing Walk Forward',0,68,'l'),'e_atras':(E+'Standing Walk Back',0,72,'l'),'e_corre':(E+'Standing Sprint Forward',0,34,'l'),'e_huye':(E+'Standing Run Back',0,37,'l'),
  'e_agacha':(E+'Crouch Idle',0,81,'q'),'e_salta':(E+'Standing Jump',0,141,'q'),'e_bloquea':(E+'Standing Block React Large',0,80,'q'),'e_golpe':(E+'Standing React Large From Front',0,82,'s'),'e_golpe1':(E+'Standing React Small From Front',0,71,'q'),
  'e_mano1':(E+'Standing 1H Magic Attack 01',0,126,'q'),'e_mano2':(E+'Standing 1H Magic Attack 02',0,122,'q'),'e_mano3':(E+'Standing 1H Magic Attack 03',0,126,'q'),'e_alza':(E+'standing 1H cast spell 01',0,110,'q'),

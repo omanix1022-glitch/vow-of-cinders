@@ -36,6 +36,10 @@ EFFECTS (CC0, published on opengameart.org; trimmed, volume adjusted)
 - Astrid's pistol (The Free Firearm Sound Library): Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney.
   Mechanism (Gun reload sounds): SpringySpringo
 
+NARRATOR
+- Synthetic voice made with Kokoro-82M, by hexgrad. Apache License 2.0. huggingface.co/hexgrad/Kokoro-82M
+  Generated with kokoro-onnx, by thewh1teagle. MIT license. github.com/thewh1teagle/kokoro-onnx
+
 ANIMATION
 - Motion capture: Mixamo (Adobe)
 

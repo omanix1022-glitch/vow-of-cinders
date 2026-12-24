@@ -1,0 +1,96 @@
+# Graba al narrador: de estos textos salen voz/<video>.ogg y js/voces.js (qué se oye y en qué segundo).
+# Uso: python herramientas/voces.py CARPETA_DEL_MODELO [video ...]
+#   pip install kokoro-onnx soundfile scipy   y en la carpeta del modelo: kokoro-v1.0.onnx y voices-v1.0.bin
+#   (github.com/thewh1teagle/kokoro-onnx/releases). La voz es una mezcla propia de dos voces de Kokoro (Apache 2.0).
+import os,sys,re,json
+import numpy as np,soundfile as sf
+from scipy.signal import butter,sosfilt,fftconvolve
+from kokoro_onnx import Kokoro
+JUEGO=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));SR=24000
+
+# Una línea por lámina. La barra | separa los subtítulos
+T={
+'intro':"""Three hundred years ago, | a king asked for a fire that would never die.
+A scribe wrote it a vow, | and signed the page with a face.
+To hold back the winter, they chained the guardian of the forest beneath the ice.
+And twelve by twelve, the knights swore to feed the flame.
+The fire kept its word. So did the winter. | But out of the old ice, something else came up through the wells.
+Then, one night, someone changed a single line.
+The fire left the altar. | By dawn, there was no kingdom left to keep warm.
+Now, four are left standing in the ashes.
+One wants a name. | One wants the last fire. | One wants an ending. | And one wants to keep a secret.
+And the vow still burns.""",
+'kaelor':"""There were twelve of them when the fire left the altar. | By morning, there was one.
+Kaelor buried eleven brothers with his own hands. | He made a crown from their broken swords, so that none of them would be left behind.
+He cannot die. Not while the vow holds. | He only burns, a little more each winter.
+And at night, he remembers the words he swore. | They were not the words his brothers had taught him.
+Someone changed the vow. | Kaelor wants a name.""",
+'kaelor_fin':"""The name was Astrid. | A doctor, who had only wanted to save the dying.
+Kaelor raised his sword. | Then he thought of eleven graves, and of how many more the anger would need.
+He went back to the altar, and for the first time in three hundred years, a knight of the vow said no.
+The fire went out. | It was only then that he felt the cold, and knew that he was alive.
+He set the crown down among the graves. | Spring came late that year. But it came.""",
+'vornak':"""Before the kingdom, there was the forest. | And the forest had a keeper.
+Vornak led the herds through the snow. | The villages left bread for him where the trees began.
+But the king wanted a winter that would obey. | So his knights chained Vornak beneath the ice, alive.
+For three hundred years, he listened to their bells.
+Then the kingdom burned, and the ice let go. | There is one warm thing left in the world, and it wears a crown of swords.""",
+'vornak_fin':"""The last fire went out under his hands. | It made no more noise than a candle.
+Vornak waited for the winter to thank him. | The winter does not thank anyone.
+But without the vow, the cold had no master either. | It loosened. It began to run, down the hills, into the rivers.
+In the spring, something green came up between the dead trees. | He stood over it for a long time, so that nothing would step on it.
+Years later, somebody left a piece of bread where the forest begins.""",
+'vaelen':"""Every word of the vow was written by one hand.
+The king asked for a fire that would never die. | Vaelen found the words, and the price: | a guardian under the ice, and twelve knights to feed the flame.
+A vow like that is signed with something that cannot be replaced. | Vaelen signed with a face.
+The king read the price, sealed the archive, and left the scribe inside.
+Three centuries later, the ink moved. | One line had been changed, in the scribe's own handwriting. | And the last page was still blank.""",
+'vaelen_fin':"""Vaelen found the false line at last, and the hand that wrote it. | It had been shaking.
+The scribe did not cross it out. | It was the only line in the vow that had been written to save someone.
+On the last page, Vaelen wrote an ending. It was very short.
+It said: let them all go.
+The ink dried. | And in the dark glass of the archive, for the first time in three hundred years, somebody looked back.""",
+'astrid':"""In Astrid's city, they ran out of graves before they ran out of sick.
+The plague came up through the wells, out of very old ice. | No medicine could touch it. | In the end, a bullet was the only mercy she had left.
+She had heard of a fire that never dies. | So she broke into the Sealed Archive, and found the vow.
+She changed one line, so that the fire would burn the plague away. | It burned everything else.
+What is left of the plague lives in her blood. It will die when the vow does. | She carries three bullets: | one for the knight, one for the beast, and one for the scribe.""",
+'astrid_fin':"""When the vow broke, the fever broke with it. | Astrid slept for two days.
+She could have walked away. | Nobody living knew what she had done.
+Instead, she went to every town that was left, and told them. | Some threw stones. | One old woman gave her water, clean, from the well.
+She buried the gun at the edge of the square, and lit a lamp in the window.
+By morning, there was a line at the door.""",
+'voto':"""Three have fallen, and still the fire burns.
+A vow cannot be killed. But it can be answered. | So it rose from the altar, | with a body made of every promise it was ever fed.""",
+}
+
+k=Kokoro(os.path.join(sys.argv[1],'kokoro-v1.0.onnx'),os.path.join(sys.argv[1],'voices-v1.0.bin'))
+VOZ=k.get_voice_style('bm_lewis')*.6+k.get_voice_style('bm_george')*.4
+def di(t):
+    a,_=k.create(t,voice=VOZ,speed=.84,lang='en-gb');a=np.asarray(a,np.float64)
+    e=np.abs(a)>.012;i=np.flatnonzero(e);return a[max(0,i[0]-480):i[-1]+1800] # sin el silencio de las orillas
+rng=np.random.default_rng(3);n=int(SR*1.9);IR=rng.standard_normal(n)*np.exp(-np.arange(n)/SR*3.6)
+IR=sosfilt(butter(2,[180,3200],'band',fs=SR,output='sos'),IR);IR[:int(.022*SR)]=0;IR/=np.sqrt((IR**2).sum())
+def sala(a): # más cuerpo, sin retumbe, volumen parejo y una nave de piedra detrás
+    a=sosfilt(butter(2,65,'high',fs=SR,output='sos'),a);a=a+.45*sosfilt(butter(1,190,'low',fs=SR,output='sos'),a)
+    e=np.sqrt(sosfilt(butter(1,6,'low',fs=SR,output='sos'),a*a).clip(1e-9));g=np.where(e>.07,(e/.07)**-.45,1);a=a*g;a/=np.abs(a).max()
+    r=np.zeros(len(a)+n);r[:len(a)]=a;h=fftconvolve(a,IR);r[:len(h)]+=h*.13;return r/np.abs(r).max()*.89
+
+ruta=os.path.join(JUEGO,'js','voces.js');sal={}
+if os.path.exists(ruta):sal=json.loads(open(ruta,encoding='utf8').read().split('VOCES=',1)[1].rstrip(';\n'))
+os.makedirs(os.path.join(JUEGO,'voz'),exist_ok=True)
+for v in sys.argv[2:] or T:
+    t=1.1;tr=[];L=[] # arranca con un respiro de música
+    for linea in T[v].split('\n'):
+        ini=t;S=[]
+        for f in linea.split('|'):
+            f=f.strip();a=di(f);tr.append((t,a));S.append([round(t,2),round(t+len(a)/SR,2),f]);t+=len(a)/SR+(.5 if f[-1] in'.!?' else .22)
+        t+=.85;L.append({'t':round(ini-.45,2),'s':S})
+    L[0]['t']=0;b=np.zeros(int((t+.3)*SR))
+    for i,a in tr:i=int(i*SR);b[i:i+len(a)]+=a
+    b=sala(b);f=os.path.join(JUEGO,'voz',v+'.ogg')
+    with sf.SoundFile(f,'w',SR,1,format='OGG',subtype='VORBIS',compression_level=.55) as o:
+        for i in range(0,len(b),SR):o.write(b[i:i+SR])
+    sal[v]={'d':round(len(b)/SR,2),'l':L};print(v,sal[v]['d'],'s',os.path.getsize(f)//1024,'KB',[q['t'] for q in L])
+sal={v:sal[v] for v in T}
+open(ruta,'w',encoding='utf8',newline='\n').write('// Lo que dice el narrador. Lo escribe herramientas/voces.py: d = duración; l = láminas {t: segundo en que entra, s: subtítulos [desde, hasta, texto]}\nconst VOCES='+json.dumps(sal,ensure_ascii=False,separators=(',',':'))+';\n')

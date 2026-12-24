@@ -17,7 +17,7 @@ def corre(*a):
     return r.stdout
 with tempfile.TemporaryDirectory() as T:
     t=lambda *p:os.path.join(T,*p)
-    for d in('js','fonts','musica'):shutil.copytree(os.path.join(JUEGO,d),t('assets',d))
+    for d in('js','fonts','musica','voz','laminas'):shutil.copytree(os.path.join(JUEGO,d),t('assets',d))
     for f in('jugar.html','CREDITS.txt'):shutil.copy(os.path.join(JUEGO,f),t('assets',f))
     aapt=os.path.join(BT,'aapt2.exe');corre(aapt,'compile','--dir',os.path.join(FUENTE,'res'),'-o',t('res.zip'))
     corre(aapt,'link','-I',LIB,'--manifest',os.path.join(FUENTE,'AndroidManifest.xml'),'-A',t('assets'),'-0','.ogg','-0','.woff2','--min-sdk-version','26','--target-sdk-version','35',

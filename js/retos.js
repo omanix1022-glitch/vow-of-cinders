@@ -101,7 +101,7 @@ const Reto={
   /* --- menús --- */
   elige(){
     Reto.activo=false;J.sim=null;const total=TIPOS.length*8,van=TIPOS.reduce((s,t)=>s+Reto.de(t),0);
-    abrir('retos',{titulo:'Challenges',sub:`Land the combo to unlock the next one. ${van} of ${total} complete`,clase:'bajo',atras:titulo,items:TIPOS.map(t=>[`${DATOS[t].nombre} ${Reto.de(t)}/8`,()=>Reto.de(t)<8?Reto.juega(t,Reto.de(t)):Reto.niveles(t,Reto.elige),()=>{Reto.tipo=t;J.arena={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste'}[t];vitrina(t,Reto.muneco(t))}])});
+    abrir('retos',{titulo:'Challenges',sub:`Land the combo to unlock the next one. ${van} of ${total} complete`,clase:'bajo',atras:titulo,items:TIPOS.map(t=>[`${DATOS[t].nombre} ${Reto.de(t)}/8`,()=>Reto.de(t)<8?Reto.juega(t,Reto.de(t)):Reto.niveles(t,Reto.elige),()=>{Reto.tipo=t;J.arena=CASA[t];vitrina(t,Reto.muneco(t))}])});
     marcar(TIPOS.indexOf(Reto.tipo),true);
   },
   niveles(t,volver){

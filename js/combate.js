@@ -13,7 +13,7 @@ function crearPeleador(tipo,i){
 }
 function estadoRonda(d,i){
   return{x:i?1.5:-1.5,y:0,vx:0,vy:0,cara:i?-1:1,st:'idle',t:0,hp:d.vida,gris:0,mv:null,conecto:false,golpes:0,heavy:false,
-    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0};
+    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0};
 }
 
 class Combate{
@@ -121,13 +121,14 @@ class Combate{
         if(f.combo){f.combo=0;f.comboD=0;f.aereo=0}
         f.vx=0;f.cara=o.x>=f.x?1:-1;
         if(this.fase!=='fight'){if(f.st!=='idle')this.poner(f,'idle');break}
+        if(f.tipo==='voto'&&!f.furia&&f.hp<=d.vida/2){f.furia=1;this.atacar(f,[d.golpes.furia,false],o);this.emit('furia',{i:f.i});break} // a media vida el fuego se abre paso
         const g=this.elegir(f);if(g){this.atacar(f,g,o);break}
         if(f.quiere===f.cara&&!e.y&&!this.pegado(f,o)){this.poner(f,'run',{bajo:false});this.emit('corre',{i:f.i});break}
         if(f.toque===-f.cara){this.poner(f,'back');this.emit('dash',{i:f.i});break}
         if(e.y>0){this.poner(f,'prejump',{sx:e.x,sigueA:false,impulso:false});break}
         if(e.y<0){if(f.st!=='crouch')this.poner(f,'crouch');f.bajo=true;break}
         f.bajo=false;
-        if(e.x){if(f.st!=='walk')this.poner(f,'walk');const v=adel>0?d.cam:-d.atras;f.x+=v*f.cara;f.paso+=v}
+        if(e.x){if(f.st!=='walk')this.poner(f,'walk');const v=(adel>0?d.cam:-d.atras)*(f.furia?1.3:1);f.x+=v*f.cara;f.paso+=v}
         else if(f.st!=='idle')this.poner(f,'idle');
         break}
       case'prejump':if(f.t>=(f.sigueA?3:4)){
@@ -167,10 +168,10 @@ class Combate{
     const g=f.mv,t=f.t;
     if(g.inv&&t>=g.inv[0]&&t<g.inv[1])f.inv=Math.max(f.inv,1);
     if(g.sup&&t===g.pausaEn){this.pausaSup=g.pausa;this.supDe=f.i;this.emit('super',{i:f.i})}
-    if(g.mueve)for(const[a,b,v,vh]of g.mueve)if(t>=a&&t<b){if(!(g.id==='embestida'&&f.conecto))f.x+=f.cara*(f.heavy?vh:v)}
+    if(g.mueve)for(const[a,b,v,vh]of g.mueve)if(t>=a&&t<b){if(!((g.id==='embestida'||g.id==='carga')&&f.conecto))f.x+=f.cara*(f.heavy?vh:v)}
     if(g.estela&&t%3===0&&t<18)this.emit('estela',{i:f.i,x:f.x});
     if(g.proy&&t===g.proy.en){
-      const q=g.proy,tipo=q.tipo||'onda',y=q.alta?q.yH:q.y||0,dx=tipo==='sello'?(f.heavy?q.H:q.L):{onda:.9,bala:.6,frasco:.45}[tipo]||.8;
+      const q=g.proy,tipo=q.tipo||'onda',y=q.alta?q.yH:q.y||0,dx=tipo==='sello'?(f.heavy?q.H:q.L):{onda:g.suelo?1.5:.9,bala:.6,frasco:.45}[tipo]||.8;
       this.proy.push({tipo,de:f.i,x:tipo==='sello'?Math.max(-LIMITE,Math.min(LIMITE,f.x+f.cara*dx)):f.x+f.cara*dx,y,vx:tipo==='sello'?0:f.cara*(f.heavy?q.vH:q.vL),vy:q.vy||(q.alta?q.vyH:0),t:0,vida:q.vida,g,cara:f.cara,pot:f.pot,fuerza:f.pot?2:1,id:Math.random()});this.emit('proyectil',{i:f.i,tipo,y,x:f.x+f.cara*dx,pot:f.pot})}
     if(g.tp&&t===g.tp){ // Paso de Sombra: reaparece detrás del rival o lejos de él
       const x0=f.x,s=Math.sign(o.x-f.x)||f.cara;f.x=Math.max(-LIMITE,Math.min(LIMITE,f.heavy?f.x-s*2.4:o.x+s*.95));f.cara=o.x>=f.x?1:-1;this.emit('sombra',{i:f.i,x0,x1:f.x})}
@@ -243,7 +244,7 @@ class Combate{
   impacto(f,o,g,[x,y],proy){
     const heavy=g.rango>=2,dir=proy&&proy.vx?Math.sign(proy.vx):Math.sign(o.x-f.x)||f.cara,pot=proy?proy.pot:f.pot;const suyo=!proy||f.st==='atk'&&f.mv===g;if(suyo)f.tocado=true;
     let dmg=g.dmg/(g.golpesEn?g.golpesEn.length:1);
-    if(f.rojo)dmg*=1.2;if(o.rojo)dmg*=1.15;
+    if(f.rojo)dmg*=1.2;if(f.furia)dmg*=1.12;if(o.rojo)dmg*=1.15;
     if(pot)dmg*=1.35;
     if(this.fase!=='fight')return;
     // Escritura: cada especial que llega al rival escribe una letra
@@ -258,6 +259,8 @@ class Combate{
       if(g.esp)this.dano(o,Math.min(dmg*.14,o.hp-1));
       f.medidor=Math.min(100,f.medidor+(g.sup?0:dmg*.7));this.empujarAtacante(f,o,g,dir,proy);
       this.stop=heavy?9:6;this.emit('bloqueo',{g,x,y,heavy,i:o.i,dir});return}
+    // a The Vow los golpes ligeros no le cortan un ataque que ya empezó
+    if(o.tipo==='voto'&&g.rango===1&&o.st==='atk'&&!o.mv.agarre&&o.y<=0&&o.t<o.mv.st+o.mv.ac){this.dano(o,Math.min(dmg*.7,o.hp-1));f.medidor=Math.min(100,f.medidor+dmg);this.stop=5;this.emit('armadura',{x,y,i:o.i,leve:true});return}
     if(o.armadura>0&&o.st==='atk'&&o.mv.arm&&o.t>=o.mv.arm[0]&&o.t<=o.mv.arm[1]&&!g.sup){
       o.armadura--;this.dano(o,Math.min(dmg*.6,o.hp-1));this.stop=9;this.emit('armadura',{x,y,i:o.i});return}
     const contra=o.st==='atk'&&!o.conecto,castigo=contra&&o.t>=o.mv.st+o.mv.ac;
@@ -291,9 +294,9 @@ class Combate{
   pasoAgarre(f,o){
     const g=f.mv,t=f.t;
     if(t<g.gr&&o.st==='thrown'){const k=Math.min(1,t/6);
-      let tx=f.x+f.cara*g.sep;if(Math.abs(tx)>LIMITE){tx=Math.sign(tx)*LIMITE;f.x=tx-f.cara*g.sep}
-      o.x+=(tx-o.x)*k;o.y=g.cmd?Math.max(0,Math.sin(Math.min(1,t/42)*1.57)*.5):Math.min(.15,t*.01);
-      if(g.cmd&&t%13===12&&t<40){this.stop=3;this.emit('aprieta',{x:o.x,y:1.4+o.y})}}
+      let tx=f.x+f.cara*(g.sep-(g.alza?.42*(t<47?Math.min(1,Math.max(0,(t-16)/26)):Math.max(0,1-(t-47)/6)):0));if(Math.abs(tx)>LIMITE){tx=Math.sign(tx)*LIMITE;f.x=tx-f.cara*g.sep}
+      o.x+=(tx-o.x)*k;o.y=g.alza?t<48?Math.sin(Math.min(1,Math.max(0,t-8)/34)*1.57)*1.25:Math.max(.05,1.25-((t-47)/7)**2*1.2):g.cmd?Math.max(0,Math.sin(Math.min(1,t/42)*1.57)*.5):Math.min(.15,t*.01);
+      if(g.cmd&&!g.alza&&t%13===12&&t<40){this.stop=3;this.emit('aprieta',{x:o.x,y:1.4+o.y})}}
     if(t===g.gr&&o.st==='thrown'){
       const dmg=g.dmg*(f.rojo?1.2:1)*(o.rojo?1.15:1);o.combo=1;o.comboD=dmg;this.dano(o,dmg);o.muerto=o.hp<=0;o.hambre=0;
       if(g.cura)this.curar(f,g.cura*2);f.medidor=Math.min(100,f.medidor+dmg);o.medidor=Math.min(100,o.medidor+dmg*.6);

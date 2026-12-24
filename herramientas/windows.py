@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as T:
         for n,d in DLL.items():open(t(n),'wb').write(z.read(d+n))
     with zipfile.ZipFile(t('juego.zip'),'w',zipfile.ZIP_DEFLATED) as z:
         for f in('jugar.html','CREDITS.txt'):z.write(os.path.join(JUEGO,f),f)
-        for d in('js','fonts','musica'):
+        for d in('js','fonts','musica','voz','laminas'):
             for r,_,l in os.walk(os.path.join(JUEGO,d)):
                 for f in l:p=os.path.join(r,f);z.write(p,os.path.relpath(p,JUEGO).replace(os.sep,'/'))
     r=subprocess.run([CSC,'/nologo','/target:winexe','/platform:x64','/optimize','/utf8output','/codepage:65001','/out:'+t('j.exe'),'/win32icon:'+os.path.join(FUENTE,'icono.ico'),'/win32manifest:'+os.path.join(FUENTE,'app.manifest'),
