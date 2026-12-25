@@ -13,7 +13,7 @@ function ruido3(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),f=t
 // rep: repeticiones por metro. nativo: usa las coordenadas propias de la pieza. nieve: cuánta se junta en las caras de arriba. capa: su color
 function materia(nom,{rep=.4,tinte=0xffffff,rug=1,met=0,nk=1,nativo=false,nieve=0,capa=[.38,.47,.54],lado=THREE.FrontSide,brillo=1,extra,fl}={}){ // brillo: cuánto devuelve la luz fija; extra: lo que le pone encima js/superficies.js
   const m=new THREE.MeshStandardMaterial({color:tinte,map:TX[nom],normalMap:TX[nom+'_n'],roughnessMap:TX[nom+'_r']||null,roughness:rug,metalness:met,vertexColors:true,side:lado});m.normalScale.set(nk,nk);m.userData={rep,nativo};
-  const liso=!LIGERO&&extra&&extra.cu.startsWith(SUELO_C); // los suelos devuelven a los peleadores
+  const liso=!LIGERO&&extra&&!extra.mate&&extra.cu.startsWith(SUELO_C); // los suelos devuelven a los peleadores, salvo la tierra y el pasto (mate)
   m.onBeforeCompile=s=>{s.uniforms.uFl=fl;s.uniforms.uBr={value:brillo};if(extra)Object.assign(s.uniforms,extra.un);if(liso)Object.assign(s.uniforms,{tEsp:ESPEJO.t,uEsp:ESPEJO.m,uEk:ESPEJO.k});s.uniforms.uNv={value:nieve};s.uniforms.uCp={value:V(...capa)};
     s.vertexShader='attribute vec3 aLuz,aDir;varying vec3 vLuz,vDir,vMun;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLuz=aLuz;vDir=aDir;vMun=position;');
     s.fragmentShader='uniform float uFl,uNv,uBr;uniform vec3 uCp;varying vec3 vLuz,vDir,vMun;\n'+(liso?ESPEJO_G:'')+(extra?extra.cab+'\n':'')+s.fragmentShader
@@ -30,7 +30,8 @@ function materia(nom,{rep=.4,tinte=0xffffff,rug=1,met=0,nk=1,nativo=false,nieve=
 // Tela a contraluz: lo que llega por detrás la atraviesa teñido de su color, menos donde la trama o el doblez la hacen gruesa
 function contraluz(m,k=1){
   m.onBeforeCompile=s=>{s.uniforms.uTe={value:k};s.uniforms.tTr={value:T.cloth};
-    s.fragmentShader='uniform float uTe;uniform sampler2D tTr;\n'+s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+    // El recorte de los rotos va al final: el relieve compara píxeles vecinos y en Android, si ya están descartados, da un color inválido que ennegrece a los peleadores
+    s.fragmentShader='uniform float uTe;uniform sampler2D tTr;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','').replace('#include <opaque_fragment>','#include <alphatest_fragment>\n#include <opaque_fragment>').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       #if NUM_DIR_LIGHTS>0
       {float fino=uTe*(.45+1.1*texture2D(tTr,vMapUv*2.5).g)*(.3+.7*abs(dot(normal,geometryViewDir)));vec3 paso=pow(diffuseColor.rgb,vec3(.8));
         for(int i=0;i<NUM_DIR_LIGHTS;i++){vec3 l=directionalLights[i].direction;float d=max(0.,dot(-normal,l)),f=pow(max(0.,dot(-geometryViewDir,l)),6.);reflectedLight.directDiffuse+=paso*directionalLights[i].color*(d*.32+f*.3)*fino;}}
@@ -237,7 +238,7 @@ function crearEscenario(tipo,renderer){
   const L=(c,i,x,y,z)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);l.userData={i,p:V(x,y,z)};s.add(l,l.target);return l};
   const fz=A.fz||[2.5,3.6,2.8],luces=[c0,c1,c2].map((c,i)=>L(c,fz[i],...(A.pos&&A.pos[i]||[[2.4,4.6,4.4],[-3.4,2.6,-3.4],[3.8,3,-3.2]][i]))),sol=luces[A.contra||0];
   sol.castShadow=true;sol.shadow.mapSize.set(LIGERO?1024:2048,LIGERO?1024:2048);{const k=sol.shadow.camera;k.left=-4.6;k.right=4.6;k.top=3.6;k.bottom=-2.4;k.near=.5;k.far=16;if(A.contra){k.left=-7;k.right=7;k.top=4.6;k.bottom=-3.4;k.far=24}sol.shadow.bias=-.0006;sol.shadow.normalBias=.02}
-  const tiempo={value:0},fl={value:1},t=new Taller(),e=A.arma(s,t,fl,tiempo);for(const m of t.fin(s,e.prof,e.piso))if(e.sombras&&m.material!==e.piso)m.castShadow=true;const tv=llamitas(s,e.llamas);if(FX)for(const q of e.fuegos)hoguera(s,...q);
+  const tiempo={value:0},fl={value:1},t=new Taller(),e=A.arma(s,t,fl,tiempo);for(const m of t.fin(s,e.prof,e.piso))if(e.sombras&&m.material!==e.piso&&!m.material.userData.sinSombra)m.castShadow=true;const tv=llamitas(s,e.llamas);if(FX)for(const q of e.fuegos)hoguera(s,...q);
   const pl=new THREE.PointLight(c3,9,8,1.7);pl.position.set(0,1.5,-3);pl.userData.i=A.pi;s.add(pl);luces.push(pl);
   // brasas, nieve, motas o esporas
   const[n,tam,cm,va,pr,vi=0]=A.mota,P=new Float32Array(n*3),D=[];for(let i=0;i<n;i++)D.push([rr(-9,9),rnd()*5,rr(-6,2.4),rr(.12,.42),rnd()*6]);

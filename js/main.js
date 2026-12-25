@@ -1,9 +1,9 @@
 // Une todo: menús, marcador y bucle del juego.
 const $=id=>document.getElementById(id),esMenu=()=>J.estado!=='pelea';
 const J={estado:'carga',sim:null,act:[],acc:0,ant:0,vel:1,arena:'fuego',sel:[{p:0,ok:false},{p:1,ok:false}],menu:null,quieto:0,pie:[0,0],combo:[0,0],retraso:[1,1],cpu:false,nivel:'normal',rival:null};
-const TIPOS=['kaelor','vornak','vaelen','astrid','voto','lobo'],HEROES=TIPOS.slice(0,4),ARENAS={fuego:'Cathedral of Ash',hielo:'Forest of the Dead Moon',runa:'The Sealed Archive',peste:'Plague Square',sol:'Desert of Broken Oaths'},TEMAS={fuego:'catedral',hielo:'bosque',runa:'archivo',peste:'plaza',sol:'desierto'};
+const TIPOS=['kaelor','vornak','vaelen','astrid','voto','lobo'],HEROES=TIPOS.filter(t=>t!=='voto'),ARENAS={fuego:'Cathedral of Ash',hielo:'Forest of the Dead Moon',runa:'The Sealed Archive',peste:'Plague Square',sol:'Desert of Broken Oaths',umbria:'The Sunless Wood'},TEMAS={fuego:'catedral',hielo:'bosque',runa:'archivo',peste:'plaza',sol:'desierto',umbria:'umbria'};
 const elenco={};
-const polvoDe=()=>({hielo:COL.nieve,sol:COL.arena}[J.arena]||COL.polvo);
+const polvoDe=()=>({hielo:COL.nieve,sol:COL.arena,umbria:COL.musgo}[J.arena]||COL.polvo);
 const actor=(tipo,alt)=>elenco[tipo+alt]||(elenco[tipo+alt]=new Actor(tipo,alt));
 const maniqui=(x,cara,tipo)=>({x,y:0,cara,tipo,d:DATOS[tipo],st:'idle',t:0,mv:null,vy:0,paso:0,calor:0,rojo:0,combo:0,runas:0,balas:3,ven:0,furia:0,marcas:0,dos:0});
 
@@ -75,7 +75,7 @@ function opciones(volver,i=0){
   abrir('opciones',{titulo:'Options',clase:'velo',atras:volver,items:[['Music: '+pct(Sonido.vMusica),baja('vMusica',0)],['Effects: '+pct(Sonido.vEfectos),baja('vEfectos',1)],['Voice: '+pct(Sonido.vVoz),baja('vVoz',2)],...(ES_APP?[]:[['Full Screen',pantalla]]),['Credits',()=>creditos(()=>opciones(volver,ES_APP?3:4))],['Back',volver]]});marcar(i,true);
 }
 function creditos(volver){
-  const C=[['Music','“The Summoning”, “Hour Of The Witch”, “Eyes In The Void”, “Balefire” and “March of Midnight”, Scott Buckley (CC-BY 4.0, www.scottbuckley.com.au)<br>“Fantasy Choir 3”, cesisco<br>“Cathedral”, Umplix'],['Drums','Audio by Tera Mangala (Didier Poglio), store.teramangala.com (CC-BY 4.0)'],['Sound effects','StarNinjas, qubodup, Independent.nu, Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, rubberduck, artisticdude, IgnasD, bart, themightyglider, AntumDeluge, SketchMan3, pauliuw, trazzz123, HaelDB, cicifyre, Nocturnal_Vanguard, Sorth and SpringySpringo, on OpenGameArt.org'],['Animation','Motion capture from Mixamo (Adobe)<br>Universal Animation Library 1 and 2, Quaternius (CC0)<br>KayKit Character Animations, Kay Lousberg (CC0)'],['Narrator','Kokoro-82M text to speech, by hexgrad (Apache License 2.0)'],['Font','Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida (SIL Open Font License 1.1)'],['Software','three.js']];
+  const C=[['Music','“The Summoning”, “Hour Of The Witch”, “Eyes In The Void”, “Balefire”, “March of Midnight” and “Nightfall”, Scott Buckley (CC-BY 4.0, www.scottbuckley.com.au)<br>“Fantasy Choir 3”, cesisco<br>“Cathedral”, Umplix'],['Drums','Audio by Tera Mangala (Didier Poglio), store.teramangala.com (CC-BY 4.0)'],['Sound effects','StarNinjas, qubodup, Independent.nu, Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, rubberduck, artisticdude, IgnasD, bart, themightyglider, AntumDeluge, SketchMan3, pauliuw, trazzz123, HaelDB, cicifyre, Nocturnal_Vanguard, Sorth and SpringySpringo, on OpenGameArt.org'],['Forest models','Rob Tuytel, Rico Cilliers, Jenelle van Heerden, Kless Gyzen and eye-candy.xyz, on Poly Haven (CC0)'],['Animation','Motion capture from Mixamo (Adobe)<br>Universal Animation Library 1 and 2, Quaternius (CC0)<br>KayKit Character Animations, Kay Lousberg (CC0)'],['Narrator','Kokoro-82M text to speech, by hexgrad (Apache License 2.0)'],['Font','Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida (SIL Open Font License 1.1)'],['Software','three.js']];
   abrir('creditos',{titulo:'Credits',clase:'ayuda',atras:volver,items:[['Back',volver]],html:`<dl class="cred">${C.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="nota">${ES_APP||EXE?'CC-BY licenses: creativecommons.org/licenses/by/3.0 and /by/4.0':'Full licenses and links are in CREDITS.txt.'}</p>`});
 }
 function pantalla(){if(EXE)return EXE.postMessage('pantalla');Tactil.sinPantalla=!!document.fullscreenElement;document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>aviso('Press F11 for full screen'))}
@@ -182,7 +182,7 @@ function eventos(){
       case'corre':fx.polvo(f.x-f.cara*.15,9,1.1,polvoDe());Sonido.paso(f);break;
       case'aterriza':fx.polvo(f.x,8,.9,polvoDe());Sonido.aterriza(f);if(f.tipo==='vornak')esc.sacudir(.018);if(f.tipo==='voto'){esc.sacudir(.06);fx.cascotes(f.x,10,.7)}break;
       case'salto':fx.polvo(f.x,5,.7,polvoDe());Sonido.salto(f);break;
-      case'cae':fx.polvo(e.x,20,1.5,polvoDe());Sonido.cae(e.x,f.muerto);esc.sacudir(f.muerto?.08:.05);fx.cascotes(e.x,f.muerto?16:7,.7,{hielo:COL.nieve,sol:COL.arena}[J.arena]);if(f.muerto)fx.grieta(e.x,1.3,[0,0,0],6);break;
+      case'cae':fx.polvo(e.x,20,1.5,polvoDe());Sonido.cae(e.x,f.muerto);esc.sacudir(f.muerto?.08:.05);fx.cascotes(e.x,f.muerto?16:7,.7,{hielo:COL.nieve,sol:COL.arena,umbria:COL.musgo}[J.arena]);if(f.muerto)fx.grieta(e.x,1.3,[0,0,0],6);break;
       case'congela':fx.esquirlas(f.x,1,34);fx.escarcha(f.x,1.25,4);for(let k=0;k<5;k++)fx.cristal(f.x+az(-.6,.6),k%2?az(.3,.6):az(-.6,-.3),az(.3,.6),k*.02,az(1,1.4));Sonido.congela(f.x);rotulo(1-e.i,'Frozen');break;
       case'descongela':fx.esquirlas(f.x,1.1,40);esc.sacudir(.05);Sonido.descongela(f.x);break;
       case'alRojo':fx.aro(f.x,3,COL.fuego);rotulo(e.i,'Red-hot');fx.rescoldos(f.x,1.1,26);J.act[e.i].destella([1.8,.6,.15],.9);Sonido.alRojo(f);break;
@@ -247,7 +247,7 @@ function arrancar(){
   addEventListener('blur',pausa);document.addEventListener('visibilitychange',()=>{if(document.hidden){pausa();Relato.quieta();Sonido.callar()}else Sonido.volver()});
   addEventListener('gamepadconnected',e=>aviso('Controller connected'));addEventListener('gamepaddisconnected',()=>{aviso('Controller disconnected');pausa()});
   // Se dibuja todo una vez detrás de la carga: así la portada y la primera pelea no se traban
-  for(const[l,a,b]of[...(LIGERO?[]:[['sol','voto','vaelen'],['runa','kaelor','vornak'],['peste','kaelor','vornak']]),['hielo','vaelen','astrid'],['fuego','kaelor','vornak']]){J.arena=l;vitrina(a,b);esc.dibujar(.016)}
+  for(const[l,a,b]of[...(LIGERO?[]:[['sol','voto','vaelen'],['umbria','lobo','astrid'],['runa','kaelor','vornak'],['peste','kaelor','vornak']]),['hielo','vaelen','astrid'],['fuego','kaelor','vornak']]){J.arena=l;vitrina(a,b);esc.dibujar(.016)}
   esc.fx.estalla=(f,c)=>{esc.onda(f.x+f.cara,1,1.4,.7);esc.fogonazo({kaelor:[1,.6,.3],vornak:[.6,.88,1],vaelen:[.72,.55,1],astrid:[.62,1,.45],voto:[1,.5,.2],lobo:[.5,.8,1]}[f.tipo],.32);esc.sacudir(.12);esc.ab=.005};
   // Un botón para empezar: el navegador no deja sonar nada antes de eso
   Relato.carga('intro');J.estado='espera';$('carga').innerHTML='<button type="button">'+(Tactil.on?'Tap to start':'Press any button to start')+'</button>';

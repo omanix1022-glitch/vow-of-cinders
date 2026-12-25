@@ -1,5 +1,5 @@
-// Las historias: quién es cada guerrero y qué busca. Las cuatro cuentan partes del mismo juramento.
-// Orden de los hechos: Vaelen escribe el juramento y entierran a Vornak → 300 años → la peste sale del hielo → Astrid cambia una línea → arde el reino de Kaelor
+// Las historias: quién es cada guerrero y qué busca. Las cinco cuentan partes del mismo juramento.
+// Orden de los hechos: Vaelen escribe el juramento y entierran a Vornak, y Fenric sale a buscarlo → 300 años → la peste sale del hielo → Astrid cambia una línea → arde el reino de Kaelor
 const HISTORIAS={
   kaelor:{texto:[
     'For three hundred years, twelve knights at a time swore the Vow of Cinders. As long as one of them stood, the cathedral fire would never die, and the long winter would stay outside the kingdom. Kaelor was the last to take it.',
@@ -21,8 +21,13 @@ const HISTORIAS={
     'She had heard of a fire that never dies. She broke into the Sealed Archive, found the vow and changed one line, copying the scribe’s hand, so the fire would burn the plague away. It burned everything else.',
     'What is left of the plague lives in her blood. It will die when the vow does, so she keeps three bullets loaded: one for the knight, one for the beast and one for the scribe.'],
     busca:'An end to the vow, before anyone learns what she did.'},
+  lobo:{texto:[
+    'Fenric was not born a knight. He was a wolf, one of the pack that ran beside Vornak in the years when the forest still had a keeper.',
+    'When the king’s knights came with their chains, the pack followed the keeper’s scent into the snow. One wolf came back. He took the armor off a dead knight, and the two swords that had killed his brothers, and learned to stand the way they stood.',
+    'The Sunless Wood does not let its own grow old. For three hundred years Fenric searched it for a trail that the ice had swallowed. Then a kingdom burned, the ice let go, and one morning the wind carried a scent he knew.'],
+    busca:'The keeper he lost, and whoever forged the chains.'},
 };
-const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'hielo'}; // el lugar de cada uno
+const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria'}; // el lugar de cada uno
 
 // Sin acciones: elegir guerrero. Con acciones: el menú de la historia de t0 (las pone Cuento)
 function historias(t0,acciones,volver=titulo){

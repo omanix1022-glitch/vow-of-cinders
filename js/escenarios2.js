@@ -40,6 +40,7 @@ function farolito(t,m,vid,x,y,z,s=1){t.en(x,y,z,{s},()=>{ // caja de vidrio con 
 
 /* ---------- Archivo Sellado ---------- */
 function archivo(s,t,fl,tiempo){
+  const flota=[]; // runas que suben y bajan sobre los atriles
   const m={madera:materia('tablas',{rep:.5,tinte:0x8d6a52,rug:.8,fl}),libros:materia('lomos',{nativo:true,tinte:0xb9b0ac,rug:.95,fl}),papel:materia('roca',{rep:.25,tinte:0xffe6b0,rug:.95,nk:.25,fl}),cuero:materia('roca',{rep:1.2,tinte:0x5a3430,rug:.75,fl}),tinta:materia('roca',{rep:1,tinte:0x2a1c26,fl})};
   const muro=materia('muro',{rep:.42,tinte:0x858aa2,fl}),roca=materia('roca',{rep:.7,tinte:0x7c8098,fl}),piso=materia('losa',{rep:.3,tinte:0x767c94,rug:.82,nk:.8,extra:suPolvo(),fl}),laton=metal({rep:1.1,tinte:0xd9a452,rug:.45,nk:.5,oxido:.58,color:[.1,.05,.03],hondo:[.035,.075,.06],polvo:.7,capa:[.17,.155,.18]},fl),hierro=metal({tinte:0x74768a,oxido:.55,polvo:.7,capa:[.17,.155,.18]},fl),cera=materia('roca',{rep:.3,tinte:0xffe2b8,rug:.6,nk:.2,fl});m.lacre=materia('roca',{rep:1,tinte:0x8e2a26,rug:.5,fl});
   const llamas=[],telas=[],LILA=[.5,.3,1],VERDE=[.18,.75,.72],vid=new THREE.MeshBasicMaterial({color:new THREE.Color(1.5,.95,2.9)});vid.userData={rep:1};const caras=(w,h,d,x,y,z,mat=muro)=>t.pon(new THREE.BoxGeometry(w,h,d),mat,x,y,z);
@@ -103,7 +104,6 @@ function archivo(s,t,fl,tiempo){
     H.forEach((h,i)=>{if(h.r){const a=h.a+k*h.v;D.position.set(Math.cos(a)*h.r,h.y+Math.sin(k*.7+h.a*3)*.25,h.z+Math.sin(a)*h.r*.7);D.rotation.set(Math.sin(k*.9+i)*.6,-a+1.57,Math.sin(k*.6+i*2)*.7)}else{const y=(h.y+k*h.v)%5.2;D.position.set(h.x+Math.sin(k*.35+h.a)*.7,y,h.z+Math.cos(k*.3+h.a)*.3);D.rotation.set(k*.4+h.a,k*.3+i,Math.sin(k*.5+i))}D.updateMatrix();hojas.setMatrixAt(i,D.matrix)});hojas.instanceMatrix.needsUpdate=true};
   return{fuegos:[],telas,llamas,piso,anima,prof:(x,y,z)=>(z<-4?1-.55*suav(-4,-12,z):1)*(.6+.4*suav(0,1.2,y+(z>-2?2:0)))*(1-.45*suav(6,13,Math.abs(x)))}
 }
-const flota=[]; // runas que suben y bajan sobre los atriles
 
 /* ---------- piezas de la plaza ---------- */
 function viga(t,mat,x0,y0,x1,y1,z,g=.13,f=.07){const l=Math.hypot(x1-x0,y1-y0);t.pon(new THREE.BoxGeometry(g,l,f),mat,(x0+x1)/2,(y0+y1)/2,z,0,0,Math.atan2(y1-y0,x1-x0)-Math.PI/2,{suelta:1})}

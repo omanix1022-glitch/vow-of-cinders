@@ -20,7 +20,9 @@ GUION={
 'vaelen_fin':['falsa','lee','ultima','sueltalos','espejo'],
 'astrid':['ataudes','piedad','entra','cambia reino@1','fiebre balas@1'],
 'astrid_fin':['duerme','marcha','agua','lampara','fila'],
-'voto':['sigue','voto_kaelor voto_vornak voto_vaelen voto_astrid'], # del final entra solo el guerrero que juega
+'lobo':['hondura','manada','rastro','erguido','olfato'],
+'lobo_fin':['sin_presa','mano_baja','baja','a_sus_pies','juntos'],
+'voto':['sigue','voto_kaelor voto_vornak voto_vaelen voto_astrid voto_lobo'], # del final entra solo el guerrero que juega
 }
 
 FOTOS=sys.argv[1];os.makedirs(FOTOS,exist_ok=True);ws=None

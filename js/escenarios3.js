@@ -15,7 +15,7 @@ function reflejos(renderer){ // lo que ven los metales: cielo de atardecer, aren
   s.add(new THREE.Mesh(new THREE.SphereGeometry(20,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{sol:{value:SOL}},vertexShader:'varying vec3 w;void main(){w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'varying vec3 w;uniform vec3 sol;'+CIELO_G+`void main(){vec3 d=normalize(w),k=cielo(d,sol,0.)*1.15;k+=vec3(.5,.56,.72)*smoothstep(.45,1.,d.y)*.35+vec3(.62,.5,.42)*smoothstep(.1,.9,d.z)*smoothstep(-.1,.3,d.y)*.22;
       k+=vec3(16.,8.,3.2)*smoothstep(.985,.995,dot(d,sol));k=mix(k,vec3(.3,.125,.045)*(.6+.6*n(d.xz*6.)),smoothstep(.02,-.05,d.y));gl_FragColor=vec4(k,1.);}`})));
-  const t=p.fromScene(s,.012).texture;p.dispose();return t;
+  const t=conDueno(p.fromScene(s,.012));p.dispose();s.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});return t;
 }
 
 /* ---------- mapas ---------- */

@@ -20,7 +20,7 @@ function actor(o){
     if(o.neg>2){const c=q.clone();if(c.emissive)c.emissive.set(0);if(o.tono){c.color.set(o.tono);c.onBeforeCompile=()=>{}}e.material=c;return}
     if(o.neg===2&&q.emissive&&(q.emissiveMap||q.emissive.getHex()&&q.emissiveIntensity>.3)){const c=q.clone();c.color.multiplyScalar(.12);e.material=c;return}
     if(!q.alphaTest&&!q.alphaMap)e.material=oscuro;else{const c=q.clone();c.color.set(0x0b0a0a);if(c.emissive)c.emissive.set(0);e.material=c}});
-  if(o.sinArma)a.G.traverse(e=>{if(e.userData.arma)e.visible=false});
+  if(o.sinArma)a.G.traverse(e=>{if(e.userData.arma)e.visible=false}),[a.m.sword,a.m.sword2].forEach(h=>{if(h)h.visible=false});
   grupo.add(a.G);if(!o.sinSombra){const s=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1),new THREE.MeshBasicMaterial({map:texSombra,color:0,transparent:true,opacity:.75,depthWrite:false}));s.rotation.x=-1.571;s.position.set(o.x||0,(o.y||0)+.012,o.z||0);grupo.add(s)}return a}
 // Piezas sueltas con los materiales del juego
 const fl={value:1},M={},mat=(n,o={})=>{const k=n+JSON.stringify(o);return M[k]||(M[k]=materia(n,{...o,fl}))};

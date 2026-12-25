@@ -8,7 +8,8 @@ MUSIC
 - The Sealed Archive: 'Eyes In The Void' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 - Plague Square: 'Balefire' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 - Desert of Broken Oaths: 'March of Midnight' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
-  All five: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Shortened, looped, volume evened out.
+- The Sunless Wood: 'Nightfall' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+  All six: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Shortened, looped, volume evened out.
   If you post a video with this music, name it in the description.
 - Title screen: "Fantasy Choir 3", by cesisco. CC0. opengameart.org/content/fantasy-choir-3-orchestral-pieces
 - End of fight: "Cathedral", by Umplix. CC0. opengameart.org/content/cathedral-0
@@ -64,6 +65,23 @@ NARRATOR
   All ten: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Modified: simplified, partly cut or reshaped,
   and given new textures and materials.
 - Queen statue: "Gothic Statue" by Benny Weimer (Poly Haven), CC0. https://polyhaven.com/a/gothic_statue
+
+3D MODELS AND TEXTURES (The Sunless Wood)
+- All from Poly Haven, CC0. Simplified, given new materials, or turned into flat pictures for the distance.
+- Fern: "Fern 02" by Rob Tuytel and Rico Cilliers. https://polyhaven.com/a/fern_02
+- Firs: "Fir Tree 01" and "Fir Sapling Medium" by Rob Tuytel and Rico Cilliers. https://polyhaven.com/a/fir_tree_01 and https://polyhaven.com/a/fir_sapling_medium
+- Fallen trunk: "Dead Tree Trunk 02" by Jenelle van Heerden and Rico Cilliers. https://polyhaven.com/a/dead_tree_trunk_02
+- Rocks: "Rock Moss Set 01" by Kless Gyzen. https://polyhaven.com/a/rock_moss_set_01
+- Second fallen trunk: "Dead Tree Trunk" by Rob Tuytel. https://polyhaven.com/a/dead_tree_trunk
+- Stumps: "Tree Stump 01" and "Tree Stump 02" by Rob Tuytel. https://polyhaven.com/a/tree_stump_01 and https://polyhaven.com/a/tree_stump_02
+- Grass: "Grass Medium 01" by Rob Tuytel and Rico Cilliers. https://polyhaven.com/a/grass_medium_01
+- Sorrel: "Shrub Sorrel 01" by Rico Cilliers. https://polyhaven.com/a/shrub_sorrel_01
+- Nettles: "Nettle Plant" by Rob Tuytel and Rico Cilliers. https://polyhaven.com/a/nettle_plant
+- Branches: "Dry Branches Medium 01" by Rico Cilliers. https://polyhaven.com/a/dry_branches_medium_01
+- Roots: "Pine Roots" by Rob Tuytel. https://polyhaven.com/a/pine_roots
+- Bushes: "Shrub 02" by Rico Cilliers. https://polyhaven.com/a/shrub_02
+- Textures: "Bark Brown 02", "Forrest Ground 01" and "Mossy Rock" by Rob Tuytel, and "Mud Forest" by eye-candy.xyz.
+  https://polyhaven.com/a/bark_brown_02, https://polyhaven.com/a/forrest_ground_01, https://polyhaven.com/a/mossy_rock and https://polyhaven.com/a/mud_forest
 
 VISUAL EFFECTS
 - Explosions, smoke, dust, cracks and bursts, and some blast sounds: Cobalt VFX Starter, by Cobalt Graphics. https://cobaltgraphics.itch.io

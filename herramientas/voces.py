@@ -60,6 +60,16 @@ She could have walked away. | Nobody living knew what she had done.
 Instead, she went to every town that was left, and told them. | Some threw stones. | One old woman gave her water, clean, from the well.
 She buried the gun at the edge of the square, and lit a lamp in the window.
 By morning, there was a line at the door.""",
+'lobo':"""There is a wood so deep that the daylight never reaches the ground. | Something in it has been searching for three hundred years.
+Fenric was a wolf of the keeper's pack. | When Vornak led the herds through the snow, he ran at his side.
+Then the king's knights came with their chains. | The pack followed the keeper's scent into the snow. | One wolf came back.
+He took the armor off a dead knight, and the two swords that had killed his brothers. | And he learned to stand the way they stood.
+Then the kingdom burned, and the ice let go. | And one morning, the wind carried a scent he knew.""",
+'lobo_fin':"""The fire went out. | There was nobody left to hunt.
+Vornak looked for a long time at the knight with the face of a wolf. | Then he held out his hand, low, the way he used to.
+Fenric had carried two swords for three hundred years. | It took him a moment to remember how to put them down.
+He left them at the feet of the old stone wolf. | The rain and the moss did the rest.
+On misty mornings, they say, the keeper still walks the wood. | And something walks beside him.""",
 'voto':"""Three have fallen, and still the fire burns.
 A vow cannot be killed. But it can be answered. | So it rose from the altar, | with a body made of every promise it was ever fed.""",
 }

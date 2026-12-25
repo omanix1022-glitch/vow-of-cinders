@@ -1,8 +1,9 @@
 // Arma los modelos con esqueleto (js/modelos3d/*.js) y les da tela, cadena, manos y luces.
 // Cada hueso guarda q = giro respecto a la pose original y p = posición, en el espacio del personaje.
 
-const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),cargas=[];
-function textura(src,srgb){const t=new THREE.Texture(),i=new Image();i.src=src;t.image=i;t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;cargas.push(i.decode().then(()=>{t.needsUpdate=true}));return t}
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),cargas=[],filas=[0,0,0,0].map(()=>Promise.resolve());
+// De cuatro en cuatro: Android no tiene memoria para descodificarlas todas a la vez y rechaza las que no caben. Si una falla, se descodifica al dibujarla
+function textura(src,srgb){const t=new THREE.Texture(),i=new Image();i.src=src;t.image=i;t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;cargas.push(filas[cargas.length%4]=filas[cargas.length%4].then(()=>i.decode()).catch(()=>i.complete||new Promise(r=>{i.onload=i.onerror=r})).then(()=>{t.needsUpdate=true}));return t}
 const PIEZA={};
 for(const[n,d]of Object.entries(MODELOS3D)){
   const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65,lobo:2.4,filo1:1.28,filo2:1.28}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);

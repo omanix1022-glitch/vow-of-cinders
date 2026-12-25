@@ -104,5 +104,5 @@ function reflejoDe(r,s,[calor,frio]){
   const g=new THREE.Group(),q=(c,i,w,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide,fog:false}));m.position.set(x,y,z);m.lookAt(0,1.2,0);g.add(m)};
   q(frio,5,3,1.5,0,4.8,.6);q(calor,8,.8,3,-3.6,1.9,.6);q(frio,5,.7,3,3.6,2.4,-1.2);q(0x8a8078,1.5,3.6,1.8,.6,2.4,4.2);q(calor,2.2,.25,2.6,2.6,1.7,2.9);
   s.add(g);const rt=new THREE.WebGLCubeRenderTarget(LIGERO?128:256,{type:THREE.HalfFloatType}),c=new THREE.CubeCamera(.1,60,rt);c.position.set(0,1.2,0);s.add(c);c.update(r,s);s.remove(c,g);
-  const p=new THREE.PMREMGenerator(r),t=p.fromCubemap(rt.texture).texture;p.dispose();rt.dispose();g.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});return t;
+  const p=new THREE.PMREMGenerator(r),t=conDueno(p.fromCubemap(rt.texture));p.dispose();rt.dispose();g.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});return t;
 }

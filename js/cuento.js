@@ -1,4 +1,4 @@
-// Modo historia: cada guerrero cruza las tierras de los otros tres y al final pelea contra el juramento, un coloso de fuego y armadura rota.
+// Modo historia: cada guerrero cruza las tierras de otros tres y al final pelea contra el juramento, un coloso de fuego y armadura rota.
 // Cada capítulo: [rival, lo que se lee antes, lo que se lee al ganar]
 const CAPITULOS={
   kaelor:[
@@ -21,6 +21,11 @@ const CAPITULOS={
     ['kaelor','The second is for the knight. He is looking for someone, and she knows who.','He asked her who had changed the vow. She told him to save his strength.'],
     ['vaelen','The last is for the scribe, the only one who could recognize the hand.','“It is a good copy,” said Vaelen. “I would have let you sign it.”'],
     ['voto','Three bullets spent, and the fire still burns. Now it is breathing.']],
+  lobo:[
+    ['kaelor','The crest on his armor is the crest of the men who took the keeper. But he smells of smoke, and not of ice.','“Nobody told us what was under the ice,” said the knight. A wolf can smell a lie. There was none.'],
+    ['vaelen','Before anyone forged the chains, somebody wrote them. Old ink has a scent too.','“I wrote them,” said Vaelen, “and they are broken. Why are you still hunting?”'],
+    ['vornak','He knows the scent. He does not know the face, and the beast does not know him.','The beast stopped, and held out one hand, low to the ground. He used to call the pack that way.'],
+    ['voto','The chains are broken, but the words that made them are still burning. The last time, the pack came too late.']],
 };
 // Qué tan duro pelea el rival en cada capítulo: 0 fácil, 1 normal, 2 difícil. El último piensa menos porque ya pega y aguanta más
 const SUBIDA={facil:[0,.2,.4,.05],normal:[.35,.7,1,.6],dificil:[1.2,1.5,1.8,1.35]};

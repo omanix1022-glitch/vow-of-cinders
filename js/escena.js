@@ -36,7 +36,7 @@ class Particulas{
     this.P.needsUpdate=this.V.needsUpdate=this.C.needsUpdate=this.S.needsUpdate=true;
   }
 }
-const COL={fuego:[4.2,1.35,.28],fuego2:[2.6,.55,.1],oro:[4,2.5,1],blanco:[3.6,3.3,2.9],hielo:[.7,2.6,3.8],hielo2:[2.4,3.8,4.4],polvo:[.2,.17,.145],ceniza:[.07,.06,.055],nieve:[.4,.5,.56],arena:[.46,.22,.08],runa:[1.9,1.05,4.4],runa2:[3.2,2.7,4.8],tinta:[.035,.02,.075],veneno:[.95,3.5,.4],veneno2:[2.6,4.2,1.1],bruma:[.09,.2,.045],luna:[.55,1.5,4.2]};
+const COL={fuego:[4.2,1.35,.28],fuego2:[2.6,.55,.1],oro:[4,2.5,1],blanco:[3.6,3.3,2.9],hielo:[.7,2.6,3.8],hielo2:[2.4,3.8,4.4],polvo:[.2,.17,.145],ceniza:[.07,.06,.055],nieve:[.4,.5,.56],arena:[.46,.22,.08],musgo:[.1,.115,.06],runa:[1.9,1.05,4.4],runa2:[3.2,2.7,4.8],tinta:[.035,.02,.075],veneno:[.95,3.5,.4],veneno2:[2.6,4.2,1.1],bruma:[.09,.2,.045],luna:[.55,1.5,4.2]};
 const TONO={kaelor:COL.fuego,vornak:COL.hielo,vaelen:COL.runa,astrid:COL.veneno,voto:COL.fuego,lobo:COL.luna},TONO_EL={luna:COL.luna,puno:COL.oro,fuego:COL.fuego,hielo:COL.hielo,garra:COL.hielo2,corte:COL.oro,runa:COL.runa,veneno:COL.veneno};
 const BOOM_C=[1.15,.29,.04],BROTE_C=[1.5,.38,.05];
 const az=(a,b)=>a+(b-a)*Math.random();
@@ -240,11 +240,12 @@ class Efectos{
 }
 
 /* ---------- escenarios ---------- */
+const conDueno=rt=>{rt.texture.dueno=rt;return rt.texture}; // un reflejo solo se libera desde su lienzo
 function envFor(renderer,warm,cool,fondo){
   const s=new THREE.Scene();s.background=new THREE.Color(0x0b0b0d);
   const q=(c,i,w,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
   q(cool,5,5,2.5,0,6,1);q(warm,7,1.4,5,-6,1,1);q(cool,4,1.2,5,6,2,-2);q(0x8a8078,1.3,6,3,1,2,7);if(fondo)q(fondo,1.35,9,2.6,0,1.9,-6); // cielo bajo que se refleja en los charcos
-  const p=new THREE.PMREMGenerator(renderer),t=p.fromScene(s,.03).texture;p.dispose();return t;
+  const p=new THREE.PMREMGenerator(renderer),t=conDueno(p.fromScene(s,.03));p.dispose();s.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});return t;
 }
 /* ---------- cámara, bloom y dibujo ---------- */
 const QUAD_V='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -255,7 +256,7 @@ class Escena{
     this.cam=new THREE.PerspectiveCamera(30,1,.1,70);this.cx=0;this.cy=1.35;this.cd=6.4;this.ly=1.28;this.lat=0;this.sac=0;this.osc=0;this.zum=0;this.empuje=0;this.ab=0;this.apaga=0;this.fl=[1,1,1,0];this.ondas=[0,1,2].map(()=>({x:0,y:0,k:0,v:0,t:1}));this.foco=[.5,.5];
     this.fx=new Efectos();this.espejo=LIGERO?null:new Espejo();this.mira=new THREE.Vector3();
     // sombra de contacto bajo cada peleador
-    this.somb=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texSombra,color:0x000000,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.008;m.renderOrder=1;return m});this.esc={};this.t=0;this.pr=Math.min(devicePixelRatio||1,LIGERO?Math.sqrt(75e4/(innerWidth*innerHeight||75e4)):1.5);this.prMin=LIGERO?this.pr*.6:.6;this.ms=16;this.lento=0;
+    this.somb=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texSombra,color:0x000000,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.008;m.renderOrder=1;return m});this.esc={};this.t=0;this.pr=Math.min(devicePixelRatio||1,LIGERO?Math.sqrt(75e4/(innerWidth*innerHeight||75e4)):1.5);this.prMin=LIGERO?this.pr*.6:.6;this.ms=16;this.lento=this.largos=0;
     const o={type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};
     this.rt=new THREE.WebGLRenderTarget(4,4,{...o,samples:LIGERO?0:4});this.bl=[0,1,2].map(()=>[new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:false}),new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:false})]);
     const mat=(u,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:QUAD_V,fragmentShader:'varying vec2 u;'+f,depthTest:false,depthWrite:false});
@@ -276,10 +277,19 @@ class Escena{
     this.bl.forEach((p,i)=>p.forEach(t=>t.setSize(Math.max(2,W>>i+1),Math.max(2,H>>i+1))));this.cam.aspect=w/h;this.cam.updateProjectionMatrix();
   }
   usar(tipo,actores){
+    if(LIGERO)for(const k in this.esc)if(k!==tipo&&this.esc[k]!==this.act)this.libera(k); // el teléfono solo guarda el lugar actual y el anterior
     const e=this.esc[tipo]||(this.esc[tipo]=crearEscenario(tipo,this.r));this.act=e;if(!e.brillo)e.brillo=reflejoDe(this.r,e.s,LUGARES[tipo].env||[0xffb070,0xa9b2cc]);e.s.add(this.fx.g,...this.somb);
     for(const a of this.puestos||[]){a.G.removeFromParent();a.hielo.removeFromParent()}
     this.puestos=actores;for(const a of actores){e.s.add(a.G,a.hielo);a.G.traverse(o=>{o.layers.enable(1);for(const m of[].concat(o.material||[]))if(m.isMeshStandardMaterial)m.envMap=e.brillo})}
-    e.s.traverse(o=>{if(o.isLight)o.layers.enable(1)});
+    // Una sola pasada por transparente de dos caras: con dos, three.js revisa su programa en cada cuadro
+    e.s.traverse(o=>{if(o.isLight)o.layers.enable(1);for(const m of[].concat(o.material||[]))if(m.transparent)m.forceSinglePass=true});
+  }
+  // Suelta un lugar de la memoria, menos lo que comparte con los que quedan
+  libera(tipo){
+    const junta=e=>{const R=new Set([e.brillo,e.s.environment]);e.s.traverse(o=>{if(o.geometry)R.add(o.geometry);for(const m of[].concat(o.material||[])){R.add(m);for(const v of[...Object.values(m),...Object.values(this.r.properties.get(m).uniforms||{}).map(u=>u&&u.value)])if(v&&v.isTexture)R.add(v)}});return R};
+    const e=this.esc[tipo];delete this.esc[tipo];const queda=new Set;for(const k in this.esc)for(const x of junta(this.esc[k]))queda.add(x);
+    for(const x of junta(e))if(x&&!queda.has(x))(x.dueno||x).dispose();
+    e.s.traverse(o=>{if(o.isInstancedMesh||o.isLight)o.dispose()});
   }
   sacudir(k){this.sac=Math.max(this.sac,k)}
   // Onda que deforma la imagen a partir de un punto de la pelea
@@ -325,5 +335,7 @@ class Escena{
     pasa(this.mC,null);
   }
   // Si la tarjeta gráfica no alcanza, baja la resolución poco a poco
-  calidad(ms){if(ms>100)return;this.ms+=(ms-this.ms)*.05;this.lento=this.ms>20?this.lento+1:0;if(this.lento>90&&this.pr>this.prMin){this.pr=Math.max(this.prMin,this.pr*.8);this.lento=0;this.ms=16;if(this.pr<.95&&this.rt.samples){this.rt.samples=0;this.rt.dispose()}this.medir()}}
+  calidad(ms){
+    if(ms>100){if(++this.largos<4)return;ms=Math.min(ms,250)}else this.largos=0; // un cuadro largo suelto es una carga; varios seguidos, un equipo lento
+    this.ms+=(ms-this.ms)*.05;this.lento=this.ms>20?this.lento+ms:0;if(this.lento>2000&&this.pr>this.prMin){this.pr=Math.max(this.prMin,this.pr*.8);this.lento=0;this.ms=16;if(this.pr<.95&&this.rt.samples){this.rt.samples=0;this.rt.dispose()}this.medir()}}
 }
