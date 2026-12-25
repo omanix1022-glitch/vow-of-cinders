@@ -5,7 +5,7 @@ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),cargas=[];
 function textura(src,srgb){const t=new THREE.Texture(),i=new Image();i.src=src;t.image=i;t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;cargas.push(i.decode().then(()=>{t.needsUpdate=true}));return t}
 const PIEZA={};
 for(const[n,d]of Object.entries(MODELOS3D)){
-  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
+  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65,lobo:2.4,filo1:1.28,filo2:1.28}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
   for(let i=0;i<p.length;i++)P[i]=(d.min[i%3]+p[i]/65535*d.tam[i%3])*esc;for(let i=0;i<u.length;i++)U[i]=d.umin[i%2]+u[i]/65535*d.utam[i%2];
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(bytes(d.N).buffer),3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
   const I=bytes(d.I);g.setIndex(new THREE.BufferAttribute(d.n<65536?new Uint16Array(I.buffer):new Uint32Array(I.buffer),1));
@@ -22,6 +22,8 @@ const RUNAS=Array.from({length:6},(_,n)=>canvasTex(128,128,g=>{
   g.lineCap='round';g.lineJoin='round';for(const[w,a,b]of[[15,.16,14],[8,.4,6],[4,1,0]]){g.strokeStyle=`rgba(255,255,255,${a})`;g.shadowBlur=b;g.shadowColor='#fff';g.lineWidth=w;for(const i of usa){g.beginPath();L[i].forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}}}));
 const letra=(n,color,tam,op=1)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(tam,tam),new THREE.MeshBasicMaterial({map:RUNAS[n%6],color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.castShadow=false;return m};
 
+// Pule solo el metal: tela, piel y hueso se quedan mates. El desgaste del mapa se estira para que el acero limpio y el sucio se distingan
+function pulir(s){s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n{float mt=smoothstep(.3,.75,metalnessFactor);roughnessFactor=mix(roughnessFactor,clamp((roughnessFactor-.17)*.95,.25,1.),mt);diffuseColor.rgb*=1.+.45*mt;metalnessFactor=mix(metalnessFactor,1.,mt*.7);}')}
 const ejeY=V(0,1,0),_o=V(0,0,0),_m=new THREE.Matrix4(),_x=V(0,0,0),_y=V(0,0,0),_z=V(0,0,0),_q=new THREE.Quaternion(),_e=new THREE.Euler(),UNO=V(1,1,1);
 // Orientación con un eje fijo (dir) y otro aproximado (lado)
 function marco(dir,lado,out){_y.copy(dir).normalize();_z.crossVectors(lado,_y).normalize();_x.crossVectors(_y,_z);return out.setFromRotationMatrix(_m.makeBasis(_x,_y,_z))}
@@ -43,12 +45,13 @@ class Figura{
       vornak:'float k=smoothstep(1.05,1.6,c.b/(c.r+.004));diffuseColor.rgb=mix(c,vec3(c.b*1.35,c.r*.75,c.r*.8),k);',
       vaelen:'float k=smoothstep(.95,1.35,c.b/(c.r+.004));diffuseColor.rgb=mix(c,vec3(c.b*1.7,c.r*.45,c.r*.55),k);',
       astrid:'float k=smoothstep(1.1,1.7,c.b/(c.r+.004));diffuseColor.rgb=mix(c*vec3(.8,.84,.95),vec3(c.b*2.,c.r*.7,c.r*.8),k);',
-      voto:'diffuseColor.rgb=mix(vec3(dot(c,vec3(.33))),c.bgr,.35)*vec3(1.05,1.12,1.25);'}[tipo]+'}')};
+      voto:'diffuseColor.rgb=mix(vec3(dot(c,vec3(.33))),c.bgr,.35)*vec3(1.05,1.12,1.25);',
+      lobo:'float k=smoothstep(1.05,1.5,c.b/(c.r+.004));diffuseColor.rgb=mix(c*vec3(1.1,.9,.8),vec3(c.b*1.4,c.r*.45,c.r*.4),k);'}[tipo]+'}')};
     // destello del cuerpo al recibir un golpe, más fuerte en el contorno
     // la piel que se estira bajo los brazos del jefe queda con las normales del revés: ahí manda la cara
     if(tipo==='voto'){const color=this.mat.onBeforeCompile;this.mat.onBeforeCompile=s=>{color.call(this.mat,s);if(alt)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=totalEmissiveRadiance.bgr*vec3(1.,1.2,1.)+totalEmissiveRadiance.g*vec3(0.,.5,.3);');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','{vec3 c=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal=normalize(mix(c,normal,smoothstep(-.1,.45,dot(c,normal))));}\n#include <normal_fragment_maps>')}};
     this.golpe={value:new THREE.Vector3()};const base=this.mat.onBeforeCompile;
-    this.mat.onBeforeCompile=(s,r)=>{base.call(this.mat,s,r);s.uniforms.uGolpe=this.golpe;s.fragmentShader='uniform vec3 uGolpe;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=uGolpe*(.05+.75*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2));\n#include <opaque_fragment>')};
+    this.mat.onBeforeCompile=(s,r)=>{base.call(this.mat,s,r);s.uniforms.uGolpe=this.golpe;s.fragmentShader='uniform vec3 uGolpe;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=uGolpe*(.05+.75*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2));\n#include <opaque_fragment>');pulir(s)};
     this.mat.customProgramCacheKey=()=>tipo+alt;
     const m=this.malla=new THREE.SkinnedMesh(K.g,this.mat);m.bindMode='detached';m.bind(this.sk,new THREE.Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;this.B.add(m);
     this.pegados=[];this.anim=[];
@@ -71,13 +74,21 @@ class Figura{
   pega(obj,hueso,x,y,z){const e=PIEZA[this.tipo].esc;this.B.add(obj);this.pegados.push({obj,h:this.id[hueso],o:V(x*e,y*e,z*e)});return obj}
   kaelor(){
     const S=PIEZA.espada,base={map:S.tex,roughnessMap:S.orm,metalnessMap:S.orm,roughness:1,metalness:1,envMapIntensity:1.4,side:THREE.DoubleSide};
+    base.onBeforeCompile=pulir;base.customProgramCacheKey=()=>'acero';
     this.hoja=new THREE.MeshStandardMaterial({...base,emissive:0xff4a10,emissiveMap:S.tex,emissiveIntensity:0});this.runas=new THREE.MeshStandardMaterial({...base,emissive:0xff6a1c,emissiveIntensity:1.4});
     this.sword=group(this.B);const m=mesh(S.g,[this.hoja,new THREE.MeshStandardMaterial(base),this.runas],this.sword,0,-.8*S.esc,0);m.frustumCulled=false;
     this.brillo=[.42,.62,.82,1].map(y=>glow(this.sword,0xff5a18,.34,0,-y,0,0));
     for(const s of[-1,1])this.pega(glow(this.B,0xff8a2a,.075,0,0,0,.8),'Head',.002+s*.022,.843,.139);
-    const G=this.fuego=group(this.B),flama=[];for(let i=0;i<9;i++)flama.push(glow(G,i%3?0xff6a1a:0xffc06a,.2,0,0,0,.6));
+    const G=this.fuego=group(this.B),flama=[];if(FX){mecha(G,0,-.09,0,.46,[1.3,.36,.05],{ancho:.52,vuela:true,cerca:.05});mecha(G,.02,-.08,.03,.3,[1.5,.5,.09],{ancho:.6,vuela:true,cerca:.06})}else for(let i=0;i<9;i++)flama.push(glow(G,i%3?0xff6a1a:0xffc06a,.2,0,0,0,.6));
     const L=new THREE.PointLight(0xff7426,2.4,2.6,1.8);L.position.set(0,.12,.05);G.add(L);
     this.anim.push(t=>{flama.forEach((s,i)=>{const k=(t*.75+i/9)%1;s.position.set(Math.sin(t*3+i*2)*.022,-.04+k*.26,Math.cos(t*2+i)*.015);s.scale.setScalar(.2*(1-k*.75));s.material.opacity=.6*(1-k)});L.intensity=2.3+Math.sin(t*9)*.25+Math.sin(t*14)*.18;this.mat.emissiveIntensity=1.5+Math.sin(t*1.8)*.45});
+  }
+  // Fenric: una espada en la mano y la otra a la espalda, hasta que la saca
+  lobo(alt){
+    const luz=alt?0xff6a2a:0x4aa8ff,hoja=n=>{const S=PIEZA[n],mat=new THREE.MeshStandardMaterial({map:S.tex,roughnessMap:S.orm,metalnessMap:S.orm,roughness:1,metalness:1,envMapIntensity:1.5,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:S.luz,emissiveIntensity:1});
+      mat.onBeforeCompile=s=>{pulir(s);if(alt)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=totalEmissiveRadiance.bgr;')};mat.customProgramCacheKey=()=>'filo'+alt;
+      const G=group(this.B),m=mesh(S.g,mat,G,0,0,0,0,0,Math.PI);m.frustumCulled=false;G.mat=mat;G.brillo=[.4,.65,.9].map(y=>glow(G,luz,.3,0,-y,0,0));return G};
+    this.sword=hoja('filo1');this.sword2=hoja('filo2');
   }
   vornak(alt){
     const hielo=alt?0xff5030:0x74e6ff;
@@ -126,12 +137,12 @@ class Figura{
     const [fu,cl,ro]=alt?[0x3c8cff,0xc8f0ff,0x2a6cff]:[0xff5a14,0xffb050,0xff4a14];this.furia=0;this.furiaV=0;const ojos=[],llamas=[];
     for(const s of[-1,1]){ojos.push(this.pega(glow(this.B,fu,.17,0,0,0,.9),'Head',s*.019,.905,.098));this.pega(glow(this.B,alt?cl:0xffe2a0,.055,0,0,0,1),'Head',s*.019,.905,.1)}
     const pecho=this.pega(glow(this.B,fu,.8,0,0,0,.4),'Spine2',0,.715,.13),luz=this.pega(new THREE.PointLight(fu,3,3.4,1.6),'Spine2',0,.7,.24),atras=this.pega(new THREE.PointLight(ro,2.4,3,1.6),'Spine2',0,.74,-.26);
-    const llama=(hueso,x,y,z,n,tam)=>{const g=this.pega(group(),hueso,x,y,z),l=[];this.pegados[this.pegados.length-1].recto=true;for(let i=0;i<n;i++)l.push(glow(g,i%3?fu:cl,tam,0,0,0,.5));llamas.push({l,tam,f:Math.random()*6,k:hueso.includes('Hand')?1:.7})};
+    const llama=(hueso,x,y,z,n,tam)=>{const g=this.pega(group(),hueso,x,y,z),l=[];this.pegados[this.pegados.length-1].recto=true;const m=FX&&[0,1].map(i=>mecha(g,i*.08-.04,-.14,i*.05,1,alt?[.12,.42,1.5]:[1.35,.34,.05],{ancho:.55,vuela:true,cerca:hueso==='Spine2'?.12:.26}));if(!FX)for(let i=0;i<n;i++)l.push(glow(g,i%3?fu:cl,tam,0,0,0,.5));llamas.push({l,m,tam,f:Math.random()*6,k:hueso.includes('Hand')?1:.7})};
     for(const[s,l]of[[-1,'Right'],[1,'Left']]){llama(l+'HandMiddle1',s*.285,.35,.05,7,.3);llama('Spine2',s*.13,.845,-.03,6,.3)}
     const p=(h,x,y,z)=>this.pega(group(),h,x,y,z);this.garra=[p('RightHandMiddle1',-.3,.45,.03),p('RightHandMiddle1',-.29,.31,.08)];this.astas=[p('LeftHandMiddle1',.3,.45,.03),p('LeftHandMiddle1',.29,.31,.08)];
     this.anim.push(t=>{const k=this.furiaV+=(this.furia-this.furiaV)*.05,b=Math.pow(Math.max(0,Math.sin(t*(2+k))),4);
       this.mat.emissiveIntensity=1.5+b*.5+k*(1.5+b*.8);pecho.material.opacity=.26+b*.16+k*.25;luz.intensity=2.6+b*1.2+k*3.2;atras.intensity=2.2+b+k*3;for(const o of ojos)o.scale.setScalar(.17+k*.14+Math.sin(t*11)*.01);
-      for(const{l,tam,f,k:q}of llamas)l.forEach((s,i)=>{const u=(t*(.8+k*.35)+f+i/l.length)%1,m=q*(.62+k*.55);s.position.set(Math.sin(t*3+i*2+f)*.05,-.05+u*(.34+k*.24),Math.cos(t*2.3+i*1.7+f)*.05);s.scale.setScalar(tam*m*(1.1-u*.85));s.material.opacity=(.3+k*.25)*(1-u)*Math.min(1,u*6)})});
+      for(const{l,m,tam,f,k:q}of llamas)m?m.forEach((s,i)=>{const h=tam*q*(2.2+k*1.5)*(1-i*.32);s.u.tam.value.set(h*.55,h)}):l.forEach((s,i)=>{const u=(t*(.8+k*.35)+f+i/l.length)%1,m=q*(.62+k*.55);s.position.set(Math.sin(t*3+i*2+f)*.05,-.05+u*(.34+k*.24),Math.cos(t*2.3+i*1.7+f)*.05);s.scale.setScalar(tam*m*(1.1-u*.85));s.material.opacity=(.3+k*.25)*(1-u)*Math.min(1,u*6)})});
   }
   // Coloca un hueso siguiendo a su padre
   sigue(h){const p=this.h[h.pa];if(p){h.q.copy(p.q);h.p.copy(h.b).sub(p.b).applyQuaternion(p.q).add(p.p)}return h}

@@ -227,15 +227,49 @@ voto:{ // el jefe final de la historia; en los demás modos se puede elegir. arm
   ],
   mecanica:['Wrath','One weak hit cannot stop his attacks. At half health the fire breaks out: he moves faster and hits harder.'],
 },
+lobo:{
+  nombre:'Fenric',titulo:'The Twin Fang',color:'#6fb4ff',luz:0x4aa8ff,vida:98,carga:1,ancho:.34,alto:2,altoAg:1.35,cam:.043,corre:.092,atras:.036,salto:.135,saltoX:.054,
+  golpes:{
+    LP:{st:5,ac:3,rc:10,dmg:4,box:[.2,1.15,1.1,1.7],hs:16,bs:11,kb:.05},
+    HP:{st:12,ac:4,rc:20,dmg:10,box:[.2,2.1,.5,2],hs:22,bs:16,kb:.09,el:'corte',tr:'S'},
+    LK:{st:6,ac:3,rc:10,dmg:4,box:[.2,1.15,.3,1]},
+    HK:{st:11,ac:4,rc:18,dmg:8,box:[.2,1.4,.8,1.7],hs:21,bs:15,kb:.12},
+    cLP:{st:5,ac:3,rc:10,dmg:3,box:[.2,1.15,.6,1.2]},
+    cHP:{st:8,ac:5,rc:23,dmg:9,box:[0,1.25,1.1,2.7],hs:24,bs:15,kb:.05,launch:.118,aire:1,el:'corte',tr:'S'},
+    cLK:{st:6,ac:3,rc:10,dmg:3,box:[.2,1.15,0,.4],lvl:'l'},
+    cHK:{st:10,ac:4,rc:23,dmg:8,box:[.2,1.85,0,.45],lvl:'l',cae:1,el:'corte',tr:'S'},
+    jL:{st:5,ac:9,rc:4,dmg:5,box:[0,1.05,.35,1.1],lvl:'h'},
+    jH:{st:9,ac:6,rc:6,dmg:9,box:[0,1.7,.1,1.5],lvl:'h',hs:21,bs:15,el:'corte',tr:'S'},
+    TH:{agarre:1,st:5,ac:2,rc:22,dmg:12,alc:1,gt:46,gr:24,sep:.75},
+    // Embate del Lobo: vuela con las espadas por delante y cruza media arena
+    embate:{esp:1,st:14,ac:13,rc:21,dmg:11,box:[.2,1.95,.7,1.7],hs:23,bs:14,kb:.12,mueve:[[5,27,.085,.115]],el:'luna',tr:'S'},
+    // Luna Creciente: sube girando y derriba a quien viene por el aire
+    luna:{esp:1,st:5,ac:12,rc:0,cae:1,dmg:11,box:[-.1,1.3,.5,2.8],hs:24,bs:17,kb:.06,launch:.11,aire:1,inv:[0,8],salta:{t:5,vy:.115,vyH:.14,vx:.022},rcSuelo:19,el:'luna',tr:'S'},
+    // Ciclón Gris: tres vueltas de espada mientras avanza
+    remolino:{esp:1,st:12,ac:20,rc:20,dmg:13,golpesEn:[12,20,28],box:[-.7,1.75,.5,1.8],hs:24,bs:17,kb:.05,cae:1,mueve:[[8,28,.04,.06]],el:'luna',tr:'S'},
+    // Salto del Lobo: cae sobre la cabeza del rival y rebota
+    salto:{esp:1,st:22,ac:22,rc:0,dmg:10,box:[-.35,.95,-.25,1],lvl:'h',hs:26,bs:16,kb:.05,rebota:1,salta:{t:5,vy:.13,vyH:.148,busca:[.012,.1]},rcSuelo:13,el:'luna',tr:'S'},
+    super:{esp:1,sup:1,st:12,ac:26,rc:30,dmg:34,golpesEn:[12,17,22,28,36],box:[0,3.1,0,2.5],hs:30,bs:22,kb:.05,cae:1,aire:1,inv:[0,16],mueve:[[10,30,.05,.05]],pausa:52,pausaEn:4,el:'luna',tr:'S'},
+  },
+  especiales:[
+    {mov:'c4646',b:'HP',id:'super',nombre:'Twin Moons',ver:'Hold ←, then → ← → + Y',nota:'Super. Needs a full meter. Both swords keep the moonlight afterwards.'},
+    {mov:'c28',b:'P',id:'luna',nombre:'Rising Moon',ver:'Hold ↓, then ↑ + X / Y',nota:'Beats jump-ins. Cannot be hit on the way up.'},
+    {mov:'c28',b:'K',id:'salto',nombre:'Wolf Pounce',ver:'Hold ↓, then ↑ + A / B',nota:'Leaps onto the opponent. Must be blocked standing.'},
+    {mov:'c46',b:'P',id:'embate',nombre:'Wolf Lunge',ver:'Hold ←, then → + X / Y',nota:'Flies across the arena, blades first. Y goes farther.'},
+    {mov:'c46',b:'K',id:'remolino',nombre:'Grey Cyclone',ver:'Hold ←, then → + A / B',nota:'Spins forward and hits three times.'},
+  ],
+  mecanica:['Twin Fangs','Land three heavy or special hits and moonlight fills both swords: every hit is stronger for ten seconds.'],
+},
 };
 // The Vow parte de las posturas de Vornak, con la cadera más alta, los brazos más abiertos y las plantas en el suelo
 {const P=DATOS.voto.poses={},an=(v,s)=>[s*(Math.abs(v[0])*1.05+.1),v[1],v[2]*.95],pie=v=>[v[0]*1.3,v[1]+.08,v[2]*1.15];
 for(const[n,p]of Object.entries(DATOS.vornak.poses)){const q=P[n]={...p,j:0};if(q.hy)q.hy*=1.25;if(q.R)q.R=an(q.R,-1);if(q.L)q.L=an(q.L,1);for(const k of['FR','FL'])if(q[k])q[k]=pie(q[k])}
 Object.assign(P.stand,{lp:.08,hp:.1,R:[-.62,.05,.4],L:[.6,.05,.42]})}
 // Vaelen y Astrid parten de las posturas de Kaelor: casi todo su movimiento viene de las capturas
-for(const[t,d]of[['vaelen',{stand:{hy:.96,R:[-.3,.1,.2]},air:{R:[-.4,.4,.2],L:[.4,.4,.2]}}],['astrid',{stand:{hy:.97},air:{R:[-.35,.3,.15],L:[.3,.4,.2]}}]]){
+for(const[t,d]of[['vaelen',{stand:{hy:.96,R:[-.3,.1,.2]},air:{R:[-.4,.4,.2],L:[.4,.4,.2]}}],['astrid',{stand:{hy:.97},air:{R:[-.35,.3,.15],L:[.3,.4,.2]}}],['lobo',{stand:{hy:1.05,R:[-.38,.12,.3],L:[.36,.05,.3]},air:{R:[-.4,.35,.2],L:[.36,.45,.2]}}]]){
   const K=DATOS.kaelor.poses,P=DATOS[t].poses={};for(const n in K)P[n]={...K[n],...d[n]};
 }
+{const K=DATOS.kaelor.golpes,G=DATOS.lobo.golpes,de={embate:'ola',luna:'colmillo',remolino:'paso',salto:'jH'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
 {const G=DATOS.astrid.golpes;G.balaAlta={...G.bala,k:G.balaAlta.k,proy:{...G.bala.proy,alta:1}}}
 for(const c of Object.values(DATOS))for(const[id,g]of Object.entries(c.golpes)){
   g.id=id;g.lvl=g.lvl||'m';g.rango=g.sup?4:g.esp?3:/H/.test(id)&&id!=='TH'?2:1;

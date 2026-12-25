@@ -7,6 +7,7 @@ const COMBOS={
   vaelen:[['First Letters','LP LK HP'],['Signed Line','LP HP glifo'],['Running Script','r.HP HK glifo'],['Falling Page','jH LP LK HK'],['Turn the Page','cHP ^ jL jH'],['Spilled Ink','LP LP LK HP tinta'],['Words in the Air','cLK cLP cHP ^ jL jL jH'],['The Final Chapter','jH LP LK HP tinta super']],
   astrid:[['First Symptoms','LP LK HP'],['Point Blank','LP HP bala'],['Hit and Run','r.HP HK bala'],['Falling Crow','jH LP LK HP HK'],['Off the Ground','cHP ^ jL jH'],['Clay Pigeon','LP LP LK cHP balaAlta'],['Flock of Crows','cLK cLP cHP ^ jL jL jH'],['Dance of the Plague','jH LP LK HP HK bala super']],
   voto:[['First Vow','LP LK HP'],['Broken Ground','LP HP puno'],['Unstoppable','r.HP HK carga'],['Falling Mountain','jH LP LK HP'],['Raise the Altar','cHP ^ jL jH'],['Hammer and Anvil','LP LP LK HP HK carga'],['Burning Sky','cLK cLP cHP ^ jL jL jH'],['The Debt Is Paid','jH LP LK HP HK carga super']],
+  lobo:[['First Bite','LP LK HP'],['Wolf at the Gate','LP HP embate'],['The Long Hunt','r.HP HK remolino'],['From the Dark','jH LP LK HP'],['Moonrise','cHP ^ jL jH'],['Pack Hunter','cLK cLP cHP luna'],['Over the Treeline','cLK cLP cHP ^ jL jL jH'],['Twin Moons Rising','jH LP LK HP HK embate super']],
 };
 const pasosDe=t=>t.split(' ');
 
@@ -36,8 +37,10 @@ class Demo{
   leer(S){
     const f=S.f[0],o=S.f[1],c=this.c;this.t++;c.cuadro(S);
     const e=this.cola.length?this.cola.shift():this.piensa(S,f,o,c.p[c.k])||{num:5};
-    const n=e.num||5,s={x:((n-1)%3-1)*f.cara,y:Math.floor((n-1)/3)-1};if(e.b)s[e.b]=true;return s;
+    let n=e.num||5;const q=e.ya?0:this.mantiene(f);if(q===4)n={5:4,2:1}[n]||n;else if(q===2&&n===5)n=2; // va cargando el especial mientras pega
+    const s={x:((n-1)%3-1)*f.cara,y:Math.floor((n-1)/3)-1};if(e.b)s[e.b]=true;return s;
   }
+  mantiene(f){if(!f.d.carga||this.hecho<0&&!this.c.k)return 0;const s=this.c.p.slice(this.c.k).map(p=>f.d.especiales.find(s=>s.id===p)).find(Boolean);return s?+s.mov[1]:0}
   piensa(S,f,o,p){
     const c=this.c,d=Math.abs(o.x-f.x),libre=LIBRE.has(f.st);if(!p)return;
     if(p==='^')return{num:8};
@@ -55,6 +58,9 @@ class Demo{
       if(f.st==='run')return d<llega+.15?haz([{num:6,b:id}]):{num:6};
       return libre?(this.cola=[{num:5},{num:5},{num:6},{num:6}],{num:6}):undefined}
     if(libre&&d>(c.k?llega-.15:f.d.ancho+o.d.ancho+.2))return{num:6};
+    const esp=f.d.carga&&f.d.especiales.find(s=>s.id===id);
+    if(esp){const q=esp.mov==='c28'?1:0;if(f.carga[q]<CARGA&&f.listo[q]>50)return; // todavía cargando
+      const l=[...esp.mov.slice(2)].map(n=>({num:+n,ya:1})),b=esp.b==='HP'?'HP':'L'+esp.b;return haz([...l.flatMap(p=>l.length>1?[p,p]:[]),{...l[l.length-1],b}])}
     if(MOVS[id]||id==='balaAlta'){const m=MOVS[id==='balaAlta'?'bala':id],b=id==='balaAlta'||m[2]==='HP'?'HP':'L'+m[2];return haz([...m[0].split(' ').map(n=>({num:+n})),{num:m[1],b}])}
     return haz(id[0]==='c'?[{num:2,b:id.slice(1)},{num:2},{num:2}]:[{num:5,b:id}]);
   }
@@ -74,8 +80,8 @@ function pasoHTML(tipo,p,cara,clase=''){
   if(p==='^'){v=flecha(8);n='Jump'}
   else if(s){
     n=s.nombre;const k=L===LETRAS.tactil?Tactil.especiales(d).indexOf(s):-1;
-    if(L===LETRAS.tactil&&id!=='balaAlta')v=id==='super'?tecla('SUP'):['',flecha(4,cara),flecha(2)][k]+tecla('ESP');
-    else v=[...s.mov].map(q=>flecha(+q,cara)).join('')+tecla(id==='balaAlta'||s.b==='HP'?'HP':'L'+s.b);
+    if(L===LETRAS.tactil&&id!=='balaAlta')v=id==='super'?tecla('SUP'):['',flecha(4,cara),flecha(2),flecha(6,cara)][k]+tecla('ESP');
+    else v=[...s.mov].map(q=>q==='c'?'<u>hold</u>':flecha(+q,cara)).join('')+tecla(id==='balaAlta'||s.b==='HP'?'HP':'L'+s.b);
   }else{
     const b=id==='jL'?'LP':id==='jH'?'HP':id.replace('c','');n=(p!==id?'Run, then ':'')+(p!==id?NOMBRES[id].toLowerCase():NOMBRES[id].replace('Crouching heavy punch','Rising heavy punch').replace(' attack',''));
     v=(p!==id?flecha(6,cara)+flecha(6,cara):id[0]==='c'?flecha(2):'')+tecla(b);
@@ -132,7 +138,7 @@ const Reto={
   },
   antes(S){
     if(this.espera){if(--this.espera===0){if(this.demo){this.demo=null;recoloca(0)}else this.pasa()}return}
-    this.c.cuadro(S);if(Entreno.calma[1]>45&&!this.c.k)S.f.forEach(f=>{f.calor=f.rojo=f.runas=f.ven=0});this.pinta();
+    this.c.cuadro(S);if(Entreno.calma[1]>45&&!this.c.k)S.f.forEach(f=>{f.calor=f.rojo=f.runas=f.ven=f.marcas=f.dos=0});this.pinta();
   },
   evento(e,S){
     if(this.espera)return;this.c.evento(e,S);

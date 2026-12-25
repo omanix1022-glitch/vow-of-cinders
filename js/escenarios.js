@@ -13,16 +13,17 @@ function ruido3(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),f=t
 // rep: repeticiones por metro. nativo: usa las coordenadas propias de la pieza. nieve: cuánta se junta en las caras de arriba. capa: su color
 function materia(nom,{rep=.4,tinte=0xffffff,rug=1,met=0,nk=1,nativo=false,nieve=0,capa=[.38,.47,.54],lado=THREE.FrontSide,brillo=1,extra,fl}={}){ // brillo: cuánto devuelve la luz fija; extra: lo que le pone encima js/superficies.js
   const m=new THREE.MeshStandardMaterial({color:tinte,map:TX[nom],normalMap:TX[nom+'_n'],roughnessMap:TX[nom+'_r']||null,roughness:rug,metalness:met,vertexColors:true,side:lado});m.normalScale.set(nk,nk);m.userData={rep,nativo};
-  m.onBeforeCompile=s=>{s.uniforms.uFl=fl;s.uniforms.uBr={value:brillo};if(extra)Object.assign(s.uniforms,extra.un);s.uniforms.uNv={value:nieve};s.uniforms.uCp={value:V(...capa)};
+  const liso=!LIGERO&&extra&&extra.cu.startsWith(SUELO_C); // los suelos devuelven a los peleadores
+  m.onBeforeCompile=s=>{s.uniforms.uFl=fl;s.uniforms.uBr={value:brillo};if(extra)Object.assign(s.uniforms,extra.un);if(liso)Object.assign(s.uniforms,{tEsp:ESPEJO.t,uEsp:ESPEJO.m,uEk:ESPEJO.k});s.uniforms.uNv={value:nieve};s.uniforms.uCp={value:V(...capa)};
     s.vertexShader='attribute vec3 aLuz,aDir;varying vec3 vLuz,vDir,vMun;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLuz=aLuz;vDir=aDir;vMun=position;');
-    s.fragmentShader='uniform float uFl,uNv,uBr;uniform vec3 uCp;varying vec3 vLuz,vDir,vMun;\n'+(extra?extra.cab+'\n':'')+s.fragmentShader
+    s.fragmentShader='uniform float uFl,uNv,uBr;uniform vec3 uCp;varying vec3 vLuz,vDir,vMun;\n'+(liso?ESPEJO_G:'')+(extra?extra.cab+'\n':'')+s.fragmentShader
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-        ${extra?`{vec3 wn=inverseTransformDirection(normal,viewMatrix);${extra.cu}}`:''}
+        ${extra?`{vec3 wn=inverseTransformDirection(normal,viewMatrix);${extra.cu}${liso?ESPEJO_C:''}}`:''}
         if(uNv>0.){vec3 wn=inverseTransformDirection(normal,viewMatrix);float gr=texture2D(map,vMun.xz*.31+vMun.y*.17).g,sn=smoothstep(1.02-uNv*.55,1.12-uNv*.42,wn.y+(gr-.35)*.45)*smoothstep(.02,.3,wn.y);
           diffuseColor.rgb=mix(diffuseColor.rgb,uCp*(.75+gr*.6)*vColor,sn);roughnessFactor=mix(roughnessFactor,.75,sn);}`)
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
         {vec3 dl=normalize((viewMatrix*vec4(vDir+vec3(0.,1e-4,0.),0.)).xyz);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vLuz*uFl*(.3+.95*max(0.,dot(normal,dl)));
-        reflectedLight.indirectSpecular+=vLuz*uFl*uBr*.16*pow(max(0.,dot(normal,normalize(dl+geometryViewDir))),mix(60.,6.,roughnessFactor))*(1.-roughnessFactor);}`)};
+        reflectedLight.indirectSpecular+=vLuz*uFl*uBr*.16*pow(max(0.,dot(normal,normalize(dl+geometryViewDir))),mix(60.,6.,roughnessFactor))*(1.-roughnessFactor);}`).replace('#include <opaque_fragment>',liso?ESPEJO_F:'#include <opaque_fragment>')};
   m.customProgramCacheKey=()=>'escenario'+(extra?extra.k:'');return m;
 }
 
@@ -236,7 +237,7 @@ function crearEscenario(tipo,renderer){
   const L=(c,i,x,y,z)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);l.userData={i,p:V(x,y,z)};s.add(l,l.target);return l};
   const fz=A.fz||[2.5,3.6,2.8],luces=[c0,c1,c2].map((c,i)=>L(c,fz[i],...(A.pos&&A.pos[i]||[[2.4,4.6,4.4],[-3.4,2.6,-3.4],[3.8,3,-3.2]][i]))),sol=luces[A.contra||0];
   sol.castShadow=true;sol.shadow.mapSize.set(LIGERO?1024:2048,LIGERO?1024:2048);{const k=sol.shadow.camera;k.left=-4.6;k.right=4.6;k.top=3.6;k.bottom=-2.4;k.near=.5;k.far=16;if(A.contra){k.left=-7;k.right=7;k.top=4.6;k.bottom=-3.4;k.far=24}sol.shadow.bias=-.0006;sol.shadow.normalBias=.02}
-  const tiempo={value:0},fl={value:1},t=new Taller(),e=A.arma(s,t,fl,tiempo);for(const m of t.fin(s,e.prof,e.piso))if(e.sombras&&m.material!==e.piso)m.castShadow=true;const tv=llamitas(s,e.llamas);
+  const tiempo={value:0},fl={value:1},t=new Taller(),e=A.arma(s,t,fl,tiempo);for(const m of t.fin(s,e.prof,e.piso))if(e.sombras&&m.material!==e.piso)m.castShadow=true;const tv=llamitas(s,e.llamas);if(FX)for(const q of e.fuegos)hoguera(s,...q);
   const pl=new THREE.PointLight(c3,9,8,1.7);pl.position.set(0,1.5,-3);pl.userData.i=A.pi;s.add(pl);luces.push(pl);
   // brasas, nieve, motas o esporas
   const[n,tam,cm,va,pr,vi=0]=A.mota,P=new Float32Array(n*3),D=[];for(let i=0;i<n;i++)D.push([rr(-9,9),rnd()*5,rr(-6,2.4),rr(.12,.42),rnd()*6]);
@@ -245,7 +246,7 @@ function crearEscenario(tipo,renderer){
   const tick=(k,dt,fx)=>{
     tiempo.value=tv.value=k;fl.value=1+Math.sin(k*9)*.05+Math.sin(k*15.7)*.045+Math.sin(k*3.1)*.03;pl.userData.k=A.titila?fl.value:1;if(e.anima)e.anima(k);
     D.forEach((d,i)=>{const f=(d[1]+k*d[3]*pr)%5,y=va>0?f:5-f;P[i*3]=(vi?(d[0]+9+k*vi*(.6+d[3]))%18-9:d[0])+Math.sin(k*.7+d[4])*.25;P[i*3+1]=y;P[i*3+2]=d[2]});pg.attributes.position.needsUpdate=true;
-    for(const q of e.fuegos)if(Math.random()<dt*42){const z=q[3];fx.fuego.emite(q[0]+az(-.2,.2)*z,q[1]+az(.02,.12),q[2]+az(-.12,.12),az(-.08,.08),az(.6,1.35)*z,0,q[4]?[az(.3,.55),az(.85,1.4),.06]:[az(1,1.6),az(.26,.42),.05],az(.35,.8),az(.13,.24)*z,{fin:.06,e:.08})}
+    for(const q of e.fuegos)if(Math.random()<dt*(FX?4:42)){const z=q[3];fx.fuego.emite(q[0]+az(-.2,.2)*z,q[1]+az(.02,.12),q[2]+az(-.12,.12),az(-.08,.08),az(.6,1.35)*z,0,q[4]?[az(.3,.55),az(.85,1.4),.06]:[az(1,1.6),az(.26,.42),.05],az(.35,.8),az(.13,.24)*z,{fin:.06,e:.08})}
     for(const q of e.telas)wave(q[0],k*(q[2]?1.4:.6)+q[1],q[2]||.12);
   };
   return{s,tick,luces,sol};

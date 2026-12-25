@@ -6,15 +6,16 @@ const LIBRE=new Set(['idle','walk','crouch']);
 // TOQUE = cuadros para que dos toques cuenten como doble. GUARDA = cuadros que se recuerda un botón apretado antes de tiempo.
 // VENTANA = cuadros tras pegar en los que se puede seguir con otro golpe. TOPE = cuánto se puede pegar a alguien en el aire.
 const JEFE={vida:118,dmg:1.06}; // el jefe de la historia aguanta y pega más que el mismo personaje en manos del jugador
-const TOQUE=15,GUARDA=8,VENTANA=10,TOPE=5;
+const TOQUE=15,GUARDA=8,VENTANA=10,TOPE=5,CARGA=36; // CARGA = cuadros con atrás o abajo apretado para un especial de carga
 
+const limitaV=(v,[a,b])=>Math.max(a,Math.min(b,v));
 function crearPeleador(tipo,i,jefe){
   const d=jefe?{...DATOS[tipo],vida:JEFE.vida}:DATOS[tipo];
   return{i,tipo,jefe,d,medidor:0,rondas:0,calor:0,rojo:0,...estadoRonda(d,i)};
 }
 function estadoRonda(d,i){
   return{x:i?1.5:-1.5,y:0,vx:0,vy:0,cara:i?-1:1,st:'idle',t:0,hp:d.vida,gris:0,mv:null,conecto:false,golpes:0,heavy:false,
-    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0,aguante:0};
+    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0,aguante:0,marcas:0,dos:0,carga:[0,0],listo:[99,99]};
 }
 
 class Combate{
@@ -55,7 +56,9 @@ class Combate{
     f.aprieta=f.hist[0]&&f.hist[0][0]===e.x?(f.aprieta||0)+1:1;
     f.ent=e;f.hist.unshift([e.x,e.y]);if(f.hist.length>60)f.hist.pop();
     for(const b of BOTONES){if(e[b]){f.buf[b]=0;f.agB[b]=e.y<0}else if(!quieto&&f.buf[b]<99)f.buf[b]++}
-    if(e.pide)f.pide={id:e.pide,t:0};else if(!quieto&&f.pide&&++f.pide.t>GUARDA)f.pide=null; // especial pedido con un solo botón (pantalla táctil)
+    if(e.pide)f.pide={id:e.pide,t:0,H:e.fuerte};else if(!quieto&&f.pide&&++f.pide.t>GUARDA)f.pide=null; // especial pedido con un solo botón (pantalla táctil)
+    // carga = cuadros con atrás [0] y con abajo [1]. listo = hace cuántos cuadros se soltó una carga completa
+    [e.x*f.cara<0,e.y<0].forEach((si,k)=>{if(si)f.carga[k]++;else{if(f.carga[k]>=CARGA)f.listo[k]=0;f.carga[k]=0}if(!quieto&&f.listo[k]<99)f.listo[k]++});
     const h=f.hist;
     if(h[1]&&e.x!==0&&h[1][0]!==e.x){f.toque=f.quiere=f.tap[0]===e.x&&f.tap[1]<TOQUE&&e.y===0?e.x:0;f.tap=[e.x,0]}else{f.toque=0;f.tap[1]++;if(!e.x)f.quiere=0} // quiere = doble toque que sigue apretado: corre en cuanto pueda
   }
@@ -73,23 +76,27 @@ class Combate{
     if(m==='214')return this.motion(f,'214',26);
     if(m==='623'){const d=this.numpad(f,0);return d!==6&&this.motion(f,'623',26)||this.motion(f,'6236',14)&&d!==6}
     if(m==='41236')return this.motion(f,'41236',36)||this.motion(f,'4236',32)||this.motion(f,'4126',32);
+    // De carga: mantener una dirección y luego la contraria con el botón
+    if(m==='c46')return f.listo[0]<=16&&f.hist.slice(0,30).some(h=>h[0]*f.cara>0);
+    if(m==='c28')return f.listo[1]<=16&&f.hist.slice(0,30).some(h=>h[1]>0);
+    if(m==='c4646')return f.listo[0]<=64&&this.motion(f,'646',60);
     if(m==='236236')return this.motion(f,'236236',52)||this.motion(f,'23626',46)||this.motion(f,'26236',46);
   }
   // Elige el golpe pedido. de = golpe desde el que se encadena.
   // Orden de una cadena: hasta tres ligeros, puño fuerte, agachado hacia arriba, patada fuerte, especial y súper.
-  elegir(f,de){
+  elegir(f,de,soloEsp){
     const min=de?de.rango:0,B=b=>f.buf[b]<=GUARDA,P=f.pide&&f.pide.id,gasta=()=>{f.pide=null;BOTONES.forEach(b=>f.buf[b]=99)},G=f.d.golpes,suelo=f.y<=0;
     if(!P&&!BOTONES.some(B))return null;
     if(!suelo){const id=B('HP')||B('HK')?'jH':B('LP')||B('LK')?'jL':null;if(id&&(!de||de.id==='jL'&&(id==='jH'||f.luz<2))){gasta();return[G[id],id==='jH']}return null}
     for(const s of f.d.especiales){
-      const g=G[s.id],heavy=!P&&(s.b==='K'?B('HK'):B('HP')),puls=s.b==='HP'?B('HP'):s.b==='P'?B('LP')||B('HP'):B('LK')||B('HK');
+      const g=G[s.id],heavy=P?!!f.pide.H:s.b==='K'?B('HK'):B('HP'),puls=s.b==='HP'?B('HP'):s.b==='P'?B('LP')||B('HP'):B('LK')||B('HK');
       if(g.rango<=min||(P?P!==s.id:!puls||!this.tieneMov(f,s.mov)))continue;
       if(g.sup&&f.medidor<100)continue;
       if(g.proy&&this.proy.some(p=>p.de===f.i&&p.tipo!=='nube'&&p.g.proy.tipo===g.proy.tipo))continue;
       if(g.bala&&f.balas<=0){if(!min)this.emit('sinBalas',{i:f.i});f.pide=null;continue}
       gasta();return[g.bala&&heavy?G.balaAlta:g,heavy];
     }
-    if(min>2)return null;
+    if(min>2||soloEsp)return null;
     if(!min&&(B('TH')||f.buf.LP<=2&&f.buf.LK<=2)){gasta();return[G.TH,false]}
     for(const b of['HP','HK','LP','LK']){const g=G[(f.agB[b]?'c':'')+b];if(B(b)&&this.sigue(de,g,f.luz)){gasta();return[g,b[0]==='H']}} // cuenta si estaba agachado al apretar
     return null;
@@ -112,7 +119,7 @@ class Combate{
     this.emit('ataque',{i:f.i,g});
   }
   actuar(f,o){
-    f.t++;if(f.inv>0)f.inv--;if(f.rojo>0&&--f.rojo===0){f.calor=0;this.emit('enfria',{i:f.i})}
+    f.t++;if(f.inv>0)f.inv--;if(f.rojo>0&&--f.rojo===0){f.calor=0;this.emit('enfria',{i:f.i})}if(f.dos>0&&--f.dos===0)this.emit('envaina',{i:f.i});if(f.tipo==='lobo'&&f.st==='atk'&&f.mv.sup&&f.t===f.mv.pausaEn+1){f.dos=600;f.marcas=0}
     if(f.tipo==='astrid'&&f.balas<3&&++f.tBala>=240){f.balas++;f.tBala=0;this.emit('recarga',{i:f.i})}
     if(f.ven>0){f.ven--;if(this.fase==='fight'&&f.hp>1)this.dano(f,Math.min(.026,f.hp-1))} // el veneno nunca remata
     const e=f.ent,d=f.d,adel=e.x*f.cara;
@@ -132,7 +139,8 @@ class Combate{
         if(e.x){if(f.st!=='walk')this.poner(f,'walk');const v=(adel>0?d.cam:-d.atras)*(f.furia?1.3:1);f.x+=v*f.cara;f.paso+=v}
         else if(f.st!=='idle')this.poner(f,'idle');
         break}
-      case'prejump':if(f.t>=(f.sigueA?3:4)){
+      case'prejump':{const g=!f.sigueA&&this.elegir(f,null,true);if(g){this.atacar(f,g,o);break}} // abajo, arriba y ataque: el especial gana al salto
+        if(f.t>=(f.sigueA?3:f.d.carga&&f.listo[1]<10?7:4)){
         if(f.sigueA)this.poner(f,'air',{vy:.128,vx:f.cara*Math.max(.012,Math.min(.06,(Math.abs(o.x-f.x)-.55)*.05+Math.abs(o.vx))),y:.01,bajo:false});
         else this.poner(f,'air',{vy:d.salto,vx:f.sx*d.saltoX*(f.impulso?1.35:1),y:.01,bajo:false});
         this.emit('salto',{i:f.i})}break;
@@ -169,7 +177,7 @@ class Combate{
     const g=f.mv,t=f.t;
     if(g.inv&&t>=g.inv[0]&&t<g.inv[1])f.inv=Math.max(f.inv,1);
     if(g.sup&&t===g.pausaEn){this.pausaSup=g.pausa;this.supDe=f.i;this.emit('super',{i:f.i})}
-    if(g.mueve)for(const[a,b,v,vh]of g.mueve)if(t>=a&&t<b){if(!((g.id==='embestida'||g.id==='carga')&&f.conecto))f.x+=f.cara*(f.heavy?vh:v)}
+    if(g.mueve)for(const[a,b,v,vh]of g.mueve)if(t>=a&&t<b){if(!((g.id==='embestida'||g.id==='carga'||g.id==='embate')&&f.conecto))f.x+=f.cara*(f.heavy?vh:v)}
     if(g.estela&&t%3===0&&t<18)this.emit('estela',{i:f.i,x:f.x});
     if(g.proy&&t===g.proy.en){
       const q=g.proy,tipo=q.tipo||'onda',y=q.alta?q.yH:q.y||0,dx=tipo==='sello'?(f.heavy?q.H:q.L):{onda:g.suelo?1.5:.9,bala:.6,frasco:.45}[tipo]||.8;
@@ -177,10 +185,10 @@ class Combate{
     if(g.tp&&t===g.tp){ // Paso de Sombra: reaparece detrás del rival o lejos de él
       const x0=f.x,s=Math.sign(o.x-f.x)||f.cara;f.x=Math.max(-LIMITE,Math.min(LIMITE,f.heavy?f.x-s*2.4:o.x+s*.95));f.cara=o.x>=f.x?1:-1;this.emit('sombra',{i:f.i,x0,x1:f.x})}
     if(g.sup&&f.tipo==='astrid'&&g.golpesEn.includes(t))this.emit('disparo',{i:f.i})
-    if(g.salta&&t===g.salta.t){const s=g.salta;f.vy=f.heavy?s.vyH:s.vy;f.vx=f.cara*(f.heavy&&s.vxH||s.vx);f.y=.01}
+    if(g.salta&&t===g.salta.t){const s=g.salta;f.vy=f.heavy?s.vyH:s.vy;f.vx=f.cara*(s.busca?limitaV(Math.abs(o.x-f.x)*GRAV/2/f.vy,s.busca):f.heavy&&s.vxH||s.vx);f.y=.01}
     // cancelar en el siguiente golpe si este tocó al rival
     if(f.tocado&&t<=g.st+g.ac+VENTANA&&g.rango<4&&!g.agarre&&(f.y<=0||g.id==='jL')){
-      if(f.pego&&g.launch&&g.rango===2&&f.ent.y>0){this.poner(f,'prejump',{sigueA:true,vx:0,emp:0});return} // salta detrás del rival
+      if(f.pego&&g.launch&&g.rango===2&&f.ent.y>0&&!(f.d.carga&&f.listo[1]<=16&&BOTONES.some(b=>f.buf[b]<=GUARDA))){this.poner(f,'prejump',{sigueA:true,vx:0,emp:0});return} // salta detrás del rival
       const n=this.elegir(f,g);if(n){this.atacar(f,n,o);return}}
     if(f.y>0){this.volar(f);return}
     if(g.id[0]==='j'){this.poner(f,'land',{rec:4});return}
@@ -245,7 +253,7 @@ class Combate{
   impacto(f,o,g,[x,y],proy){
     const heavy=g.rango>=2,dir=proy&&proy.vx?Math.sign(proy.vx):Math.sign(o.x-f.x)||f.cara,pot=proy?proy.pot:f.pot;const suyo=!proy||f.st==='atk'&&f.mv===g;if(suyo)f.tocado=true;
     let dmg=g.dmg/(g.golpesEn?g.golpesEn.length:1);
-    if(f.rojo)dmg*=1.2;if(f.furia)dmg*=1.12;if(f.jefe)dmg*=JEFE.dmg;if(o.rojo)dmg*=1.15;
+    if(f.rojo)dmg*=1.2;if(f.furia)dmg*=1.12;if(f.dos&&!g.sup)dmg*=1.15;if(f.jefe)dmg*=JEFE.dmg;if(o.rojo)dmg*=1.15;
     if(pot)dmg*=1.35;
     if(this.fase!=='fight')return;
     // Escritura: cada especial que llega al rival escribe una letra
@@ -271,6 +279,8 @@ class Combate{
     f.medidor=Math.min(100,f.medidor+(g.sup?0:dmg*1.5));o.medidor=Math.min(100,o.medidor+dmg*.8);o.hambre=0;
     // Brasa y Hambre
     if(f.tipo==='kaelor'&&g.esp&&!g.sup&&!f.rojo&&++f.calor>=3){f.rojo=600;this.emit('alRojo',{i:f.i})}
+    // Colmillos Gemelos: tres golpes fuertes y saca la segunda espada
+    if(f.tipo==='lobo'&&heavy&&!g.sup&&!f.dos&&(!g.golpesEn||f.golpes===1)&&++f.marcas>=3){f.dos=600;f.marcas=0;this.emit('desenvaina',{i:f.i})}
     if(f.tipo==='vornak'&&g.garra&&++f.hambre>=2)this.curar(f,Math.min(5,1.2*f.hambre));
     const enAire=o.y>0||o.st==='launch',ultimo=!g.golpesEn||f.golpes>=g.golpesEn.length,ag=o.st==='crouch'||o.bajo&&o.st!=='air';
     if(g.ven&&ultimo){if(o.ven<=0)this.emit('veneno',{i:o.i});o.ven=Math.max(o.ven,g.ven);if(g.sup)this.nube({de:f.i},o.x)}
@@ -281,6 +291,7 @@ class Combate{
       if(junto){f.vy=Math.max(f.vy,.052);f.vx=dir*.02} // en el aire los dos suben juntos; el golpe fuerte lo estrella
       this.poner(o,'launch',{vy:pico?.02:junto?.058:g.launch||(enAire?.07:.06),vx:dir*(pico?.055:g.launch||junto?.018:.04),y:Math.max(o.y,.01),emp:0,bajo:false});o.cara=-dir}
     else{this.poner(o,'hit',{aturd:Math.max(7,g.hs+(contra?4:0)-Math.max(0,o.combo-6)*2),bajo:ag,emp:dir*g.kb,alto:y>1});o.cara=-dir;this.empujarAtacante(f,o,g,dir,proy)}
+    if(g.rebota&&!o.muerto){f.vy=.075;f.vx=-f.cara*.03}
     this.stop=o.muerto?9:g.golpesEn?6:(g.esp?14:heavy?12:7)+(contra?4:0);
     this.emit('golpe',{g,x,y,heavy,esp:!!g.esp,el:f.rojo&&g.el==='corte'?'fuego':g.el,i:o.i,de:f.i,dir,dmg,combo:o.combo,contra,castigo,ko:o.muerto,pot,tipo:proy&&proy.tipo});
   }

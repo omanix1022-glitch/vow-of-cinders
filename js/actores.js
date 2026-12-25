@@ -75,7 +75,7 @@ const _q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_v=V(0,0,0);
 // Giro como vector (eje por ángulo), por el camino corto
 function logq(q,o,i){const s=q.w<0?-1:1,l=Math.hypot(q.x,q.y,q.z),k=l<1e-6?2*s:2*Math.atan2(l,Math.abs(q.w))/l*s;o[i]=q.x*k;o[i+1]=q.y*k;o[i+2]=q.z*k}
 function expq(o,i,q){const a=Math.hypot(o[i],o[i+1],o[i+2]),k=a<1e-6?.5:Math.sin(a/2)/a;return q.set(o[i]*k,o[i+1]*k,o[i+2]*k,Math.cos(a/2)).normalize()}
-const GRUPO={torso:['Hips','Spine','Spine1','Spine2','Neck','Head'],brazos:[],piernas:['RightFoot','RightToeBase','LeftFoot','LeftToeBase']};
+const GRUPO={torso:['Hips','Spine','Spine1','Spine2','Neck','Head'],pecho:['Spine','Spine1','Spine2','Neck','Head'],brazos:[],piernas:['RightFoot','RightToeBase','LeftFoot','LeftToeBase']};
 for(const l of['Right','Left'])for(const b of['Shoulder','Arm','ForeArm','Hand'])GRUPO.brazos.push(l+b);
 // Cuánto le toca a cada parte de una inclinación del torso
 const REPARTO=MOV3D.base.q.map(n=>n==='Hips'?.12:n==='Spine'?.38:n==='Spine1'?.7:/Foot|Toe/.test(n)?0:1);
@@ -89,7 +89,7 @@ class Actor{
     this.p=new Float32Array(25);this.luzG=0;this.colG=[1,1,1];
     this.z=pose();this.zm=pose();this.zp=pose();this.zc=pose();this.za=pose();
     this.off=new Float32Array(NV+N3*3);this.ov=new Float32Array(NV+N3*3);this.vel=new Float32Array(NV+N3*3);
-    this.w=14;this.clave='';this.tAnt=0;this.v=0;this.ac=0;this.xAnt=0;this.yAnt=0;this.t=Math.random()*9;this.estela=[];this.calorV=0;this.baja=0;this.tp=0;this.fresco=true;
+    this.w=14;this.clave='';this.tAnt=0;this.v=0;this.ac=0;this.xAnt=0;this.yAnt=0;this.t=Math.random()*9;this.estela=[];this.estela2=[];this.calorV=0;this.baja=0;this.tp=0;this.fresco=true;
     this.puno={R:{vornak:.12,vaelen:.22,astrid:1.3}[tipo]??1.25,L:.3};this.mago=tipo==='vaelen';
     this.res={lp:new Resorte(170,13),tw:new Resorte(190,14),hy:new Resorte(260,17),hp:new Resorte(120,9),hd:new Resorte(130,10),ro:new Resorte(150,12)};
     // De la pose en T de la captura a la pose de reposo de este modelo
@@ -113,7 +113,7 @@ class Actor{
     const M=MOVER[this.tipo],E=M.estados,ultimo=l=>{let r=l[0];for(const x of l)if(t>=(x.desde||0))r=x;return r};let l;
     if(f.st==='atk')l=M.golpes[f.mv.id];else if(f.st==='grab')l=M.golpes[f.mv.id+'_g'];
     else if(f.st==='walk'){if(f.paso!==this.pasoA)this.dirA=f.paso>=(this.pasoA??0)?'adelante':'atras';this.pasoA=f.paso;l=E[this.dirA||'adelante']}
-    else if(f.st==='hit')l=E[f.bajo?'hitc':f.alto===false?'hitm':'hit'];
+    else if(f.st==='hit'){const q=f.bajo?'hitc':f.alto===false?'hitm':'hit';l=f.combo%2===0&&E[q+'2']||E[q]}
     else if(f.st==='block')l=E[f.bajo?'blockc':'block'];
     else l=E[f.st];
     return l&&ultimo(l);
@@ -132,25 +132,34 @@ class Actor{
     return x;
   }
   // Lee un clip y lo pasa a las medidas de este personaje
-  clip(nombre,q,o,vuelta){
+  clip(nombre,q,o,espejo){
     const c=MOV3D.clips[nombre],B=MOV3D.base,u=limita((q-c.i)/2,0,c.n-1),i=Math.min(u|0,c.n-1),j=Math.min(i+1,c.n-1),k=u-i,a=i*c.w,b=j*c.w,D=c.v,g=n=>(D[a+n]+(D[b+n]-D[a+n])*k),e=this.esc,v=o.v;
     const y0=this.vk?B.dedo:B.tobillo,P=n=>g(n)/8000;
     v[0]=P(0)*e;v[1]=this.pisoPie+(P(1)-y0)*e;v[2]=P(2)*e;
     for(const[s,n]of[[-1,3],[1,9]]){const w=this.vk?n+3:n,x=PIE[s];v[x]=P(w)*e*this.abre;v[x+1]=this.pisoPie+Math.max(this.vk?-.02:-.03,P(w+1)-y0)*e;v[x+2]=(P(w+2)-(this.vk?.13:0))*e}
     for(let n=0;n<6;n++)v[9+n]=g(15+n);v[DOS]=g(21)/32000;v[JAW]=0;
     for(let n=0;n<N3;n++){const x=22+n*4;_q1.set(D[a+x],D[a+x+1],D[a+x+2],D[a+x+3]).normalize();_q2.set(D[b+x],D[b+x+1],D[b+x+2],D[b+x+3]).normalize();o.q[n].copy(_q1).slerp(_q2,k)}
+    if(espejo)this.espejar(o);
     _v.fromArray(B.espada).applyQuaternion(o.q[QI.RightHand]);v[ESP]=_v.x;v[ESP+1]=_v.y;v[ESP+2]=_v.z;
     for(const n in this.A)o.q[n].multiply(this.A[n]);
     return o;
+  }
+  // El mismo movimiento visto en un espejo: lo que hacía la derecha lo hace la izquierda
+  espejar(o){
+    const v=o.v,cambia=(a,b)=>{for(let i=0;i<3;i++){const x=v[a+i];v[a+i]=v[b+i];v[b+i]=x}v[a]=-v[a];v[b]=-v[b]};
+    v[0]=-v[0];cambia(PIE[-1],PIE[1]);cambia(ROD[-1],ROD[1]);v[DOS]=0;
+    for(const n of MOV3D.base.q)if(n.startsWith('Right')){const a=o.q[QI[n]],b=o.q[QI[n.replace('Right','Left')]];_q1.copy(a);a.copy(b);b.copy(_q1)}
+    for(const q of o.q){q.y=-q.y;q.z=-q.z}
   }
   inclina(o,lp,tw=0,ro=0){for(let n=0;n<N3;n++){const k=REPARTO[n];if(k)o.q[n].premultiply(giro(lp*k,tw*k,ro*k,_q1))}_v.fromArray(o.v,ESP).applyQuaternion(giro(lp,tw,ro,_q1)).toArray(o.v,ESP)}
   copia(o,d,g){for(const n of GRUPO[g])o.q[QI[n]].copy(d.q[QI[n]]);const r=g==='piernas'?[0,15]:g==='brazos'?[ESP,DOS+1]:null;if(r)for(let i=r[0];i<r[1];i++)o.v[i]=d.v[i]}
   meta3(f,t,paso){
     const e=this.elige(f,t),o=this.zm,P=this.p;this.e=e;this.objetivo(f,t,P);
     if(!e){this.resolver(f,o);return}
-    this.clip(e.c,this.cuadroDe(e,f,t,paso),o);const v=o.v;
+    this.clip(e.c,this.cuadroDe(e,f,t,paso),o,e.espejo);const v=o.v;
     if(e.amp){v[5]*=e.amp;v[8]*=e.amp} // pasos más largos, para que el pie no patine
     if(e.piernas)this.copia(o,this.clip(e.piernas,MOV3D.clips[e.piernas].i+20,this.zc),'piernas');
+    if(e.arriba){const c=MOV3D.clips[e.arriba];this.clip(e.arriba,c.i+(this.t*60)%(c.fin-c.i),this.zc);this.copia(o,this.zc,'pecho');this.copia(o,this.zc,'brazos')}
     if(e.pieY){const y=v[4],y0=this.pisoPie;v[4]=y0+(y-y0)*e.pieY}
     if(e.hy)v[1]+=e.hy;if(e.lp)this.inclina(o,e.lp);if(e.dos)v[DOS]=1;
     // respira: el pecho sube un poco después que la cadera, y el peso se balancea a otro ritmo para que no parezca un bucle
@@ -200,8 +209,8 @@ class Actor{
   }
 
   // La espada gira por el arco más corto y con un tope de rapidez: nunca salta de un lado al otro
-  filo(meta,dt){
-    const d=this.sd||(this.sd=meta.clone()),a=d.angleTo(meta),mx=dt*45;if(a<=mx)return d.copy(meta);
+  filo(meta,dt,k='sd'){
+    const d=this[k]||(this[k]=meta.clone()),a=d.angleTo(meta),mx=dt*45;if(a<=mx)return d.copy(meta);
     const eje=V(0,0,0).crossVectors(d,meta);if(eje.lengthSq()<.02)eje.set(-1,0,0).addScaledVector(d,d.x);
     return d.applyAxisAngle(eje.normalize(),mx).normalize();
   }
@@ -223,7 +232,7 @@ class Actor{
     if(hielo)dt=0;else this.t+=dt;
     if(!hielo){
       this.meta3(f,t,paso);const m=this.zm,z=this.z,clave=f.st+(f.mv?f.mv.id:'')+(this.e?this.e.id:'')+(f.mv&&f.mv.pausa&&f.t>f.mv.pausaEn&&this.pp<1?'x':''),estado=f.st+(f.mv?f.mv.id:''),rep=(f.st==='hit'||f.st==='block')&&f.t<this.tAnt-1;
-      if(this.fresco){this.fresco=false;this.clave=clave;this.estado=estado;this.off.fill(0);this.ov.fill(0);this.vel.fill(0);this.sd=null}
+      if(this.fresco){this.fresco=false;this.clave=clave;this.estado=estado;this.off.fill(0);this.ov.fill(0);this.vel.fill(0);this.sd=this.sd2=null}
       else if(clave!==this.clave||rep||f.st==='atk'&&f.t<this.tAnt-1){ // el movimiento nuevo parte de donde iba el cuerpo, con su misma velocidad
         const q=f.st==='hit'||f.st==='launch'?.35:.8;
         for(let i=0;i<NV;i++){this.off[i]=z.v[i]-m.v[i];this.ov[i]=limita(this.vel[i],-5,5)*q}
@@ -237,7 +246,7 @@ class Actor{
       if(dt>.002){const V6=this.vel;for(let i=0;i<NV;i++)V6[i]+=((z.v[i]-a.v[i])/dt-V6[i])*.6;for(let n=0;n<N3;n++){const i=NV+n*3;logq(_q1.copy(a.q[n]).invert().premultiply(z.q[n]),_t3,0);for(let k=0;k<3;k++)V6[i+k]+=(_t3[k]/dt-V6[i+k])*.6}}
       for(const k in this.res)this.res[k].paso(Math.min(dt,.033));
     }
-    const salto=Math.abs(x-this.xAnt)>.8,mov=salto?0:(x-this.xAnt)*f.cara,dy=salto?0:y-this.yAnt;this.xAnt=x;this.yAnt=y;
+    const salto=Math.abs(x-this.xAnt)>.8;if(salto)this.estela2=[];const mov=salto?0:(x-this.xAnt)*f.cara,dy=salto?0:y-this.yAnt;this.xAnt=x;this.yAnt=y;
     if(dt>.002&&!quieto){const a=limita(mov/dt,-6,6)-this.v;this.v+=a*Math.min(1,dt*10);this.ac+=(limita(a*.04,-.09,.09)-this.ac)*Math.min(1,dt*8)}
     const tiembla=quieto&&(f.st==='hit'||f.st==='launch'||f.st==='block')?Math.sin(performance.now()*.09)*(f.st==='block'?.02:.042):0;
     this.G.position.set(x+tiembla,y,0);this.G.scale.x=f.cara;
@@ -262,12 +271,13 @@ class Actor{
     suma(m.sigue(h.Head)).premultiply(giro(r.hp.x,r.hd.x*.6,0,_q2));
     if(m.jaw)m.sigue(m.jaw).q.multiply(giro(limita(v[JAW]*.5-.12,-.15,.55),0,0,_q));
     // brazos
-    const g=f.mv,atk=f.st==='atk'||f.st==='grab',dos=m.sword?limita(v[DOS],0,1):0,cierra=this.jefe?(f.st==='grab'||atk&&g.agarre?-.25:.62):this.mago?.22+(atk?-.12:0):vk?(atk&&g.tr==='R'?-.1:f.st==='grab'||atk&&g.agarre?.55:.2):Math.max(dos*1.25,atk&&/^c?LP$/.test(g.id)?1.1:.32);
+    const g=f.mv,atk=f.st==='atk'||f.st==='grab',dos=m.sword&&!m.sword2?limita(v[DOS],0,1):0,cierra=this.jefe?(f.st==='grab'||atk&&g.agarre?-.25:.62):this.mago?.22+(atk?-.12:0):vk?(atk&&g.tr==='R'?-.1:f.st==='grab'||atk&&g.agarre?.55:.2):Math.max(m.sword2?1.25:dos*1.25,atk&&/^c?LP$/.test(g.id)?1.1:.32);
     this.puno.L+=(cierra-this.puno.L)*Math.min(1,dt*18);if(this.jefe)m.furia=f.furia||0;if(vk||this.mago||this.jefe)this.puno.R=this.puno.L;
     if(this.mago){m.nRunas=f.runas||0;m.magia+=((atk&&f.t<g.st+g.ac+4?g.esp?1:.6:0)-m.magia)*Math.min(1,dt*12)}if(m.canon)m.cargaV=(f.balas??3)/3;const pu=giro(lp,tw,ro),S=_s.fromArray(v,ESP).applyQuaternion(pu).normalize(),mango=_g;
     for(const s of[-1,1]){
       const M=m.miembros[s],k=s<0?'R':'L',D=m.dedos[k];suma(m.sigue(M.C));suma(m.sigue(M.U));suma(m.sigue(M.F));suma(m.sigue(M.H));
       if(s<0&&m.sword){const c=m.punto(M.H,D.centro,V(0,0,0)),F=this.filo(S.clone(),dt);aim(m.sword,c,c.clone().add(F),Math.abs(F.x)>.85?V(0,1,.2):V(-1,0,.15));mango.copy(c).addScaledVector(F,-.19)}
+      if(s>0&&m.sword2)this.segunda(f,dt,M,D);
       if(s>0&&dos>.01){ // la izquierda se cierra sobre el pomo
         const fin=_v.copy(D.centro).sub(M.H.b).applyQuaternion(M.H.q).negate().add(mango).lerp(M.H.p,1-dos).clone(),polo=_c.copy(M.F.p).sub(M.U.p).clone(),vF=_d.copy(M.H.p).sub(M.F.p).normalize().clone(),vU=polo.clone().normalize();
         const e=doblar(M.U.p,fin,M.L1,M.L2,polo,V(0,0,0));M.U.q.premultiply(_q.setFromUnitVectors(vU,_d.subVectors(e,M.U.p).normalize()));M.F.p.copy(e);M.F.q.premultiply(_q.setFromUnitVectors(vF,_d.subVectors(fin,e).normalize()));M.H.p.copy(fin);
@@ -291,15 +301,23 @@ class Actor{
     const suelo=q=>{const w=y+q.y;if(w<.025)q.y+=.025-w},mi=m.miembros;
     const J=this.jefe,ch=[[C.p,h.Spine1.p,J?.26:vk?.17:.19],[h.Spine1.p,h.Neck.p,J?.28:vk?.17:.18]];for(const s of[-1,1])ch.push([mi[s].T.p,mi[s].N.p,J?.23:vk?.13:.125,1],[mi[s].N.p,mi[s].A.p,J?.17:vk?.08:.1,1]);
     for(const T of m.telas)T.paso(dt,this.t,_mv.set(0,dy,mov),_gr,T.t.nombre==='cadena'?[]:ch,suelo);
-    if(m.sword){ // espada al rojo
+    if(m.runas){ // espada al rojo
       this.calorV+=((f.rojo?1:0)-this.calorV)*Math.min(1,dt*4);const k=this.calorV,l=.85+Math.sin(this.t*9)*.1;
       m.runas.emissiveIntensity=1.2+Math.sin(this.t*1.8+1)*.35+(f.calor||0)*.7+k*2.2;m.hoja.emissiveIntensity=k*2.4*l;m.brillo.forEach(b=>b.material.opacity=k*.42*l+(f.calor||0)*.05);m.mat.emissiveIntensity*=1+k;
     }
     m.sube();
   }
+  // La segunda espada de Fenric, en la mano izquierda. Las runas de las dos se encienden con cada golpe fuerte
+  segunda(f,dt,M,D){
+    const m=this.m,W=m.sword2,c=m.punto(M.H,D.centro,V(0,0,0)),E=MOV3D.base.espada,F=this.filo(V(-E[0],E[1],E[2]).applyQuaternion(_q2.copy(this.A[QI.LeftHand]).invert()).applyQuaternion(M.H.q).normalize(),dt,'sd2');
+    aim(W,c,c.clone().add(F),Math.abs(F.x)>.85?V(0,1,.2):V(-1,0,.15));
+    const l=.5+.5*Math.sin(this.t*2.4);this.calorV+=((f.dos>0?1:(f.marcas||0)*.2)-this.calorV)*Math.min(1,dt*5);const x=this.calorV;
+    for(const w of[m.sword,W]){w.mat.emissiveIntensity=.8+l*.3+x*2.6;w.brillo.forEach(g=>g.material.opacity=x*(.2+.08*l))}m.mat.emissiveIntensity=1.3+l*.4+x*1.4;
+  }
   rastro(f,t,dt,quieto){
     const g=f.mv,tr=f.st==='atk'&&g&&g.tr,on=tr&&t>=g.st-4&&t<=g.st+g.ac+3;
-    if(!quieto){this.estela.forEach(e=>e.v-=dt);while(this.estela.length&&this.estela[0].v<=0)this.estela.shift()}
+    if(!quieto)for(const E of[this.estela,this.estela2]){E.forEach(e=>e.v-=dt);while(E.length&&E[0].v<=0)E.shift()}
+    if(on&&this.m.sword2){this.G.updateMatrixWorld(true);const w=this.m.sword2,a=w.localToWorld(V(0,-.3,0)),b=w.localToWorld(V(0,-1.04,0)),E=this.estela2,u=E[E.length-1];if(!(quieto&&u&&u.b.distanceTo(b)<.03)){E.push({a,b,v:.19});if(E.length>14)E.shift()}}
     if(on){this.G.updateMatrixWorld(true);const m=this.m,a=V(0,0,0),b=V(0,0,0);
       if(tr==='S'){m.sword.localToWorld(a.set(0,-.3,0));m.sword.localToWorld(b.set(0,f.rojo?-1.4:-1.15,0))}
       else{const[q,w]=tr==='R'?m.garra:m.astas;q.getWorldPosition(a);w.getWorldPosition(b)}

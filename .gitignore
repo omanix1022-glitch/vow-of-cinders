@@ -7,3 +7,6 @@ referencias/
 __pycache__/
 # Assets descargados, aún sin integrar
 /assets/
+# Texturas y sonidos de efectos con licencia: van dentro del juego armado, no sueltas en el repositorio
+/js/vfx.js
+/js/vfxsonidos.js

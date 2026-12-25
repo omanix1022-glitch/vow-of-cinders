@@ -21,10 +21,12 @@ const ESTILO={
     ['avanza',1.4,9,2.8],['corre',2.2,9,1.4],['atras',0,2.6,1.2],['escapa',0,1.5,.8],['brinca',1.8,3.8,1.4],['cubre',0,2.4,1.3],['quieto',2.2,9,.6]],
   voto:[['puno',1.8,9,1.5],['punoH',2.6,9,1.7],['carga',1.7,3,1.3],['cargaH',2.4,3.9,1.4],['HP',1,2.4,2.8],['cHK',1.1,2.3,1.9],['HK',1,2,1.5],['LP',0,1.8,2],['cLK',0,1.7,1.3],['cLP',0,1.7,1],['TH',0,1.1,1.1],['condena',0,1.4,1.7],
     ['avanza',1.3,9,4.2],['corre',2.8,9,1],['atras',0,1.8,.35],['brinca',2.2,3.8,.8],['cubre',0,2.4,.8],['quieto',2,9,.8]],
+  lobo:[['embate',1.9,3,1.8],['embateH',2.4,3.8,1.6],['remolino',1.4,2.4,1.3],['remolinoH',1.8,2.9,1],['salto',1.5,3.2,1.1],['HP',1.2,2.35,3],['cHK',1.1,2.1,2],['HK',.9,1.7,1.4],['LP',0,1.35,1.8],['cLP',0,1.35,1.3],['cLK',0,1.4,2],['LK',0,1.4,1],['TH',0,1,1.3],
+    ['avanza',1.5,9,3.2],['corre',2.4,9,1.6],['atras',0,2.5,1],['escapa',0,1.5,.5],['brinca',1.8,3.7,1.3],['cubre',0,2.5,1.4],['quieto',2.2,9,.6]],
 };
-const MOVS={ola:['2 2 3 3',6,'P'],colmillo:['6 6 2 2',3,'P'],paso:['2 2 1 1',4,'K'],zarpa:['2 2 3 3',6,'P'],embestida:['2 2 1 1',4,'K'],abrazo:['4 4 1 2 2 3',6,'P'],super:['2 2 3 3 6 6 2 2 3 3',6,'HP'],glifo:['2 2 3 3',6,'P'],tinta:['6 6 2 2',3,'P'],sello:['2 2 1 1',4,'P'],bala:['2 2 3 3',6,'P'],frasco:['2 2 1 1',4,'P'],sombra:['2 2 1 1',4,'K'],puno:['2 2 3 3',6,'P'],carga:['2 2 1 1',4,'K'],condena:['4 4 1 2 2 3',6,'P']};
+const MOVS={ola:['2 2 3 3',6,'P'],colmillo:['6 6 2 2',3,'P'],paso:['2 2 1 1',4,'K'],zarpa:['2 2 3 3',6,'P'],embestida:['2 2 1 1',4,'K'],abrazo:['4 4 1 2 2 3',6,'P'],super:['2 2 3 3 6 6 2 2 3 3',6,'HP'],glifo:['2 2 3 3',6,'P'],tinta:['6 6 2 2',3,'P'],sello:['2 2 1 1',4,'P'],bala:['2 2 3 3',6,'P'],frasco:['2 2 1 1',4,'P'],sombra:['2 2 1 1',4,'K'],puno:['2 2 3 3',6,'P'],carga:['2 2 1 1',4,'K'],condena:['4 4 1 2 2 3',6,'P'],embate:['4 4 4',6,'P',1],luna:['2 2 2',8,'P',1],remolino:['4 4 4',6,'K',1],salto:['2 2 2',8,'K',1]};
 // Con qué se levanta, con qué baja a quien salta (y en cuántos cuadros sale) y hasta dónde se acerca
-const DESPIERTA={kaelor:'colmillo',vaelen:'tinta'},ANTIAEREO={kaelor:[['colmillo',10],['cHP',9]],vornak:[['cHP',10]],vaelen:[['tinta',11],['cHP',10]],astrid:[['cHP',9]],voto:[['cHP',12]]},CERCA={kaelor:1.7,vornak:1,vaelen:2.1,astrid:1.5,voto:1.2};
+const DESPIERTA={kaelor:'colmillo',vaelen:'tinta',lobo:'luna'},ANTIAEREO={kaelor:[['colmillo',10],['cHP',9]],vornak:[['cHP',10]],vaelen:[['tinta',11],['cHP',10]],astrid:[['cHP',9]],voto:[['cHP',12]],lobo:[['luna',10],['cHP',9]]},CERCA={kaelor:1.7,vornak:1,vaelen:2.1,astrid:1.5,voto:1.2,lobo:1.6};
 const PASEOS=new Set(['avanza','corre','atras','escapa','brinca','cubre','quieto']),CAIDO=new Set(['launch','down','getup']);
 const suerte=p=>Math.random()<p,entre=(a,b)=>a+Math.random()*(b-a);
 const sortea=l=>{let r=Math.random()*l.reduce((s,q)=>s+q[1],0);for(const q of l)if((r-=q[1])<=0)return q[0];return''};
@@ -44,7 +46,7 @@ class Rival{
     if(c.num){x=((c.num-1)%3-1)*f.cara;y=Math.floor((c.num-1)/3)-1}
     else if(x&&!y&&f.tap[0]===x&&f.tap[1]<TOQUE&&f.hist[0]&&f.hist[0][0]!==x){if(x===f.cara)x=0;else y=-1} // repetir una dirección muy pronto daría un impulso sin querer
     if(this.una('perf',this.nA))this.perf=suerte(this.n.perf);
-    const e={x,y,perf:this.perf};if(c.b)e[c.b]=true;return e;
+    const e={x,y,perf:this.perf};if(c.b)e[c.b]=true;if(c.pide){e.pide=c.pide;e.fuerte=c.H}return e;
   }
   mirar(f,o){
     const p=this.vis[0],q=this.pf;
@@ -54,12 +56,13 @@ class Rival{
     this.pf={mv:f.mv,t:f.t};this.vis.unshift({st:o.st,t:o.t,mv:o.mv,nA:this.nA,nS:this.nS});if(this.vis.length>40)this.vis.pop();
   }
   // Distancia entre los dos a la que el golpe todavía llega
-  alcance(g,o){return g.agarre?g.alc:g.proy?9:!g.box?0:g.box[1]+o.d.ancho*.95+(g.mueve?(g.mueve[0][1]-g.mueve[0][0])*g.mueve[0][2]:0)+(g.salta?g.salta.vx*14:0)}
+  alcance(g,o){return g.agarre?g.alc:g.proy?9:!g.box?0:g.box[1]+o.d.ancho*.95+(g.mueve?(g.mueve[0][1]-g.mueve[0][0])*g.mueve[0][2]:0)+(g.salta?(g.salta.vx||.1)*14:0)}
 
   /* --- hacer un golpe --- */
   lanza(f,id){
     const H=/H$/.test(id)&&!f.d.golpes[id],m=MOVS[H?id.slice(0,-1):id];this.va=null;this.guarda.k=0;
-    if(m){const b=m[2]==='HP'?'HP':(H?'H':'L')+m[2];this.cola=[...m[0].split(' ').map(n=>({num:+n})),{num:m[1],b},{num:m[1]}]}
+    if(m&&(m[3]||f.d.carga)){this.cola=[...(m[3]?m[0]:'4 4 4').split(' ').map(n=>({num:+n})),{num:5,pide:H?id.slice(0,-1):id,H},{num:5}]}
+    else if(m){const b=m[2]==='HP'?'HP':(H?'H':'L')+m[2];this.cola=[...m[0].split(' ').map(n=>({num:+n})),{num:m[1],b},{num:m[1]}]}
     else if(id[0]==='c')this.cola=[{num:2,b:id.slice(1)},...Array(f.st==='atk'?13:3).fill({num:2})];
     else this.cola=[{num:5,b:id}];
     this.libreEn=this.k+this.cola.length+entre(...this.n.espera)*(f.furia&&f.jefe?.55:1);
@@ -189,9 +192,9 @@ class Rival{
     if(o.st!=='block'){
       if(g.rango===1){pon('LP',1.2);pon('LK',.8);pon('HP',3);pon('cHK',1.5);if(d<1.2)pon('cHP',2)}
       else pon('super',n.sup*9);
-      if(g.rango===2){const[alza,sigue]={kaelor:[[['colmilloH',6]],[['colmilloH',2.5],['ola',2.5],['paso',.8]]],vornak:[[],[['zarpa',2.5],['embestida',2]]],vaelen:[[['tintaH',5]],[['tinta',2],['glifoH',2.5],['sello',1]]],astrid:[[['balaH',4]],[['bala',3],['frasco',1]]],voto:[[],[['puno',2],['carga',2]]]}[T];for(const[id,p]of g.launch?alza:sigue)pon(id,p)}
+      if(g.rango===2){const[alza,sigue]={kaelor:[[['colmilloH',6]],[['colmilloH',2.5],['ola',2.5],['paso',.8]]],vornak:[[],[['zarpa',2.5],['embestida',2]]],vaelen:[[['tintaH',5]],[['tinta',2],['glifoH',2.5],['sello',1]]],astrid:[[['balaH',4]],[['bala',3],['frasco',1]]],voto:[[],[['puno',2],['carga',2]]],lobo:[[['lunaH',5]],[['embate',2.5],['lunaH',1.5],['remolino',2]]]}[T];for(const[id,p]of g.launch?alza:sigue)pon(id,p)}
     }else{ // bloqueado: más presión, o parar para no regalar un castigo
-      if(g.rango===1){pon('cHK',1);pon('HP',1)}else if(g.rango===2)for(const[id,p]of{kaelor:[['ola',1.6]],vornak:[['embestida',.5]],vaelen:[['glifo',1.3],['sello',1]],astrid:[['bala',1],['frasco',.9],['sombra',.4]],voto:[['puno',.9],['carga',.4]]}[T])pon(id,p);
+      if(g.rango===1){pon('cHK',1);pon('HP',1)}else if(g.rango===2)for(const[id,p]of{kaelor:[['ola',1.6]],vornak:[['embestida',.5]],vaelen:[['glifo',1.3],['sello',1]],astrid:[['bala',1],['frasco',.9],['sombra',.4]],voto:[['puno',.9],['carga',.4]],lobo:[['embate',1.1],['remolino',.7]]}[T])pon(id,p);
       L.push(['',1.6]);
     }
     const id=L.length&&sortea(L);return id?this.lanza(f,id):{};

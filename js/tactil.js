@@ -48,10 +48,10 @@ const Tactil={
   pulsa(b){
     if(b!=='ESP'&&b!=='SUP'){Entrada.pulsos[this.lado].add(b);return}
     const f=J.sim&&J.sim.f[this.lado];if(!f)return;if(b==='SUP'){if(f.medidor>=100)this.pide='super';return}
-    const[a,atras,abajo]=this.especiales(f.d);this.pide=(this.dir.y<0?abajo:this.dir.x*f.cara<0?atras:a).id;
+    const[a,atras,abajo,alante]=this.especiales(f.d);this.pide=(this.dir.y<0?abajo:this.dir.x*f.cara<0?atras:this.dir.x&&alante||a).id;
   },
-  // Botón Especial: solo, con atrás y con abajo
-  especiales(d){const l=d.especiales.filter(s=>s.id!=='super'),a=l.find(s=>s.mov==='236'),b=l.find(s=>s.mov==='214');return[a,b,l.find(s=>s!==a&&s!==b)]},
+  // Botón Especial: solo, con atrás y con abajo (y con adelante, para quien tiene cuatro)
+  especiales(d){if(d.carga)return['embate','remolino','luna','salto'].map(q=>d.especiales.find(s=>s.id===q));const l=d.especiales.filter(s=>s.id!=='super'),a=l.find(s=>s.mov==='236'),b=l.find(s=>s.mov==='214');return[a,b,l.find(s=>s!==a&&s!==b)]},
   vibra(fuerte){if(this.libre&&navigator.vibrate)navigator.vibrate(fuerte>.5?45:fuerte?22:9)},
   // Una vez por cuadro: qué se ve
   paso(){

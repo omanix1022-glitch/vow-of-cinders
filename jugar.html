@@ -69,7 +69,7 @@ kbd{min-width:1.6em;height:1.6em;padding:0 .3em;display:grid;place-items:center;
 .combo li{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.2)}
 .combo li+li::before{content:'';position:absolute;left:calc(var(--u)*-1.15);top:calc(var(--u)*.6);width:calc(var(--u)*.5);height:calc(var(--u)*.5);border:solid #8b744a;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 .combo span{display:flex;align-items:center;gap:calc(var(--u)*.2);height:calc(var(--u)*1.7)}.combo i{font:normal calc(var(--u)*1.5)/1 'Segoe UI Symbol',sans-serif;color:#fff6e2}
-.combo small{font-size:calc(var(--u)*.95);line-height:1.15;color:#b9ae9a;white-space:nowrap}
+.combo u{font-size:calc(var(--u)*.95);color:#ffd58a;text-decoration:none}.combo small{font-size:calc(var(--u)*.95);line-height:1.15;color:#b9ae9a;white-space:nowrap}
 .combos .linea{display:grid;grid-template-columns:1.6em 11.5em 1fr auto;align-items:center;gap:calc(var(--u)*.8);padding:calc(var(--u)*.45) 0;border-top:1px solid #ffffff1f}.linea>b{font-weight:400;color:#b9ae9a}.linea h3{font:400 calc(var(--u)*1.5)/1.1 Gotica,Georgia,serif;color:var(--c)}.linea em{font-style:normal;color:#ffd58a;white-space:nowrap}
 #menu.combos .listas{width:min(94vw,calc(var(--u)*88));min-height:calc(var(--u)*33)}
 #reto{display:none}body:has(#menu.velo:not([hidden])) #reto{visibility:hidden}.reto #reto{display:block;position:fixed;top:13.5vh;left:50%;transform:translateX(-50%);width:max-content;max-width:70vw;padding:calc(var(--u)*.6) calc(var(--u)*1.6) calc(var(--u)*.7);background:#0d0c0cc4;border-bottom:1px solid #8b744a;text-align:center}.reto #datos{display:none}
@@ -183,6 +183,9 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;
 <script src="js/modelos3d/vaelen.js"></script>
 <script src="js/modelos3d/astrid.js"></script>
 <script src="js/modelos3d/voto.js"></script>
+<script src="js/modelos3d/lobo.js"></script>
+<script src="js/modelos3d/filo1.js"></script>
+<script src="js/modelos3d/filo2.js"></script>
 <script src="js/modelos3d/espada.js"></script>
 <script src="js/figuras.js"></script>
 <script src="js/datos.js"></script>
@@ -198,6 +201,8 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;
 <script src="js/actores.js"></script>
 <script src="js/entrada.js"></script>
 <script src="js/tactil.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/llamaradas.js"></script>
 <script src="js/escena.js"></script>
 <script src="js/relato.js"></script>
 <script src="js/texturas.js"></script>
@@ -209,6 +214,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;
 <script src="js/superficies.js"></script>
 <script src="js/cuervos.js"></script>
 <script src="js/sonidos.js"></script>
+<script src="js/vfxsonidos.js"></script>
 <script src="js/sonido.js"></script>
 <script src="js/main.js"></script>
 </body>

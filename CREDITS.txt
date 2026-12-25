@@ -65,8 +65,15 @@ NARRATOR
   and given new textures and materials.
 - Queen statue: "Gothic Statue" by Benny Weimer (Poly Haven), CC0. https://polyhaven.com/a/gothic_statue
 
+VISUAL EFFECTS
+- Explosions, smoke, dust, cracks and bursts, and some blast sounds: Cobalt VFX Starter, by Cobalt Graphics. https://cobaltgraphics.itch.io
+  Used under its own license: built into the game, not to be sold or shared as separate files.
+- Flames: Fire PointCache LITE, by SkulmovskiStudio. Built into the game, not to be shared as separate files.
+
 ANIMATION
 - Motion capture: Mixamo (Adobe)
+- Universal Animation Library 1 and 2, Quaternius (CC0): https://quaternius.itch.io/universal-animation-library and https://quaternius.itch.io/universal-animation-library-2
+- KayKit Character Animations, Kay Lousberg (CC0): https://kaylousberg.itch.io/kaykit-character-animations
 
 FONT
 - Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida

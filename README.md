@@ -1,6 +1,6 @@
 # Vow of Cinders
 
-A 2.5D fighting game with a dark fantasy look. Five fighters (Kaelor, Vornak, Vaelen, Astrid and The Vow), a story mode with narrated scenes, five arenas, three CPU difficulty levels, a two-player duel, a training mode, and 40 combo challenges.
+A 2.5D fighting game with a dark fantasy look. Six fighters (Kaelor, Vornak, Vaelen, Astrid, The Vow and Fenric), a story mode with narrated scenes, five arenas, three CPU difficulty levels, a two-player duel, a training mode, and 48 combo challenges.
 
 ## Play
 

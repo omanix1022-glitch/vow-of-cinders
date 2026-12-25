@@ -1,5 +1,6 @@
 """Recorta, iguala y empaqueta los sonidos y la música.
-Uso: python -I sonidos.py <carpeta con los audios bajados> <ffmpeg> [solo-efectos]
+Uso: python -I sonidos.py <carpeta con los audios bajados> <ffmpeg> [solo-efectos | cobalt]
+Con 'cobalt' solo prepara js/vfxsonidos.js con los del paquete Cobalt VFX, que no se pueden publicar sueltos.
 Escribe js/sonidos.js (efectos en base64, para que funcionen con doble clic) y musica/*.ogg."""
 import sys,os,glob,subprocess,base64,json,site
 sys.path.append(site.getusersitepackages())
@@ -38,6 +39,13 @@ def tiro(a,cuerpo):
 def ogg(a,q='3',ch=1,destino=None):
     d=destino or os.path.join(A,'_tmp.ogg');subprocess.run([FF,'-v','error','-y','-f','f32le','-ac',str(ch),'-ar',str(SR),'-i','-','-c:a','libvorbis','-q:a',q,'-map_metadata','-1',d],input=a.astype(np.float32).tobytes(),check=True)
     if not destino:return base64.b64encode(open(d,'rb').read()).decode()
+
+if sys.argv[3:]==['cobalt']:
+    # nombre: archivo, inicio, duración, corte de agudos (sin el siseo, que cansa)
+    sal={}
+    for g,(n,i,d,fc) in {'meteoro':('Fire_Impact_Meteor',0,1.7,1500),'explota':('Fire_Impact_Fiery',0,.9,1500),'roca':('Earth_Hit_Boulder_Impact',0,1.3,5000),'vacio':('Void_Field_Black_Hole',0,.8,1500)}.items():
+        a=recorta(filtra(lee(busca('SFX_%s.wav'%n)),fc),i,d);sal[g]=[ogg(a)];print(g,'%.2f s'%(len(a)/SR),'pico %.2f'%np.abs(a).max())
+    open(P+'/js/vfxsonidos.js','w',encoding='utf8',newline='\n').write('// Generado por herramientas/sonidos.py. Sonidos con licencia: no publicar sueltos\nObject.assign(MUESTRAS,'+json.dumps(sal)+');\n');sys.exit()
 
 # grupo: [archivo | (archivo, inicio, duración)]
 N='Norse Sword';G={

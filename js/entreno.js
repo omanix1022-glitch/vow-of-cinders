@@ -78,6 +78,8 @@ const Entreno={
       const q=f.d.golpes[s.id];if(q.bala&&f.balas<=0)return`<b>${s.nombre}</b>: no bullets, wait for them to reload`;
       if(q.proy&&S.proy.some(p=>p.de===0&&p.tipo!=='nube'&&p.g.proy.tipo===q.proy.tipo))return`<b>${s.nombre}</b>: wait for the previous one to disappear`;
       return''}
+    if(f.d.carga){const c=lista.find(s=>{const e=s.mov==='c46'?0:1,v=f.hist.slice(0,40).map(h=>e?h[1]:h[0]*f.cara),k=v.findIndex(q=>q<0);return k>0&&k<20&&v.slice(0,k).some(q=>q>0)});
+      return c?`<b>${c.nombre}</b>: hold ${flecha(c.mov==='c46'?4:2)} a little longer first`:''}
     for(const s of lista){const k=hay(s.mov,55);if(k>14&&s.mov!=='623')return`<b>${s.nombre}</b>: too slow, do it faster`}
     for(const s of lista){const n=s.mov.length;
       for(let i=n-1;i>=0;i--){const r=s.mov.slice(0,i)+s.mov.slice(i+1);if(s.mov==='623'&&i===0)continue;

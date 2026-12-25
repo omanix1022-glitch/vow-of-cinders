@@ -1,11 +1,11 @@
 // Une todo: menús, marcador y bucle del juego.
 const $=id=>document.getElementById(id),esMenu=()=>J.estado!=='pelea';
 const J={estado:'carga',sim:null,act:[],acc:0,ant:0,vel:1,arena:'fuego',sel:[{p:0,ok:false},{p:1,ok:false}],menu:null,quieto:0,pie:[0,0],combo:[0,0],retraso:[1,1],cpu:false,nivel:'normal',rival:null};
-const TIPOS=['kaelor','vornak','vaelen','astrid','voto'],HEROES=TIPOS.slice(0,4),ARENAS={fuego:'Cathedral of Ash',hielo:'Forest of the Dead Moon',runa:'The Sealed Archive',peste:'Plague Square',sol:'Desert of Broken Oaths'},TEMAS={fuego:'catedral',hielo:'bosque',runa:'archivo',peste:'plaza',sol:'desierto'};
+const TIPOS=['kaelor','vornak','vaelen','astrid','voto','lobo'],HEROES=TIPOS.slice(0,4),ARENAS={fuego:'Cathedral of Ash',hielo:'Forest of the Dead Moon',runa:'The Sealed Archive',peste:'Plague Square',sol:'Desert of Broken Oaths'},TEMAS={fuego:'catedral',hielo:'bosque',runa:'archivo',peste:'plaza',sol:'desierto'};
 const elenco={};
 const polvoDe=()=>({hielo:COL.nieve,sol:COL.arena}[J.arena]||COL.polvo);
 const actor=(tipo,alt)=>elenco[tipo+alt]||(elenco[tipo+alt]=new Actor(tipo,alt));
-const maniqui=(x,cara,tipo)=>({x,y:0,cara,tipo,d:DATOS[tipo],st:'idle',t:0,mv:null,vy:0,paso:0,calor:0,rojo:0,combo:0,runas:0,balas:3,ven:0,furia:0});
+const maniqui=(x,cara,tipo)=>({x,y:0,cara,tipo,d:DATOS[tipo],st:'idle',t:0,mv:null,vy:0,paso:0,calor:0,rojo:0,combo:0,runas:0,balas:3,ven:0,furia:0,marcas:0,dos:0});
 
 /* ---------- menús ---------- */
 function abrir(estado,{titulo='',sub='',items=[],atras,html='',clase=''}){
@@ -75,7 +75,7 @@ function opciones(volver,i=0){
   abrir('opciones',{titulo:'Options',clase:'velo',atras:volver,items:[['Music: '+pct(Sonido.vMusica),baja('vMusica',0)],['Effects: '+pct(Sonido.vEfectos),baja('vEfectos',1)],['Voice: '+pct(Sonido.vVoz),baja('vVoz',2)],...(ES_APP?[]:[['Full Screen',pantalla]]),['Credits',()=>creditos(()=>opciones(volver,ES_APP?3:4))],['Back',volver]]});marcar(i,true);
 }
 function creditos(volver){
-  const C=[['Music','“The Summoning”, “Hour Of The Witch”, “Eyes In The Void”, “Balefire” and “March of Midnight”, Scott Buckley (CC-BY 4.0, www.scottbuckley.com.au)<br>“Fantasy Choir 3”, cesisco<br>“Cathedral”, Umplix'],['Drums','Audio by Tera Mangala (Didier Poglio), store.teramangala.com (CC-BY 4.0)'],['Sound effects','StarNinjas, qubodup, Independent.nu, Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, rubberduck, artisticdude, IgnasD, bart, themightyglider, AntumDeluge, SketchMan3, pauliuw, trazzz123, HaelDB, cicifyre, Nocturnal_Vanguard, Sorth and SpringySpringo, on OpenGameArt.org'],['Animation','Motion capture from Mixamo (Adobe)'],['Narrator','Kokoro-82M text to speech, by hexgrad (Apache License 2.0)'],['Font','Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida (SIL Open Font License 1.1)'],['Software','three.js']];
+  const C=[['Music','“The Summoning”, “Hour Of The Witch”, “Eyes In The Void”, “Balefire” and “March of Midnight”, Scott Buckley (CC-BY 4.0, www.scottbuckley.com.au)<br>“Fantasy Choir 3”, cesisco<br>“Cathedral”, Umplix'],['Drums','Audio by Tera Mangala (Didier Poglio), store.teramangala.com (CC-BY 4.0)'],['Sound effects','StarNinjas, qubodup, Independent.nu, Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, rubberduck, artisticdude, IgnasD, bart, themightyglider, AntumDeluge, SketchMan3, pauliuw, trazzz123, HaelDB, cicifyre, Nocturnal_Vanguard, Sorth and SpringySpringo, on OpenGameArt.org'],['Animation','Motion capture from Mixamo (Adobe)<br>Universal Animation Library 1 and 2, Quaternius (CC0)<br>KayKit Character Animations, Kay Lousberg (CC0)'],['Narrator','Kokoro-82M text to speech, by hexgrad (Apache License 2.0)'],['Font','Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida (SIL Open Font License 1.1)'],['Software','three.js']];
   abrir('creditos',{titulo:'Credits',clase:'ayuda',atras:volver,items:[['Back',volver]],html:`<dl class="cred">${C.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="nota">${ES_APP||EXE?'CC-BY licenses: creativecommons.org/licenses/by/3.0 and /by/4.0':'Full licenses and links are in CREDITS.txt.'}</p>`});
 }
 function pantalla(){if(EXE)return EXE.postMessage('pantalla');Tactil.sinPantalla=!!document.fullscreenElement;document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>aviso('Press F11 for full screen'))}
@@ -86,7 +86,7 @@ function dificultad(){
   abrir('dificultad',{titulo:'Difficulty',sub:' ',clase:'bajo',atras:titulo,items:k.map(n=>[NIVELES[n].nombre,()=>{J.nivel=n;elige()},()=>{$('menu').querySelector('.sub').textContent=NIVELES[n].nota}])});marcar(i,true);
 }
 
-function listaGolpes(tipo){const d=DATOS[tipo],T=Tactil.on?Tactil.especiales(d):[],un=e=>!Tactil.on?'':` <em>or ${e.id==='super'?'Super':'Special'+['',' with ←',' with ↓'][T.indexOf(e)]}</em>`;return`<section style="--c:${d.color}"><h2>${d.nombre}</h2><dl>${[...d.especiales].reverse().map(e=>`<div><dt>${e.nombre}</dt><dd><b>${e.ver}</b>${un(e)}<span>${e.nota}</span></dd></div>`).join('')}<div class="mec"><dt>${d.mecanica[0]}</dt><dd><span>${d.mecanica[1]}</span></dd></div></dl></section>`}
+function listaGolpes(tipo){const d=DATOS[tipo],T=Tactil.on?Tactil.especiales(d):[],un=e=>!Tactil.on?'':` <em>or ${e.id==='super'?'Super':'Special'+['',' with ←',' with ↓',' with →'][T.indexOf(e)]}</em>`;return`<section style="--c:${d.color}"><h2>${d.nombre}</h2><dl>${[...d.especiales].reverse().map(e=>`<div><dt>${e.nombre}</dt><dd><b>${e.ver}</b>${un(e)}<span>${e.nota}</span></dd></div>`).join('')}<div class="mec"><dt>${d.mecanica[0]}</dt><dd><span>${d.mecanica[1]}</span></dd></div></dl></section>`}
 function ayuda(volver){
   abrir('ayuda',{titulo:'Moves and Controls',clase:'ayuda fichas',atras:volver,items:[...TIPOS.map(t=>[DATOS[t].nombre,()=>{},()=>{$('menu').querySelector('.listas').innerHTML=listaGolpes(t)}]),['Back',volver]],html:`<div class="listas"></div>
   <table><thead><tr><th></th><th>Move</th><th>Light punch</th><th>Heavy punch</th><th>Light kick</th><th>Heavy kick</th><th>Throw</th></tr></thead><tbody>
@@ -147,7 +147,7 @@ function rotulo(i,t){const e=$('h'+i).querySelector('.rot');e.textContent=t;e.cl
 
 // Cámara lenta breve para que se note una buena jugada. La del KO manda
 function lento(v,ms){if(J.vel<v)return;J.vel=v;J.lentoHasta=performance.now()+ms}
-const COLG={fuego:[1.6,.6,.2],hielo:[.4,1.1,1.6],garra:[.7,1.1,1.3],runa:[1,.7,1.8],veneno:[.6,1.5,.35]};
+const COLG={fuego:[1.6,.6,.2],hielo:[.4,1.1,1.6],garra:[.7,1.1,1.3],runa:[1,.7,1.8],veneno:[.6,1.5,.35],luna:[.35,.75,1.7]};
 function eventos(){
   const S=J.sim,fx=esc.fx;
   for(const e of S.ev.splice(0)){const f=S.f[e.i];if(Entreno.activo)Entreno.evento(e,S);
@@ -186,6 +186,8 @@ function eventos(){
       case'congela':fx.esquirlas(f.x,1,34);fx.escarcha(f.x,1.25,4);for(let k=0;k<5;k++)fx.cristal(f.x+az(-.6,.6),k%2?az(.3,.6):az(-.6,-.3),az(.3,.6),k*.02,az(1,1.4));Sonido.congela(f.x);rotulo(1-e.i,'Frozen');break;
       case'descongela':fx.esquirlas(f.x,1.1,40);esc.sacudir(.05);Sonido.descongela(f.x);break;
       case'alRojo':fx.aro(f.x,3,COL.fuego);rotulo(e.i,'Red-hot');fx.rescoldos(f.x,1.1,26);J.act[e.i].destella([1.8,.6,.15],.9);Sonido.alRojo(f);break;
+      case'desenvaina':fx.aro(f.x,3.4,COL.luna);fx.destello(f.x,1.7,1.6,COL.luna.map(v=>v*.35),.3);fx.chispas(f.x,1.6,f.cara,COL.luna,26,5);rotulo(e.i,'Twin Fangs');J.act[e.i].destella(COLG.luna,.9);Sonido.desenvaina(f);break;
+      case'envaina':break;
       case'cura':Sonido.cura(f.x);for(let i=0;i<9;i++)fx.luz.emite(f.x+az(-.5,.5),az(.4,1.8),.3,0,az(.5,1.3),0,COL.hielo2.map(v=>v*.5),az(.4,.8),.022,{});break;
       case'ko':if(e.por==='ko'){grande('Fallen',1700,'ko');J.vel=.28;J.lentoHasta=performance.now()+1500}else grande('Time',1300);
         J.tV=setTimeout(()=>{if(J.sim===S&&J.estado==='pelea')grande(e.ganador<0?'Draw':(Cuento.activo?Cuento.nombre(e.ganador):S.f[e.ganador].d.nombre)+(e.perfecto?' · Perfect':' wins'),1500)},e.por==='ko'?3000:1500);break;
@@ -199,7 +201,7 @@ function marcador(dt){
     const q=(s,x)=>h.querySelector(s).style.transform=`scaleX(${Math.max(0,x)})`;q('.vida',v);q('.ret',J.retraso[i]);q('.gris',f.tipo==='vornak'?(f.hp+f.gris)/f.d.vida:0);q('.med i',f.medidor/100);
     h.classList.toggle('lleno',f.medidor>=100);h.classList.toggle('poca',v<.25);h.classList.toggle('rojo',f.rojo>0);
     const r=h.querySelector('.ron');if(r.dataset.n!=f.rondas){r.dataset.n=f.rondas;r.innerHTML=[0,1].map(k=>`<i class="${k<f.rondas?'on':''}"></i>`).join('')}
-    const m=h.querySelector('.mec'),n={kaelor:f.rojo?3:f.calor,vornak:Math.min(3,f.hambre),vaelen:f.runas,astrid:f.balas,voto:f.furia?3:0}[f.tipo],k=f.tipo+n;if(m.dataset.n!==k){m.dataset.n=k;m.innerHTML=`${f.d.mecanica[0]} ${[1,2,3].map(j=>`<i class="${j<=n?'on':''}"></i>`).join('')}`}});
+    const m=h.querySelector('.mec'),n={kaelor:f.rojo?3:f.calor,vornak:Math.min(3,f.hambre),vaelen:f.runas,astrid:f.balas,voto:f.furia?3:0,lobo:f.dos?3:f.marcas}[f.tipo],k=f.tipo+n;if(m.dataset.n!==k){m.dataset.n=k;m.innerHTML=`${f.d.mecanica[0]} ${[1,2,3].map(j=>`<i class="${j<=n?'on':''}"></i>`).join('')}`}});
   const t=Math.ceil(S.reloj/60);if(J.tt!==t){J.tt=t;$('reloj').textContent=Entreno.activo?'∞':t;$('reloj').classList.toggle('poco',t<=10)}
 }
 
@@ -246,7 +248,7 @@ function arrancar(){
   addEventListener('gamepadconnected',e=>aviso('Controller connected'));addEventListener('gamepaddisconnected',()=>{aviso('Controller disconnected');pausa()});
   // Se dibuja todo una vez detrás de la carga: así la portada y la primera pelea no se traban
   for(const[l,a,b]of[...(LIGERO?[]:[['sol','voto','vaelen'],['runa','kaelor','vornak'],['peste','kaelor','vornak']]),['hielo','vaelen','astrid'],['fuego','kaelor','vornak']]){J.arena=l;vitrina(a,b);esc.dibujar(.016)}
-  esc.fx.estalla=(f,c)=>{esc.onda(f.x+f.cara,1,1.4,.7);esc.fogonazo({kaelor:[1,.6,.3],vornak:[.6,.88,1],vaelen:[.72,.55,1],astrid:[.62,1,.45],voto:[1,.5,.2]}[f.tipo],.32);esc.sacudir(.12);esc.ab=.005};
+  esc.fx.estalla=(f,c)=>{esc.onda(f.x+f.cara,1,1.4,.7);esc.fogonazo({kaelor:[1,.6,.3],vornak:[.6,.88,1],vaelen:[.72,.55,1],astrid:[.62,1,.45],voto:[1,.5,.2],lobo:[.5,.8,1]}[f.tipo],.32);esc.sacudir(.12);esc.ab=.005};
   // Un botón para empezar: el navegador no deja sonar nada antes de eso
   Relato.carga('intro');J.estado='espera';$('carga').innerHTML='<button type="button">'+(Tactil.on?'Tap to start':'Press any button to start')+'</button>';
   if(!J.manual)requestAnimationFrame(ms=>{J.ant=ms;bucle(ms)});
