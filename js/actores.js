@@ -272,7 +272,7 @@ class Actor{
     suma(m.sigue(h.Head)).premultiply(giro(r.hp.x,r.hd.x*.6,0,_q2));
     if(m.jaw)m.sigue(m.jaw).q.multiply(giro(limita(v[JAW]*.5-.12,-.15,.55),0,0,_q));
     // brazos
-    const g=f.mv,atk=f.st==='atk'||f.st==='grab',dos=m.sword&&!m.sword2?limita(v[DOS],0,1):0,cierra=this.jefe?(f.st==='grab'||atk&&g.agarre?-.25:.62):this.mago?.22+(atk?-.12:0):vk?(atk&&g.tr==='R'?-.1:f.st==='grab'||atk&&g.agarre?.55:.2):Math.max(m.sword2?1.25:dos*1.25,atk&&/^c?LP$/.test(g.id)?1.1:.32);
+    const g=f.mv,atk=f.st==='atk'||f.st==='grab',dos=m.sword&&!m.sword2?limita(v[DOS],0,1):0,cierra=this.jefe?(f.st==='grab'||atk&&g.agarre?-.25:.62):this.mago?.22+(atk?-.12:0):vk?(atk&&g.tr==='R'?-.1:f.st==='grab'||atk&&g.agarre?.55:.2):Math.max(m.sword2||m.escudo?1.25:dos*1.25,atk&&/^c?LP$/.test(g.id)?1.1:.32);
     this.puno.L+=(cierra-this.puno.L)*Math.min(1,dt*18);if(this.jefe)m.furia=f.furia||0;if(vk||this.mago||this.jefe)this.puno.R=this.puno.L;
     if(this.mago){m.nRunas=f.runas||0;m.magia+=((atk&&f.t<g.st+g.ac+4?g.esp?1:.6:0)-m.magia)*Math.min(1,dt*12)}if(m.canon)m.cargaV=(f.balas??3)/3;const pu=giro(lp,tw,ro),S=_s.fromArray(v,ESP).applyQuaternion(pu).normalize(),mango=_g;
     for(const s of[-1,1]){
@@ -305,6 +305,10 @@ class Actor{
     if(m.runas){ // espada al rojo
       this.calorV+=((f.rojo?1:0)-this.calorV)*Math.min(1,dt*4);const k=this.calorV,l=.85+Math.sin(this.t*9)*.1;
       m.runas.emissiveIntensity=1.2+Math.sin(this.t*1.8+1)*.35+(f.calor||0)*.7+k*2.2;m.hoja.emissiveIntensity=k*2.4*l;m.brillo.forEach(b=>b.material.opacity=k*.42*l+(f.calor||0)*.05);m.mat.emissiveIntensity*=1+k;
+    }
+    if(m.escudo){ // las runas del escudo suben con cada golpe parado y pasan a la espada cuando está lleno
+      const n=f.egida||0,lleno=n>=3||f.pot&&atk;this.calorV+=((lleno?1:n*.24)-this.calorV)*Math.min(1,dt*6);const x=this.calorV,l=.5+.5*Math.sin(this.t*(lleno?7:2.2));
+      m.disco.emissiveIntensity=.45+l*.15+x*3.2;m.gema.emissiveIntensity=.8+l*.3+(lleno?2.4:0);m.brilloE.material.opacity=x*(.3+.1*l);
     }
     m.sube();
   }

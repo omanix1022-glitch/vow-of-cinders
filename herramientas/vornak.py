@@ -1,8 +1,28 @@
 # Ataques de Vornak (garras, cuernos y pezuñas) a partir de capturas reales: CMU (libre), ACCAD (CC-BY 3.0) y karate Kyokushin (CC0).
 # animaciones.py llama a crea() y guarda los clips en js/movimientos3d.js.
-from captura import bvh,karate
+import numpy as np
+from captura import bvh,karate,orto
 from armas import taller,eje,curva
-def crea(ref,base,idle,Q,cuat,carpeta):
+from cuerpo import Cuerpo,abre,quieto,eje as gira
+def crea(ref,base,idle,Q,cuat,carpeta,desplome):
+    return{**golpes(ref,base,idle,Q,cuat,carpeta),**cuerpo(ref,base,idle,Q,cuat,carpeta,desplome)}
+def cuerpo(ref,base,idle,Q,cuat,carpeta,desplome): # correr, agacharse, cubrirse y desplomarse
+    K=Cuerpo(ref,base,Q,cuat);C=lambda n:bvh(carpeta+'CMU_Mocap/'+n+'.bvh');F={}
+    def brazos(D,der,izq,garra,**q): # (brazo, antebrazo) por lado; la garra sigue al antebrazo, algo cerrada
+        for l,(U,A) in(('Right',der),('Left',izq)):K.brazo(D,l,U,A,(0,.3,1),**q);D[l+'Hand']=orto(gira([1,0,0],garra)@D[l+'ForeArm'])
+        D['dos']=0.;return D
+    F['v_carrera']=brazos(K.tronco(K.zanca(K.bucle(C('75_04'),.5,1.6,.5,.95,mira='avance',avanza=True,funde=.1),0,.1),30),((.85,-.45,.1),(-.05,.25,.95)),((.8,-.4,.45),(-.1,.45,.9)),25,firme=.35)
+    # a cuatro patas, respirando
+    n=80;D=quieto(dict(K.bucle(C('54_02'),14.6,16.2,.4,1.2,giro=-35),dos=0.),n,3);t=np.arange(n)/(n-1)*2*np.pi;D['_']['h']=D['_']['h']-.018*(1-np.cos(t))[:,None]*[0,1,0]
+    F['v_agazapa']=K.tronco(D,-2.5*np.sin(t),1.5*np.sin(t+1))
+    # se cubre con un brazo en alto y el otro cruzado: recibe el golpe y vuelve a su sitio
+    n=18;D=quieto(abre(idle,Q),n);t=np.arange(n)/(n-1);p=np.exp(-t*3.2)*np.sin(np.minimum(t*9,1.571));K.tronco(D,-8-p*9,14*(1+.35*p));D['_']['h']=D['_']['h']-(.1+.06*p)[:,None]*[0,1,0]-(.05+.08*p)[:,None]*[0,0,1]
+    brazos(D,((.5,.35,.8),(-.6,.5,.3)),((.55,-.5,.75),(-.5,.2,.8)),10,firme=.75,lag=1.2)
+    for b,u in(('Neck',.5),('Head',1.)):D[b]=gira([1,0,0],6*p*u)@D[b]
+    F['v_tapa']=D
+    D=K.ancla(abre(desplome,Q));h=D['_']['h'][:,1].copy();D['_']['h']=D['_']['h']+(np.clip((h[0]-h)/(h[0]-h.min()),0,1)*(.17-h.min()))[:,None]*[0,1,0];D['dos']=0.;F['v_cede']=D
+    return{n:K.empaca(D) for n,D in F.items()}
+def golpes(ref,base,idle,Q,cuat,carpeta):
     T=taller(ref,base,idle,Q,cuat);R=T.regresa;G=T.garra;F={}
     C=lambda n:bvh(carpeta+'CMU_Mocap/'+n+'.bvh')
     K=lambda n:karate(carpeta+'Karate_Kyokushin_CC0/'+n+'.c3d')

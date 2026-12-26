@@ -47,7 +47,9 @@ def marco(d,l): # ejes: d, lo que l tiene de perpendicular, y su cruz
 def arco(a,b): # giro más corto de a hasta b
     a,b=un(a),un(b);v=np.cross(a,b);c=a@b;K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);return np.eye(3)+K+K@K/(1+c)
 def animacion(ruta,clip,ref):
-    kk='KayKit' in ruta;N=KK if kk else UE;Wt,Pt,_=mundo(ruta,'T-Pose' if kk else 'A_TPose');W,P,n=mundo(ruta,clip);ir=ref['nombres'].index;P0,W0=ref['P0'],ref['W0'];t=lambda b:Pt[N[b]][0]
+    kk='KayKit' in ruta;Wt,Pt,_=mundo(ruta,'T-Pose' if kk else 'A_TPose');W,P,n=mundo(ruta,clip);return pasa(KK if kk else UE,W,P,n,Wt,Pt,ref,ruta,kk)
+def pasa(N,W,P,n,Wt,Pt,ref,ruta,kk=False): # N = nombre de cada hueso; W, P = animación; Wt, Pt = pose de reposo
+    ir=ref['nombres'].index;P0,W0=ref['P0'],ref['W0'];t=lambda b:Pt[N[b]][0]
     e=(P0[ir('Hips')][1]-P0[ir('LeftFoot')][1])/(t('Hips')[1]-t('LeftFoot')[1]);y0=P0[ir('LeftFoot')][1]-t('LeftFoot')[1]*e
     if t('LeftToeBase')[2]<t('LeftFoot')[2]:raise ValueError(ruta+' no mira hacia +z')
     noms=[b for b in ref['nombres'] if b in N];A=np.zeros((n,len(noms),3,3));B=np.zeros((n,len(noms),3))

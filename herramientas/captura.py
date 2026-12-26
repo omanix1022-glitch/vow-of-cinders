@@ -95,8 +95,8 @@ def yaw(v): # giro que lleva +z a v
     a=np.arctan2(v[0],v[2]);c,s=np.cos(a),np.sin(a);return np.array([[c,0,s],[0,1,0],[-s,0,c]])
 def largo(cap):
     return np.median([np.linalg.norm(cap[L]['H']-cap[L]['K'],axis=1)+np.linalg.norm(cap[L]['K']-cap[L]['A'],axis=1) for L in('Right','Left')])
-def clip(cap,ref,brazo,pat,t0,t1,ti,fps=120,esp=False,giro=0.):
-    # ref = pose de reposo de Mixamo; brazo = base['brazo']; pat = pierna que patea; ti = segundo del impacto; de t0 a t1 segundos; giro = grados que se corrige el rumbo
+def clip(cap,ref,brazo,pat,t0,t1,ti,fps=120,esp=False,giro=0.,vuelve=True):
+    # ref = pose de reposo de Mixamo; brazo = base['brazo']; pat = pierna que patea; ti = segundo del impacto; de t0 a t1 segundos; giro = grados que se corrige el rumbo; vuelve = al final regresa a su sitio
     p0=lambda b:ref['P0'][ref['nombres'].index(b)]
     f=cap['fps'];r=int(t0*f);ii=int(ti*f);H=(cap['Right']['H']+cap['Left']['H'])/2
     v=(cap[pat]['A'][ii]-H[ii])*[1,0,1];g=np.radians(giro);G=yaw([np.sin(g),0,np.cos(g)])@yaw(un(v)).T
@@ -129,7 +129,7 @@ def clip(cap,ref,brazo,pat,t0,t1,ti,fps=120,esp=False,giro=0.):
         M=np.diag([-1.,1,1]);ot=lambda b:b.replace('Right','#').replace('Left','Right').replace('#','Left');m=np.array([-1.,1,1])
         D={ot(b):M@x@M for b,x in D.items()};P={ot(b):x*m for b,x in P.items()};ps={ot(b):x*m for b,x in ps.items()};pol={ot(b):x*m for b,x in pol.items()};h=h*m
     # al recoger la pierna el cuerpo vuelve a su sitio: si no, el luchador avanzaría
-    i=(ti-t0)*fps;u=np.clip((np.arange(n)*2-i-8)/(n*2-i-8),0,1);w=(u*u*(3-2*u)*h[-1,2])[:,None]*[0,0,1];h=h-w
+    i=(ti-t0)*fps;u=np.clip((np.arange(n)*2-i-8)/(n*2-i-8),0,1);w=(u*u*(3-2*u)*h[-1,2]*vuelve)[:,None]*[0,0,1];h=h-w
     for L in P:P[L]=P[L]-w;ps[L]=ps[L]-w
     D['_']=dict(h=h,P=P,ps=ps,pol=pol);D['imp']=(ti-t0)*fps;return D
 def deco(c,Q): # giros de un clip ya hecho

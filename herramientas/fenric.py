@@ -5,8 +5,33 @@ import base64
 import numpy as np
 import captura
 from captura import un,marco,sv,orto,yaw,bvh
+from cuerpo import Cuerpo,abre
 M_=np.diag([-1.,1,1]);ss=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1));BR=('Shoulder','Arm','ForeArm','Hand');LA=('Right','Left')
-def crea(ref,base,idle,Q,cuat,carpeta):
+# Cómo lleva los brazos: (brazo, antebrazo, hoja) por mano; x hacia fuera, y arriba, z hacia el rival
+GARRAS=dict(Right=((.6,-.8,-.3),(.45,-.55,.45),(.25,-.05,1)),Left=((.6,-.75,.2),(.3,-.4,.85),(.1,.1,1)))
+REJAS=dict(Right=((.45,-.6,.6),(-.05,.6,.8),(.12,1,.08)),Left=((.4,-.55,.75),(-.1,.55,.85),(.05,1,.15)))
+def crea(ref,base,idle,Q,cuat,carpeta,muerte):
+    return{**golpes(ref,base,idle,Q,cuat,carpeta),**cuerpo(ref,base,idle,Q,cuat,carpeta,muerte)}
+def cuerpo(ref,base,idle,Q,cuat,carpeta,muerte): # caminar, agacharse, cubrirse, caer...
+    K=Cuerpo(ref,base,Q,cuat);C=lambda n:bvh(carpeta+'CMU_Mocap/'+n+'.bvh');F={}
+    def arma(D,g,**q):
+        for l in LA:K.brazo(D,l,*g[l],**q)
+        return D
+    def filo(D): # brazos de la captura, con las hojas abiertas
+        for l in LA:K.hoja(D,l,(.8,.1,.35),.45)
+        return D
+    F['f_anda']=K.bucle(C('104_28'),1.,3.3,.8,1.5,mira='avance',avanza=True,minimo=1.5)
+    F['f_atras']=K.bucle(C('111_01'),2,7,.8,2,mira='retroceso',avanza=True,minimo=.7)
+    F['f_huye']=arma(K.suelo(K.ancla(K.toma(C('87_03'),.8,2.,'retroceso',fps=120,cabeza=1.)),1.),GARRAS,firme=0.)
+    F['f_agacha']=arma(K.bucle(C('77_09'),5.6,7,.4,1.1,giro=-35),GARRAS)
+    # se cubre con las dos espadas de pie, como unas rejas: recibe el golpe y vuelve a su sitio
+    n=18;I=abre(idle,Q);x=I['_'];r=lambda v:np.repeat(v[:1],n,0);D={b:r(I[b]) for b in Q};D['_']=dict(h=r(x['h']),**{q:{l:r(x[q][l]) for l in LA} for q in('P','ps','pol')})
+    t=np.arange(n)/(n-1);p=np.exp(-t*3.2)*np.sin(np.minimum(t*9,1.571));D=K.tronco(D,4-p*9,8*(1+.35*p));D['_']['h']=D['_']['h']-(.05+.05*p)[:,None]*[0,1,0]-(.03+.07*p)[:,None]*[0,0,1]
+    F['f_rejas']=arma(D,REJAS,firme=.75,lag=1.2)
+    F['f_vuela']=filo(K.ancla(K.toma(C('90_17'),2.85,4.2,a=2.6,b=2.9,giro=-15,cabeza=1.)))
+    D=abre(muerte,Q);h=D['_']['h'][:,1].copy();D['_']['h']=D['_']['h']+(np.clip((h[0]-h)/(h[0]-h.min()),0,1)*(.17-h.min()))[:,None]*[0,1,0];F['f_muere']=filo(D)
+    return{n:K.empaca(D) for n,D in F.items()}
+def golpes(ref,base,idle,Q,cuat,carpeta):
     IDLE={b:x[0] for b,x in captura.deco(idle,Q).items()};p0=lambda b:ref['P0'][ref['nombres'].index(b)]
     E0={'Right':np.array(base['espada']),'Left':np.array(base['espada'])*[-1,1,1]}
     a=np.frombuffer(base64.b64decode(idle['d']),'<i2').reshape(idle['n'],-1)[0,:22]/8000.

@@ -27,7 +27,7 @@ const HISTORIAS={
     'The Sunless Wood does not let its own grow old. For three hundred years Fenric searched it for a trail that the ice had swallowed. Then a kingdom burned, the ice let go, and one morning the wind carried a scent he knew.'],
     busca:'The keeper he lost, and whoever forged the chains.'},
 };
-const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria'}; // el lugar de cada uno
+const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'sol'}; // el lugar de cada uno
 
 // Sin acciones: elegir guerrero. Con acciones: el menú de la historia de t0 (las pone Cuento)
 function historias(t0,acciones,volver=titulo){

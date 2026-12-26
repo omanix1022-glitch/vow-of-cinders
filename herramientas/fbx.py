@@ -48,11 +48,11 @@ def animacion(ruta,fps=60):
     mod={n[1][0]:n for n in O[2] if n[0]=='Model'};cn={n[1][0]:n for n in O[2] if n[0]=='AnimationCurveNode'};cu={n[1][0]:n for n in O[2] if n[0]=='AnimationCurve'}
     padre={};canal={};curvas={}
     for c in con:
-        if c[0]==b'OO' and c[1] in mod:padre[c[1]]=c[2]
+        if c[0]==b'OO' and c[1] in mod and c[2] in mod:padre[c[1]]=c[2]
         if c[0]==b'OP' and c[1] in cn and c[2] in mod:canal.setdefault(c[2],{})[c[3].decode()]=c[1]
         if c[0]==b'OP' and c[1] in cu and c[2] in cn:curvas.setdefault(c[2],{})[c[3].decode()[-1]]=c[1]
     T=lambda k:hijos(k,'KeyTime')[0][1][0];Y=lambda k:hijos(k,'KeyValueFloat')[0][1][0]
-    ts=[T(k) for k in cu.values()];t0=min(t[0] for t in ts);t1=max(t[-1] for t in ts);n=int(round((t1-t0)/SEG*fps))+1;tt=np.arange(n)/fps
+    ts=[T(k) for k in cu.values()];t0=min((t[0] for t in ts),default=0);t1=max((t[-1] for t in ts),default=0);n=int(round((t1-t0)/SEG*fps))+1;tt=np.arange(n)/fps
     orden=[];hecho=set()
     def pon(i):
         if i in hecho:return

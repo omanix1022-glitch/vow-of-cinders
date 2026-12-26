@@ -8,6 +8,7 @@ const COMBOS={
   astrid:[['First Symptoms','LP LK HP'],['Point Blank','LP HP bala'],['Hit and Run','r.HP HK bala'],['Falling Crow','jH LP LK HP HK'],['Off the Ground','cHP ^ jL jH'],['Clay Pigeon','LP LP LK cHP balaAlta'],['Flock of Crows','cLK cLP cHP ^ jL jL jH'],['Dance of the Plague','jH LP LK HP HK bala super']],
   voto:[['First Vow','LP LK HP'],['Broken Ground','LP HP puno'],['Unstoppable','r.HP HK carga'],['Falling Mountain','jH LP LK HP'],['Raise the Altar','cHP ^ jL jH'],['Hammer and Anvil','LP LP LK HP HK carga'],['Burning Sky','cLK cLP cHP ^ jL jL jH'],['The Debt Is Paid','jH LP LK HP HK carga super']],
   lobo:[['First Bite','LP LK HP'],['Wolf at the Gate','LP HP embate'],['The Long Hunt','r.HP HK remolino'],['From the Dark','jH LP LK HP'],['Moonrise','cHP ^ jL jH'],['Pack Hunter','cLK cLP cHP luna'],['Over the Treeline','cLK cLP cHP ^ jL jL jH'],['Twin Moons Rising','jH LP LK HP HK embate super']],
+  lynk:[['First Watch','LP LK HP'],['Hold the Line','LP HP envite'],['Light of the Ward','r.HP HK disco'],['Over the Wall','jH LP LK HP'],['Raise the Banner','cHP ^ jL jH'],['Morning Bell','cLK cLP cHP alza'],['Beyond the Gate','cLK cLP cHP ^ jL jL jH'],['The Last Watch','jH LP LK HP HK envite super']],
 };
 const pasosDe=t=>t.split(' ');
 
@@ -138,7 +139,7 @@ const Reto={
   },
   antes(S){
     if(this.espera){if(--this.espera===0){if(this.demo){this.demo=null;recoloca(0)}else this.pasa()}return}
-    this.c.cuadro(S);if(Entreno.calma[1]>45&&!this.c.k)S.f.forEach(f=>{f.calor=f.rojo=f.runas=f.ven=f.marcas=f.dos=0});this.pinta();
+    this.c.cuadro(S);if(Entreno.calma[1]>45&&!this.c.k)S.f.forEach(f=>{f.calor=f.rojo=f.runas=f.ven=f.marcas=f.dos=f.egida=0});this.pinta();
   },
   evento(e,S){
     if(this.espera)return;this.c.evento(e,S);

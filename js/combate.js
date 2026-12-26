@@ -18,7 +18,7 @@ function crearPeleador(tipo,i,jefe){
 }
 function estadoRonda(d,i){
   return{x:i?1.5:-1.5,y:0,vx:0,vy:0,cara:i?-1:1,st:'idle',t:0,hp:d.vida,gris:0,mv:null,conecto:false,golpes:0,heavy:false,
-    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0,aguante:0,marcas:0,dos:0,carga:[0,0],listo:[99,99],
+    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0,aguante:0,marcas:0,dos:0,egida:0,carga:[0,0],listo:[99,99],
     rev:0,blanca:0,tBlanca:0,fBuf:99,fAntes:false,ap:{},armF:0,cancela:false,guion:-1,escU:1,mulU:1,duro:false,tLibre:99};
 }
 
@@ -127,6 +127,7 @@ class Combate{
     if((g.esp||g.foco)&&!de&&f.tLibre<=2&&g.id!=='furia')this.emit('reversal',{i:f.i});
     if(g.ultra){f.mulU=.72+.42*(f.rev-VENG)/(100-VENG);f.rev=0}else if(g.sup)f.medidor=0;else if(g.ex){f.medidor-=PRECIO_EX;this.emit('ex',{i:f.i})}else if(g.esp)f.medidor=Math.min(100,f.medidor+2);
     if(f.runas>=3&&g.esp&&!g.sup){f.pot=true;f.runas=0;this.emit('potente',{i:f.i})}
+    if(f.egida>=3&&g.esp&&!g.sup){f.pot=true;f.egida=0;this.emit('potente',{i:f.i})}
     if(g.bala){f.balas--;f.tBala=0}
     this.emit('ataque',{i:f.i,g});
   }
@@ -232,7 +233,7 @@ class Combate{
       const n=g.golpesEn?g.golpesEn.length:1,ya=f.golpes>=n;
       if(f.guion>=0){f.inv=Math.max(f.inv,2);if(!(g.fin&&ya))this.sujetar(f,o,g)}
       if(ya&&!g.fin&&(f.guion>=0||f.pego)&&t>=g.st+(g.golpesEn?g.ac:Math.min(g.ac,3))+5&&this.seguirUltra(f,o))return}
-    if(g.mueve&&!(g.ultra&&f.conecto))for(const[a,b,v,vh]of g.mueve)if(t>=a&&t<b){if(!((g.id==='embestida'||g.id==='carga'||g.id==='embate')&&f.conecto))f.x+=f.cara*(f.heavy?vh:v)}
+    if(g.mueve&&!(g.ultra&&f.conecto))for(const[a,b,v,vh]of g.mueve)if(t>=a&&t<b){if(!((g.id==='embestida'||g.id==='carga'||g.id==='embate'||g.id==='envite')&&f.conecto))f.x+=f.cara*(f.heavy?vh:v)}
     if(g.estela&&t%3===0&&t<18)this.emit('estela',{i:f.i,x:f.x});
     if(g.proy&&t===g.proy.en){
       const q=g.proy,tipo=q.tipo||'onda',y=q.alta?q.yH:q.y||0,dx=tipo==='sello'?(g.ex?limitaV(Math.abs(o.x-f.x),[.6,4.5]):f.heavy?q.H:q.L):{onda:g.suelo?1.5:.9,bala:.6,frasco:.45}[tipo]||.8;
@@ -320,9 +321,11 @@ class Combate{
     // Escritura: cada especial que llega al rival escribe una letra
     if(f.tipo==='vaelen'&&g.esp&&!g.sup&&!pot&&f.runas<3){f.runas++;this.emit('runa',{i:f.i,n:f.runas})}
     if(!g.imbloq&&g.ultra!==2&&this.bloquea(o,f,g,proy)){
-      const ag=o.ent.y<0;
+      const ag=o.ent.y<0,limpio=o.st!=='block'&&o.aprieta<=7&&o.ent.perf!==false&&!g.golpesEn;
+      // Vigilia: cada golpe parado enciende una runa del escudo de Lynk; un bloqueo perfecto, dos
+      if(o.tipo==='lynk'&&o.egida<3){o.egida=Math.min(3,o.egida+(limpio?2:1));this.emit('egida',{i:o.i,n:o.egida})}
       // Bloqueo perfecto: cubrirse justo antes del golpe. Sin daño, se recupera antes y aparta al atacante
-      if(o.st!=='block'&&o.aprieta<=7&&o.ent.perf!==false&&!g.golpesEn){
+      if(limpio){
         this.poner(o,'block',{aturd:Math.max(5,g.bs-5),bajo:ag,emp:dir*g.kb*.5});o.cara=-dir;o.medidor=Math.min(100,o.medidor+8);if(!proy&&f.y<=0)f.emp=-dir*.05;
         this.stop=heavy?10:8;this.emit('bloqueo',{g,x,y,heavy,i:o.i,dir,perfecto:true});return}
       this.poner(o,'block',{aturd:g.bs,bajo:ag,emp:dir*g.kb*1.15});o.cara=-dir;

@@ -1,6 +1,6 @@
 # Vow of Cinders
 
-A 2.5D fighting game with a dark fantasy look. Six fighters (Kaelor, Vornak, Vaelen, Astrid, The Vow and Fenric), a story mode with narrated scenes, six arenas, three CPU difficulty levels, a two-player duel, a training mode, and 48 combo challenges.
+A 2.5D fighting game with a dark fantasy look. Seven fighters (Kaelor, Vornak, Vaelen, Astrid, The Vow, Fenric and Lynk), a story mode with narrated scenes, six arenas, three CPU difficulty levels, a two-player duel, a training mode, and 56 combo challenges.
 
 ## Play
 
@@ -17,7 +17,7 @@ A 2.5D fighting game with a dark fantasy look. Six fighters (Kaelor, Vornak, Vae
 | Keyboard, player 2 | Arrow keys | K | L | , | . | O | P |
 | Touch | Stick | X | Y | A | B | Throw | Focus |
 
-Hold back to block. Tap forward twice and hold to run, or tap back twice to hop away. Each fighter's special moves are listed in the game under **Moves and Controls**, and their combos under **Combo List**. In **Challenges** you land each combo to unlock the next one. In **Story Mode** Kaelor, Vornak, Vaelen, Astrid and Fenric each fight three rivals before facing The Vow itself, a giant who fights bare-handed, and progress is saved after every chapter. The Vow can also be played in every other mode, with a little less strength than he has as the final boss.
+Hold back to block. Tap forward twice and hold to run, or tap back twice to hop away. Each fighter's special moves are listed in the game under **Moves and Controls**, and their combos under **Combo List**. In **Challenges** you land each combo to unlock the next one. In **Story Mode** Kaelor, Vornak, Vaelen, Astrid and Fenric each fight three rivals before facing The Vow itself, a giant who fights bare-handed, and progress is saved after every chapter. The Vow can also be played in every other mode, with a little less strength than he has as the final boss. Lynk, the Lost Sentry, can be played in every mode except Story Mode.
 
 ### Fighting systems
 

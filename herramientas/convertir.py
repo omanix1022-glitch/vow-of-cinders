@@ -5,7 +5,8 @@ import numpy as np
 from PIL import Image,ImageDraw
 import sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ropa import rodea,esqueleto,pesos,cuatro,densa,cerca,une
-import coloso,lobo
+import coloso,lobo,lynk
+from lugares import busca
 RAIZ=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 TIPO={5121:np.uint8,5123:np.uint16,5125:np.uint32,5126:np.float32};N={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
 b64=lambda a:base64.b64encode(a.tobytes() if hasattr(a,'tobytes') else a).decode()
@@ -51,9 +52,14 @@ def sueltas(P,q,J,W,base,lista,fijas=.09):
         else:J[s]=J[c];W[s]=W[c]
 METAL={'voto':[0,1,3,4,5,6,8,9,10,11,14,15,16,17,18,20,21,22,24,25,26,27,30,31,32,33,34,35,36,37,38,39,40],'astrid':[5,8,9,14,20,21,25,40,45,54,61,72,80,105,106,112,119,137,140],'vaelen':[13,15,16,17,18,19,20,21,24,27,28,29,30,31,33,35,38,39,41,42,43,44,45,46,49,51,53,61,63,64,72,80,81,82,86,87,88,89,91,96,97,98,99,100,101,102,106,107,110,113,115,124,125,126,127,128,129,130,131,132,133,136,137,138,139,140,141,142,143,144,145,146,147,148,149,151,152,153]}
 def convertir(nom,lado):
-    g,bin=leer(os.path.join(RAIZ,'referencias',{'vaelen':'Vaelen','astrid':'Astrid','voto':'the-vow','lobo':'caballero-lobo/personaje_sin_espadas','filo1':'caballero-lobo/espada_2_cadera','filo2':'caballero-lobo/espada_1_espalda'}.get(nom,nom)+'.glb'));p=g['meshes'][0]['primitives'][0];A=p['attributes']
+    g,bin=leer(busca({'vaelen':'Vaelen','astrid':'Astrid','voto':'the-vow','lobo':'personaje_sin_espadas','filo1':'espada_2_cadera','filo2':'espada_1_espalda','lynk':'LYNK, THE LOST SENTRY','tajo':'lynk_espada','egida':'lynk_escudo'}.get(nom,nom)+'.glb'));p=g['meshes'][0]['primitives'][0];A=p['attributes']
     P=acc(g,bin,A['POSITION']);Q=acc(g,bin,A['NORMAL']);U=acc(g,bin,A['TEXCOORD_0']);I=acc(g,bin,p['indices']).ravel()
     if nom=='lobo':P=P-lobo.CENTRO
+    if nom=='lynk':P=P-lynk.Z
+    def imagen(k): # textura del material: 0 = color, 1 = rugosidad y metal
+        if 'textures' not in g:j=0
+        else:j=g['textures'][g['materials'][p.get('material',0)]['pbrMetallicRoughness'][('baseColorTexture','metallicRoughnessTexture')[k]]['index']]['source']
+        v=g['bufferViews'][g['images'][j]['bufferView']];o=v.get('byteOffset',0);return Image.open(io.BytesIO(bin[o:o+v['byteLength']])).convert('RGB')
     lo,hi=P.min(0),P.max(0);ulo,uhi=U.min(0),U.max(0)
     d={'min':lo.tolist(),'tam':(hi-lo).tolist(),'umin':ulo.tolist(),'utam':(uhi-ulo).tolist(),
        'P':b64(np.round((P-lo)/(hi-lo)*65535).astype(np.uint16)),'N':b64(np.round(np.clip(Q,-1,1)*127).astype(np.int8)),'U':b64(np.round((U-ulo)/(uhi-ulo)*65535).astype(np.uint16)),
@@ -61,7 +67,7 @@ def convertir(nom,lado):
     c=piezas(P,I);en=lambda lo,hi:np.array([k for k in np.unique(c) if (P[c==k].min(0)>=lo).all() and (P[c==k].max(0)<=hi).all()])
     q=q0=np.unique(c,return_inverse=True)[1]
     if nom=='astrid': # llega sin esqueleto: se lo ponemos aquí
-        hu=esqueleto([h[:2] for h in huesos(*leer(os.path.join(RAIZ,'referencias','Vaelen.glb')))]);D,id=pesos(P,q,hu,None)
+        hu=esqueleto([h[:2] for h in huesos(*leer(busca('Vaelen.glb')))]);D,id=pesos(P,q,hu,None)
         def fija(l,**k):
             s=np.isin(q,l);D[s]=0
             for h,w in k.items():D[s,id[h]]=w
@@ -75,16 +81,19 @@ def convertir(nom,lado):
         blandas=[12,26,53,88,16,10,130,0,131];ya=blandas+[14,33,48,51,60,61,62,63,80,81,82,83,84,86,89,59,52,56,77,90,93,58,110,115,116,15,36,38,126,118,13,17,96,100,101,107,108,109,111,113,42]+[k for k in range(q.max()+1) if np.abs(P[q==k][:,0]).min()>.185]
         sueltas(P,q,J,W,blandas,[k for k in range(q.max()+1) if k not in ya]);d['huesos']=hu
     elif nom=='voto': # el jefe final, también sin esqueleto
-        hu=esqueleto([h[:2] for h in huesos(*leer(os.path.join(RAIZ,'referencias','Vaelen.glb')))],coloso.CENTRO,coloso.LADO);D,id=coloso.pesos(P,q,hu)
+        hu=esqueleto([h[:2] for h in huesos(*leer(busca('Vaelen.glb')))],coloso.CENTRO,coloso.LADO);D,id=coloso.pesos(P,q,hu)
         def fija(l,**k):
             s=np.isin(q,l);D[s]=0
             for h,w in k.items():D[s,id[h]]=w
         fija([22,24,25],Head=1);fija([23],Spine2=1);fija([14,16,17,20,21,26,27,31,32,34],Hips=1);fija([3,4,5,6,8,9,10,11],RightArm=.6,RightShoulder=.4);fija([35,36,40],LeftArm=.75,LeftShoulder=.25)
         fija([15,18],Spine2=.6,RightShoulder=.4);fija([30,33],Spine2=.6,LeftShoulder=.4);fija([0,1],RightForeArm=1);fija([37,38,39],LeftForeArm=1);J,W=cuatro(D)
         d['telas']=[rodea('faldon',np.isin(q,[12,19,29]),P,J,W,len(hu),12,6,'Hips',.488,cierra=True,mezcla=.03,forma=.08)];d['huesos']=hu
+    elif nom=='lynk':
+        hu=esqueleto([h[:2] for h in huesos(*leer(busca('Vaelen.glb')))],lynk.CENTRO,lynk.LADO);a=np.asarray(imagen(0).resize((2048,2048))).astype(float);a=a[(U[:,1]%1*2047).astype(int),(U[:,0]%1*2047).astype(int)]
+        J,W,d['telas']=lynk.prepara(P,q,I,hu,a[:,0]>a[:,1]*2.2,piezas,sueltas,tela);d['huesos']=hu
     elif nom=='lobo':
         W=acc(g,bin,A['WEIGHTS_0']).astype(float).copy();J=acc(g,bin,A['JOINTS_0']).astype(int);W/=np.maximum(W.sum(1,keepdims=True),1e-9)
-        d['huesos'],J,W,d['telas']=lobo.prepara(P,q,J,W,huesos(g,bin),[h[:2] for h in huesos(*leer(os.path.join(RAIZ,'referencias','Vaelen.glb')))],tela)
+        d['huesos'],J,W,d['telas']=lobo.prepara(P,q,J,W,huesos(g,bin),[h[:2] for h in huesos(*leer(busca('Vaelen.glb')))],tela)
     elif 'skins' in g:
         d['telas']=[];hu=huesos(g,bin);nh=[h[0] for h in hu];W=acc(g,bin,A['WEIGHTS_0']).astype(float).copy();J=acc(g,bin,A['JOINTS_0']).astype(int).copy();W/=np.maximum(W.sum(1,keepdims=True),1e-9)
         if nom=='vornak':hu.append(['Mandibula',nh.index('Head'),0,.745,-.004])
@@ -114,8 +123,10 @@ def convertir(nom,lado):
     elif nom=='espada': # espada: hoja, resto y runas en grupos separados
         t=I.reshape(-1,3);cc=c[t[:,0]];y=P[t][:,:,1].mean(1);run=np.isin(cc,[k for k in np.unique(c) if np.abs(P[c==k][:,0]).max()<.0135 and P[c==k][:,1].max()<.7]);z=np.where(run,2,np.where(y<.735-.0*y,0,1))
         o=np.argsort(z,kind='stable');I=t[o].ravel();d['grupos']=[int((z==i).sum())*3 for i in range(3)];print('  grupos',d['grupos'])
+    elif nom=='tajo': # las runas y las gemas van aparte, para que brillen
+        t=I.reshape(-1,3);cc=c[t[:,0]];z=np.where(np.isin(cc,[k for k in np.unique(c) if P[c==k][:,1].max()<.72 and np.ptp(P[c==k],0).max()<.09]),1,0);o=np.argsort(z,kind='stable');I=t[o].ravel();d['grupos']=[int((z==i).sum())*3 for i in range(2)];print('  grupos',d['grupos'])
     d['I']=b64(I.astype(np.uint16 if len(P)<65536 else np.uint32))
-    im=g['images'][0];v=g['bufferViews'][im['bufferView']];o=v.get('byteOffset',0);t=Image.open(io.BytesIO(bin[o:o+v['byteLength']])).convert('RGB');print(nom,'textura',t.size,'uv',ulo,uhi)
+    t=imagen(0);print(nom,'textura',t.size,'uv',ulo,uhi)
     if max(t.size)>lado:t=t.resize((lado,lado),Image.LANCZOS)
     if nom=='voto':
         gr=coloso.grietas(P,Q,U,I.reshape(-1,3),q0,lado)[...,None];a=np.asarray(t).astype(float)/255;t=Image.fromarray((np.clip(a*(1-gr*.75)+gr*np.array([1.,.34,.06])*.95,0,1)*255).astype(np.uint8))
@@ -133,12 +144,16 @@ def convertir(nom,lado):
         m=Image.new('L',(1024,1024));dr=ImageDraw.Draw(m)
         for t3 in I.reshape(-1,3)[~np.isin(q0[I.reshape(-1,3)[:,0]],lobo.PELO)]:dr.polygon([tuple(v) for v in (U[t3]%1*1024).tolist()],fill=255,outline=255)
         k=np.asarray(m)/255.*np.clip((.42-sat)/.2,0,1);met=k*.8;rug=np.clip(.9-(lum-.4)*.25,.65,1)*(1-k)+k*(.5-(lum-.35)*.3)
+    if nom in('lynk','tajo'): # estos traen su propio mapa
+        k=np.asarray(imagen(1).resize((1024,1024),Image.LANCZOS))/255.;rug,met=k[...,1],k[...,2]*.85
     d['orm']=jpg(Image.fromarray((np.stack([sat*0+1,rug,met],2)*255).astype(np.uint8)),85)
     if nom in('kaelor','voto'):
         q=np.asarray(t.resize((2048,2048),Image.LANCZOS)).astype(float)/255;r,g2,b2=q[...,0],q[...,1],q[...,2];m=rampa(r-b2,.42,.7)*rampa(g2,.22,.42);d['luz']=jpg(Image.fromarray((np.clip(q*m[...,None],0,1)*255).astype(np.uint8)),85)
     if nom.startswith('filo'): # las runas azules son la única luz de la hoja
         q=np.asarray(t.resize((1024,1024),Image.LANCZOS)).astype(float)/255;m=rampa(q[...,2]-q[...,0],.16,.4)*rampa(q[...,2],.4,.7);d['luz']=jpg(Image.fromarray((np.clip(q*m[...,None],0,1)*255).astype(np.uint8)),88)
+    if nom=='egida': # runas doradas
+        q=np.asarray(t.resize((1024,1024),Image.LANCZOS)).astype(float)/255;m=rampa(q[...,0]-q[...,2],.24,.42)*rampa(q[...,0],.45,.65);d['luz']=jpg(Image.fromarray((np.clip(q*m[...,None]*1.2,0,1)*255).astype(np.uint8)),88)
     s=f"(window.MODELOS3D=window.MODELOS3D||{{}}).{nom}={json.dumps(d,separators=(',',':'))};\n";os.makedirs(os.path.join(RAIZ,'js','modelos3d'),exist_ok=True)
     open(os.path.join(RAIZ,'js','modelos3d',nom+'.js'),'w').write(s);print(nom,len(s)//1024,'KB')
-for n,l in(('kaelor',2048),('vornak',2048),('espada',1024),('vaelen',2048),('astrid',2048),('voto',2048),('lobo',2048),('filo1',1024),('filo2',1024)):
+for n,l in(('kaelor',2048),('vornak',2048),('espada',1024),('vaelen',2048),('astrid',2048),('voto',2048),('lobo',2048),('filo1',1024),('filo2',1024),('lynk',2048),('tajo',1024),('egida',1536)):
     if len(sys.argv)<2 or n in sys.argv[1:]:convertir(n,l)
