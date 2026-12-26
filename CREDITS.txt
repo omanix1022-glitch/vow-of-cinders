@@ -97,6 +97,8 @@ ANIMATION
   Trimmed and adapted to the game's skeleton.
 - CMU Graphics Lab Motion Capture Database, Carnegie Mellon University: http://mocap.cs.cmu.edu
   The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+- Lynk: "FREE Sword & Shield Animation Pack", by DOGUN (CC-BY 4.0, https://creativecommons.org/licenses/by/4.0/): https://www.fab.com/listings/6e1bc550-9e9d-45e7-a36a-a3bfd50dac85
+  Trimmed and adapted to the game's skeleton.
 
 FONT
 - Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida
