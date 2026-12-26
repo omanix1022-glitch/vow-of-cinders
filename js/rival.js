@@ -46,7 +46,7 @@ class Rival{
     if(c.num){x=((c.num-1)%3-1)*f.cara;y=Math.floor((c.num-1)/3)-1}
     else if(x&&!y&&f.tap[0]===x&&f.tap[1]<TOQUE&&f.hist[0]&&f.hist[0][0]!==x){if(x===f.cara)x=0;else y=-1} // repetir una dirección muy pronto daría un impulso sin querer
     if(this.una('perf',this.nA))this.perf=suerte(this.n.perf);
-    const e={x,y,perf:this.perf};if(c.b)e[c.b]=true;if(c.pide){e.pide=c.pide;e.fuerte=c.H}return e;
+    const e={x,y,perf:this.perf};if(c.b)e[c.b]=true;if(c.pide){e.pide=c.pide;e.fuerte=c.H;e.ex=c.ex}if(c.foco)e.foco=true;return e;
   }
   mirar(f,o){
     const p=this.vis[0],q=this.pf;
@@ -59,9 +59,12 @@ class Rival{
   alcance(g,o){return g.agarre?g.alc:g.proy?9:!g.box?0:g.box[1]+o.d.ancho*.95+(g.mueve?(g.mueve[0][1]-g.mueve[0][0])*g.mueve[0][2]:0)+(g.salta?(g.salta.vx||.1)*14:0)}
 
   /* --- hacer un golpe --- */
-  lanza(f,id){
+  lanza(f,id,ex=this.n.sup*(f.medidor>=PRECIO_FOCO?.28:.12)){
     const H=/H$/.test(id)&&!f.d.golpes[id],m=MOVS[H?id.slice(0,-1):id];this.va=null;this.guarda.k=0;
-    if(m&&(m[3]||f.d.carga)){this.cola=[...(m[3]?m[0]:'4 4 4').split(' ').map(n=>({num:+n})),{num:5,pide:H?id.slice(0,-1):id,H},{num:5}]}
+    if(id==='ultra')this.cola=[...MOVS.super[0].split(' ').map(n=>({num:+n})),{num:6,pide:id},{num:5}];
+    else if(id==='foco'){const t=suerte(.45)?12:suerte(.6)?FOCO2+4:FOCO3+2;this.cola=[...Array(t).fill({num:5,foco:true}),{num:5}]}
+    else if(m&&id!=='super'&&f.medidor>=PRECIO_EX&&suerte(ex))this.cola=[...m[0].split(' ').map(n=>({num:+n})),{num:5,pide:H?id.slice(0,-1):id,H,ex:true},{num:5}]; // versión EX
+    else if(m&&(m[3]||f.d.carga)){this.cola=[...(m[3]?m[0]:'4 4 4').split(' ').map(n=>({num:+n})),{num:5,pide:H?id.slice(0,-1):id,H},{num:5}]}
     else if(m){const b=m[2]==='HP'?'HP':(H?'H':'L')+m[2];this.cola=[...m[0].split(' ').map(n=>({num:+n})),{num:m[1],b},{num:m[1]}]}
     else if(id[0]==='c')this.cola=[{num:2,b:id.slice(1)},...Array(f.st==='atk'?13:3).fill({num:2})];
     else this.cola=[{num:5,b:id}];
@@ -69,7 +72,7 @@ class Rival{
     return this.cola.shift();
   }
   puede(S,f,id){
-    if(id==='super')return f.medidor>=100;
+    if(id==='super')return f.medidor>=100;if(id==='ultra')return f.rev>=VENG;if(id==='foco')return true;
     const g=f.d.golpes[id]||f.d.golpes[id.slice(0,-1)];if(g.bala&&f.balas<=0)return false;
     if(/^(zarpa|puno)/.test(id)&&f.hist.slice(0,16).some(h=>h[0]===-f.cara&&!h[1]))return false; // venir de atrás sacaría el agarre
     if(g.proy)return!S.proy.some(p=>p.de===f.i&&p.g.proy.tipo===g.proy.tipo);
@@ -77,7 +80,7 @@ class Rival{
   }
   // El golpe que más duele de los que llegan a tiempo
   castigar(S,f,o,d,quedan){
-    const G=f.d.golpes,id=['super','HP','HK','cHK','cHP','LP','cLK','cLP'].find(id=>this.puede(S,f,id)&&(id!=='super'||suerte(this.n.sup*.3))&&G[id].st+(id==='super'?12:1)<=quedan&&this.alcance(G[id],o)-.12>d);
+    const G=f.d.golpes,id=['ultra','super','HP','HK','cHK','cHP','LP','cLK','cLP'].find(id=>this.puede(S,f,id)&&(id!=='super'&&id!=='ultra'||suerte(this.n.sup*(id==='ultra'?.6:.3)))&&G[id].st+(id==='super'||id==='ultra'?12:1)<=quedan&&this.alcance(G[id],o)-.12>d);
     return id?this.lanza(f,id):null;
   }
 
@@ -85,13 +88,15 @@ class Rival{
   pensar(S,f,o){
     const n=this.n,k=this.k,d=Math.abs(o.x-f.x),lejos=Math.sign(f.x-o.x)||-f.cara,v=this.vis[Math.min(n.reac,this.vis.length-1)],G=f.d.golpes;let r;
     const cubre=()=>({x:lejos,y:this.guarda.alto?0:-1}),sigue=()=>this.guarda.k>k?cubre():{};
-    if(['hit','launch','down','thrown','frozen','getup'].includes(f.st)){
+    if(['hit','launch','down','thrown','frozen','getup','derrumbe'].includes(f.st)){
+      if(f.st==='down')return this.una('rapida',this.nA+'/'+f.hp)&&!f.muerto&&suerte(n.combo*.55)?(this.cola=[{num:2},{num:2}],{num:5}):this.cola.shift()||{}; // levantarse rápido
       this.va=null;if(f.st!=='getup')this.cola=[];
       if(f.st==='getup'&&f.t>=13&&this.una('levanta',this.nA+'/'+f.hp)&&DESPIERTA[f.tipo]&&d<1.5&&suerte(n.combo*.22))return this.lanza(f,DESPIERTA[f.tipo]);
       if(this.cola.length)return this.cola.shift();
       if(this.una('dolor',f.st+f.hp)&&suerte(n.bloqueo+.1))this.guarda={k:k+(f.st==='hit'?f.aturd:26)+entre(16,34),alto:false};
       return sigue();
     }
+    if(f.st==='foco'&&!f.cancela&&this.cola.length>3&&(o.st==='block'||o.y>0||d>3)&&this.una('suelta',this.mio)&&suerte(n.combo*.6)){this.cola=[{num:4},{num:5},{num:4},{num:4}];return{num:5,foco:true}} // ya no va a tocar: sale hacia atrás
     if(this.cola.length)return this.cola.shift();
     if(f.st==='air'||f.st==='atk'&&f.y>0&&f.mv.id==='jL')return this.enSalto(f,d,o);
     if(f.st==='atk')return this.encadena(S,f,o,d);
@@ -136,6 +141,14 @@ class Rival{
       if(quedan>4){if(r=this.castigar(S,f,o,d,quedan)){this.castiga=false;return r}if(quedan>12&&d<3)return{x:-lejos}}
     }
     if(o.st==='frozen'&&v.st==='frozen')return d>1.5&&o.cong-o.t>16?{x:-lejos}:this.lanza(f,d<1.9?'HP':'cHK');
+    if(o.st==='derrumbe'&&!o.muerto){ // se está cayendo: el mejor momento para pegar
+      const id=['ultra','super','HP','cHK','LP'].find(id=>this.puede(S,f,id)&&d<this.alcance(G[id],o)-.12&&(id!=='ultra'&&id!=='super'||o.t<26&&suerte(n.sup)));
+      return o.t<46&&id&&suerte(.4+n.combo*.6)?this.lanza(f,id):d>1?{x:-lejos}:{}}
+    if(o.st==='foco'&&v.st==='foco'&&libre&&this.una('foco',this.nS+'/'+o.hp+'/'+this.mio)){ // cargando un Focus: agarre, rompe defensa o fuera de su alcance
+      if(d<1&&suerte(.3+n.castigo*.5))return this.lanza(f,'TH');
+      const rompe=ROMPE[f.tipo][0];if(suerte(n.castigo*.6)&&d<this.alcance(G[rompe],o))return this.lanza(f,rompe);
+      if(suerte(n.bloqueo)&&o.t<FOCO3-20){this.cola=[5,5,4,4].map(num=>({num}));return{num:4}}
+    }
     if(this.guarda.k>k)return cubre();
 
     // el rival está en el suelo: acercarse y recibirlo
@@ -163,6 +176,7 @@ class Rival{
       if(f.runas>=3&&MOVS[id.replace(/H$/,'')])p*=2;
       return[id,p]});
     if(this.puede(S,f,'super')&&d<3.2)l.push(['super',n.sup*.6]);
+    if(d>1&&d<2.4&&!pared)l.push(['foco',.25+n.combo*.55]);
     const id=sortea(l)||'avanza',mueve=(x,t,min=0)=>{this.va={x,k:k+t,min};this.libreEn=0;return{x:x*-lejos}};
     switch(id){
       case'avanza':return mueve(1,entre(14,34),CERCA[f.tipo]);
@@ -186,6 +200,8 @@ class Rival{
   // Mi golpe tocó: ¿sigo?
   encadena(S,f,o,d){
     const n=this.n,g=f.mv,G=f.d.golpes,L=[];
+    if(g.foco&&f.tocado&&this.una('salfoco',this.mio)&&suerte(n.combo+.1)&&!o.muerto){this.cola=[{num:5},{num:6},{num:6}];return{num:6}} // tras el Focus, entra con un paso
+    if(f.pego&&g.rango===3&&o.st==='hit'&&f.medidor>=PRECIO_FOCO&&!o.muerto&&this.una('cancela',this.mio)&&suerte(n.combo*(f.rev>=VENG?.7:.3))){this.cola=[...Array(4).fill({num:6,foco:true}),{num:5}];return{num:5,foco:true}} // especial, Focus, paso y a seguir
     if(!f.tocado||g.rango>=4||g.agarre||f.y>0||o.muerto||!this.una('mio',this.mio)||!suerte(n.combo))return{};
     if(g.launch&&g.rango===2&&o.st==='launch'&&suerte(.6)){this.sube=true;this.cola=Array(17).fill({num:9});return{num:9}} // salta detrás de él
     const pon=(id,p)=>{const b=G[id]||G[id.slice(0,-1)];if(p&&S.sigue(g,b,f.luz)&&this.puede(S,f,id)&&this.alcance(b,o)>d+.15)L.push([id,p])},T=f.tipo;

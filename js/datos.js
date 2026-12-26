@@ -14,7 +14,7 @@
 const DATOS={
 kaelor:{
   nombre:'Kaelor',titulo:'The Oath of Ash',color:'#e0762f',luz:0xff7a2a,
-  vida:100,ancho:.33,alto:1.9,altoAg:1.3,cam:.042,corre:.084,atras:.034,salto:.135,saltoX:.05,
+  vida:93,ancho:.33,alto:1.9,altoAg:1.3,cam:.042,corre:.084,atras:.034,salto:.135,saltoX:.05,
   poses:{
     stand:{hy:.94,hz:0,lp:.1,tw:-.45,ro:0,hp:.05,hd:.35,R:[-.3,.1,.14],L:[.2,.32,.38],FR:[-.16,.1,-.28],FL:[.13,.1,.26],S:[.05,.5,.85],rx:0,ry:0,j:0},
     crouch:{hy:.6,lp:.32,hp:-.15,R:[-.3,.14,.2],FR:[-.2,.1,-.34],FL:[.16,.1,.3],S:[.05,.35,.92]},
@@ -40,15 +40,15 @@ kaelor:{
       k:[[3,{FR:[-.12,.45,.15],R:[-.36,.18,.03],S:[-.2,.95,.1]}],[6,{FR:[-.05,.62,.88],lp:-.16,hz:.06,R:[-.4,.2,-.05],S:[-.35,.85,-.45]}],[9,{FR:[-.05,.62,.88],lp:-.16,hz:.06,R:[-.4,.2,-.05],S:[-.35,.85,-.45]}],[14,{FR:[-.12,.3,.1],R:[-.36,.15,.05],S:[-.15,.85,.3]}]]},
     HK:{st:10,ac:4,rc:18,dmg:8,box:[.2,1.25,.8,1.6],hs:21,bs:15,kb:.12,el:'golpe',
       k:[[6,{FR:[-.12,.75,.2],lp:-.15,R:[-.38,.2,0],S:[-.25,.95,0]}],[10,{FR:[-.03,1.18,.95],lp:-.5,hz:.12,hy:.96,R:[-.42,.22,-.12],S:[-.35,.7,-.7]}],[14,{FR:[-.03,1.18,.95],lp:-.5,hz:.12,hy:.96,R:[-.42,.22,-.12],S:[-.35,.7,-.7]}],[22,{FR:[-.12,.4,.15],R:[-.36,.16,.04],S:[-.15,.85,.3]}]]},
-    cLP:{st:5,ac:3,rc:9,dmg:3,box:[.2,1.05,.6,1.1],hs:15,bs:11,kb:.045,el:'golpe',
+    cLP:{st:5,ac:3,rc:9,dmg:3,box:[.2,1.05,.6,1.1],hs:15,bs:11,kb:.045,el:'corte',
       k:[[3,{L:[.1,.3,.1]}],[5,{L:[.02,.34,.82],tw:-.8,lp:.38}],[8,{L:[.02,.34,.82],tw:-.8,lp:.38}]]},
     cHP:{st:8,ac:5,rc:22,dmg:9,box:[0,1.15,1.1,2.6],hs:24,bs:15,kb:.05,launch:.118,aire:1,el:'corte',tr:'S',
       k:[[5,{R:[-.3,-.1,.1],S:[0,-.45,.8],lp:.5}],[8,{R:[-.12,.35,.6],S:[0,.45,.95],hy:.75,lp:.2}],[11,{R:[-.12,.95,.32],S:[0,1,.12],hy:.92,lp:-.1}],[17,{R:[-.15,.92,.1],S:[0,.9,-.4],hy:.92,lp:-.15}]]},
     cLK:{st:6,ac:3,rc:10,dmg:3,box:[.2,1.05,0,.4],lvl:'l',hs:15,bs:11,kb:.045,el:'golpe',
       k:[[3,{FR:[-.15,.2,.2]}],[6,{FR:[-.05,.14,.88],lp:.05}],[9,{FR:[-.05,.14,.88],lp:.05}]]},
-    cHK:{st:10,ac:4,rc:23,dmg:8,box:[.2,1.75,0,.45],lvl:'l',hs:20,bs:14,kb:.05,cae:1,el:'corte',tr:'S',
+    cHK:{st:10,ac:4,rc:23,dmg:8,box:[.2,1.75,0,.45],lvl:'l',hs:20,bs:14,kb:.05,cae:1,el:'golpe',
       k:[[6,{R:[-.5,-.02,.1],S:[-.9,-.25,.25],tw:-.9,lp:.45}],[10,{R:[-.25,-.12,.5],S:[-.3,-.24,1],tw:.1,lp:.65,hy:.55}],[13,{R:[.12,-.1,.45],S:[.55,-.22,.8],tw:.5,lp:.65,hy:.55}]]},
-    jL:{st:5,ac:9,rc:4,dmg:5,box:[0,1,.35,1.1],lvl:'h',hs:16,bs:12,kb:.05,el:'golpe',
+    jL:{st:5,ac:9,rc:4,dmg:5,box:[0,1,.35,1.1],lvl:'h',hs:16,bs:12,kb:.05,el:'corte',
       k:[[5,{FR:[-.05,.45,.75],lp:.25}],[14,{FR:[-.05,.45,.75],lp:.25}]]},
     jH:{st:9,ac:6,rc:6,dmg:9,box:[0,1.6,.1,1.5],lvl:'h',hs:21,bs:15,kb:.07,el:'corte',tr:'S',
       k:[[5,{R:[-.2,.9,-.05],S:[0,.6,-.8],lp:-.15}],[9,{R:[-.1,.6,.5],S:[0,.35,1],lp:.3}],[13,{R:[-.05,.1,.5],S:[0,-.7,.7],lp:.6}],[18,{R:[-.05,.05,.4],S:[0,-.8,.5],lp:.6}]]},
@@ -74,7 +74,7 @@ kaelor:{
 },
 vornak:{
   nombre:'Vornak',titulo:'The Pale Horned One',color:'#4fb6c6',luz:0x66dcff,
-  vida:106,ancho:.4,alto:2.25,altoAg:1.6,cam:.033,corre:.07,atras:.027,salto:.128,saltoX:.046,
+  vida:116,ancho:.4,alto:2.25,altoAg:1.6,cam:.033,corre:.07,atras:.027,salto:.128,saltoX:.046,
   poses:{
     stand:{hy:1.03,hz:-.1,lp:.12,tw:-.3,ro:0,hp:.2,hd:.2,R:[-.38,.3,.62],L:[.36,.12,.5],FR:[-.24,.08,-.26],FL:[.22,.08,.24],rx:0,ry:0,j:.25},
     crouch:{hy:.72,lp:.4,hp:-.1,R:[-.4,.12,.62],L:[.38,-.02,.55],FR:[-.28,.08,-.3],FL:[.26,.08,.3]},
@@ -102,7 +102,7 @@ vornak:{
       k:[[8,{lp:-.2,hz:-.28,hp:.2,R:[-.6,.2,-.1],L:[.55,.2,-.05]}],[12,{lp:.95,hz:.18,hp:.55,R:[-.55,.1,-.1],L:[.5,.1,-.1],hy:.94,FL:[.22,.08,.5]}],[17,{lp:.95,hz:.2,hp:.35,R:[-.55,.1,-.1],L:[.5,.1,-.1],hy:.94,FL:[.22,.08,.5]}],[22,{lp:.6,hz:.05,hp:-.2}]]},
     cLP:{st:6,ac:3,rc:10,dmg:4,garra:1,box:[.2,1.35,.5,1.2],hs:15,bs:11,kb:.045,el:'garra',tr:'R',
       k:[[3,{R:[-.4,.3,.2],tw:-.6}],[6,{R:[-.05,.3,1.1],tw:.35,lp:.55}],[9,{R:[.05,.25,1.1],tw:.4,lp:.55}]]},
-    cHP:{st:9,ac:5,rc:24,dmg:11,box:[-.1,1.15,1.2,2.9],hs:24,bs:15,kb:.05,launch:.118,aire:1,el:'golpe',tr:'H',
+    cHP:{st:9,ac:5,rc:24,dmg:11,box:[-.1,1.15,1.2,2.9],hs:24,bs:15,kb:.05,launch:.118,aire:1,el:'garra',tr:'R',
       k:[[5,{lp:.85,hp:.75,hy:.64}],[9,{lp:-.05,hp:.1,hy:1.02,j:.9,R:[-.6,.0,.1],L:[.55,0,.1]}],[13,{lp:-.3,hp:-.35,hy:1.08,j:1,R:[-.6,.0,-.1],L:[.55,0,-.1]}],[20,{lp:-.25,hp:-.3,hy:1.05}]]},
     cLK:{st:7,ac:3,rc:11,dmg:4,box:[.2,1.15,0,.4],lvl:'l',hs:15,bs:11,kb:.045,el:'golpe',
       k:[[4,{FR:[-.24,.2,.2]}],[7,{FR:[-.12,.13,.88],lp:.15}],[10,{FR:[-.12,.13,.88],lp:.15}]]},
@@ -172,9 +172,9 @@ astrid:{
     cLP:{st:5,ac:3,rc:8,dmg:3,box:[.2,1,.6,1.1],hs:15,bs:11,kb:.045,el:'golpe',k:[[5,{L:[.02,.34,.72]}]]},
     cHP:{st:8,ac:5,rc:21,dmg:8,box:[0,1.1,1,2.45],hs:24,bs:15,kb:.05,launch:.118,aire:1,el:'corte',tr:'R',k:[[8,{R:[-.12,.8,.4]}]]},
     cLK:{st:5,ac:3,rc:10,dmg:3,box:[.2,1.05,0,.4],lvl:'l',hs:15,bs:11,kb:.045,el:'golpe',k:[[3,{FR:[-.15,.2,.2]}],[5,{FR:[-.05,.14,.85],lp:.05}],[8,{FR:[-.05,.14,.85],lp:.05}]]},
-    cHK:{st:9,ac:4,rc:22,dmg:8,box:[.2,1.55,0,.45],lvl:'l',hs:20,bs:14,kb:.05,cae:1,el:'corte',tr:'R',k:[[9,{R:[-.2,-.1,.5]}]]},
+    cHK:{st:9,ac:4,rc:22,dmg:8,box:[.2,1.55,0,.45],lvl:'l',hs:20,bs:14,kb:.05,cae:1,el:'golpe',k:[[9,{R:[-.2,-.1,.5]}]]},
     jL:{st:5,ac:9,rc:4,dmg:5,box:[0,1,.35,1.1],lvl:'h',hs:16,bs:12,kb:.05,el:'golpe',k:[[5,{FR:[-.05,.45,.75],lp:.25}],[14,{FR:[-.05,.45,.75],lp:.25}]]},
-    jH:{st:9,ac:6,rc:6,dmg:8,box:[0,1.4,.1,1.5],lvl:'h',hs:21,bs:15,kb:.07,el:'corte',tr:'R',k:[[9,{R:[-.1,.5,.5]}]]},
+    jH:{st:9,ac:6,rc:6,dmg:8,box:[0,1.4,.1,1.5],lvl:'h',hs:21,bs:15,kb:.07,el:'golpe',k:[[9,{R:[-.1,.5,.5]}]]},
     TH:{agarre:1,st:5,ac:2,rc:22,dmg:12,alc:.95,gt:46,gr:24,sep:.8,ven:90,el:'veneno',k:[[5,{L:[0,.45,.7]}]],
       gk:[[5,{L:[.02,.5,.62],R:[-.35,.15,.1],tw:-.6}],[16,{L:[.06,.5,.6],R:[-.28,.42,.12],tw:-.5}],[22,{L:[.08,.48,.5],R:[-.08,.42,.42],tw:.1,lp:.1}],[24,{L:[.1,.46,.48],R:[-.08,.42,.44],tw:.1,lp:.1}],[27,{L:[.2,.35,.35],R:[-.14,.62,.34],tw:-.05,lp:-.1}],[36,{R:[-.2,.4,.3],L:[.22,.3,.3]}]]},
     bala:{esp:1,st:13,ac:2,rc:20,dmg:9,sinCaja:1,bala:1,proy:{tipo:'bala',en:13,vL:.27,vH:.17,vyH:.115,y:1.34,yH:1.55,box:[-.3,.3,-.13,.13],vida:50},ven:60,hs:19,bs:13,kb:.08,el:'veneno',
@@ -205,7 +205,7 @@ voto:{ // el jefe final de la historia; en los demás modos se puede elegir. arm
     cHP:{st:12,ac:5,rc:26,dmg:9,box:[-.1,1.35,1,3.1],hs:24,bs:16,kb:.05,launch:.118,aire:1,el:'puno',tr:'R',k:[[12,{R:[-.1,.9,.6]}]]},
     cLK:{st:9,ac:3,rc:13,dmg:3.6,box:[.2,1.4,0,.5],lvl:'l',hs:16,bs:12,kb:.05,el:'puno',k:[[4,{FR:[-.28,.3,.2]}],[9,{FR:[-.16,.2,1.02],lp:.1}],[12,{FR:[-.16,.2,1.02],lp:.1}]]},
     cHK:{st:15,ac:4,rc:26,dmg:7.5,box:[.2,1.95,0,.6],lvl:'l',hs:20,bs:15,kb:.05,cae:1,el:'puno',tr:'R',k:[[15,{R:[-.2,-.5,.9]}]]},
-    jL:{st:7,ac:9,rc:4,dmg:5,box:[0,1.35,.2,1.5],lvl:'h',hs:17,bs:12,kb:.05,el:'puno',tr:'R',k:[[7,{R:[-.1,.3,.9]}]]},
+    jL:{st:7,ac:9,rc:4,dmg:5,box:[0,1.35,.2,1.5],lvl:'h',hs:17,bs:12,kb:.05,el:'puno',k:[[7,{R:[-.1,.3,.9]}]]},
     jH:{st:12,ac:8,rc:8,dmg:9.5,box:[-.1,1.45,-.1,1.6],lvl:'h',hs:28,bs:17,kb:.09,el:'puno',tr:'R',k:[[12,{R:[-.1,-.1,.9]}]]},
     TH:{agarre:1,st:7,ac:2,rc:26,dmg:10.5,alc:1.15,gt:50,gr:28,sep:1.05,el:'puno',
       k:[[7,{R:[-.15,.55,.85],L:[.17,.55,.85],lp:.3}],[12,{R:[-.15,.55,.85],L:[.17,.55,.85],lp:.3}]],
@@ -228,13 +228,13 @@ voto:{ // el jefe final de la historia; en los demás modos se puede elegir. arm
   mecanica:['Wrath','One weak hit cannot stop his attacks. At half health the fire breaks out: he moves faster and hits harder.'],
 },
 lobo:{
-  nombre:'Fenric',titulo:'The Twin Fang',color:'#6fb4ff',luz:0x4aa8ff,vida:98,carga:1,ancho:.34,alto:2,altoAg:1.35,cam:.043,corre:.092,atras:.036,salto:.135,saltoX:.054,
+  nombre:'Fenric',titulo:'The Twin Fang',color:'#6fb4ff',luz:0x4aa8ff,vida:100,carga:1,ancho:.34,alto:2,altoAg:1.35,cam:.043,corre:.092,atras:.036,salto:.135,saltoX:.054,
   golpes:{
     LP:{st:5,ac:3,rc:10,dmg:4,box:[.2,1.15,1.1,1.7],hs:16,bs:11,kb:.05},
     HP:{st:12,ac:4,rc:20,dmg:10,box:[.2,2.1,.5,2],hs:22,bs:16,kb:.09,el:'corte',tr:'S'},
     LK:{st:6,ac:3,rc:10,dmg:4,box:[.2,1.15,.3,1]},
-    HK:{st:11,ac:4,rc:18,dmg:8,box:[.2,1.4,.8,1.7],hs:21,bs:15,kb:.12},
-    cLP:{st:5,ac:3,rc:10,dmg:3,box:[.2,1.15,.6,1.2]},
+    HK:{st:11,ac:4,rc:18,dmg:8,box:[.2,1.4,.3,1.4],hs:21,bs:15,kb:.12},
+    cLP:{st:5,ac:3,rc:10,dmg:3,box:[.2,1.15,.3,.95]},
     cHP:{st:8,ac:5,rc:23,dmg:9,box:[0,1.25,1.1,2.7],hs:24,bs:15,kb:.05,launch:.118,aire:1,el:'corte',tr:'S'},
     cLK:{st:6,ac:3,rc:10,dmg:3,box:[.2,1.15,0,.4],lvl:'l'},
     cHK:{st:10,ac:4,rc:23,dmg:8,box:[.2,1.85,0,.45],lvl:'l',cae:1,el:'corte',tr:'S'},
@@ -271,8 +271,42 @@ for(const[t,d]of[['vaelen',{stand:{hy:.96,R:[-.3,.1,.2]},air:{R:[-.4,.4,.2],L:[.
 }
 {const K=DATOS.kaelor.golpes,G=DATOS.lobo.golpes,de={embate:'ola',luna:'colmillo',remolino:'paso',salto:'jH'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
 {const G=DATOS.astrid.golpes;G.balaAlta={...G.bala,k:G.balaAlta.k,proy:{...G.bala.proy,alta:1}}}
-for(const c of Object.values(DATOS))for(const[id,g]of Object.entries(c.golpes)){
-  g.id=id;g.lvl=g.lvl||'m';g.rango=g.sup?4:g.esp?3:/H/.test(id)&&id!=='TH'?2:1;
+/* ---------- Focus, especiales EX y Ultras ---------- */
+// EX = versión reforzada de cada especial. Cuesta un cuarto de barra y usa los mismos dibujos que la normal, pero encendida.
+const EX={
+  kaelor:{ola:{dmg:12,cae:1,fuerza:2,proy:{vL:.105,vH:.105}},colmillo:{dmg:15,inv:[0,16]},paso:{dmg:12,cae:1,arm:[1,20],mueve:[[3,16,.125,.125]]}},
+  vornak:{zarpa:{dmg:14,inv:[0,12]},embestida:{dmg:16,armN:2,arm:[1,32],mueve:[[12,32,.115,.115]]},abrazo:{dmg:23,alc:1.6,inv:[0,10]}},
+  vaelen:{glifo:{dmg:12,cae:1,fuerza:2,proy:{vL:.092,vH:.092}},sello:{dmg:13,cae:1,proy:{mecha:19,box:[-.7,.7,0,2.3]}},tinta:{dmg:14,inv:[0,16]}},
+  astrid:{bala:{dmg:12,cae:1,bala:0,ven:120,proy:{vL:.3,vH:.3}},frasco:{dmg:9,ven:220,proy:{nube:330,radio:1}},sombra:{rc:7,inv:[1,22]}},
+  voto:{puno:{dmg:11,arm:[2,20],proy:{vL:.1,vH:.1}},carga:{dmg:12,armN:2,mueve:[[14,36,.115,.115]]},condena:{dmg:19,alc:1.7,inv:[0,12]}},
+  lobo:{embate:{dmg:14,cae:1,arm:[1,26],mueve:[[5,27,.115,.115]]},luna:{dmg:14,inv:[0,16]},remolino:{dmg:16,inv:[0,12],mueve:[[8,28,.06,.06]]},salto:{dmg:13,inv:[0,14]}},
+};
+// Ultra: una entrada que, si toca, sigue sola con golpes del personaje (pasos) y remata con una versión mayor del súper. [golpe, daño]
+const ULTRAS={
+  kaelor:{nombre:'Pyre of the Last Oath',de:'paso',g:{st:18,ac:6,box:[.1,1.8,0,2.2],mueve:[[4,18,.16,.16]]},pasos:[['LP',3],['HK',4],['HP',6],['super',19]]},
+  vornak:{nombre:'Winter Without End',de:'embestida',g:{mueve:[[8,30,.115,.115]]},pasos:[['LP',4],['HP',6],['HK',5],['super',18]]},
+  vaelen:{nombre:'Epilogue in Black',de:'tinta',g:{st:8,ac:10,box:[-.3,1.5,0,2.6],mueve:[[5,18,.14,.14]]},pasos:[['LP',3],['HK',5],['HP',5],['super',19]]},
+  astrid:{nombre:'Waltz of the Black Plague',de:'HP',g:{mueve:[[4,15,.2,.2]]},pasos:[['LK',3],['HK',4],['HP',6],['super',19]]},
+  voto:{nombre:'Judgement of Cinders',de:'carga',g:{mueve:[[10,36,.115,.115]]},pasos:[['LP',4],['HK',5],['HP',6],['super',19]]},
+  lobo:{nombre:'Eclipse of the Pack',de:'embate',g:{mueve:[[5,27,.135,.135]]},pasos:[['HP',5],['remolino',9],['super',19]]},
+};
+// Golpes que rompen un Focus o una armadura
+const ROMPE={kaelor:['paso'],vornak:['embestida'],vaelen:['sello'],astrid:['frasco'],voto:['carga'],lobo:['salto']};
+for(const[t,d]of Object.entries(DATOS)){
+  const G=d.golpes,U=ULTRAS[t];
+  for(const id of ROMPE[t])G[id].romp=1;
+  for(const id in EX[t]){const b=G[id],x=EX[t][id];G[id+'_ex']={...b,...x,base:id,ex:1,...(b.proy?{proy:{...b.proy,...x.proy}}:{})}}
+  // Focus: cuanto más se carga, más pega. Desde el segundo nivel el rival se desploma y el tercero no se puede bloquear.
+  [[5,0],[8,1],[11,1]].forEach(([dmg,q],n)=>{G['foco'+(n?n+1:'')]={base:'foco',foco:n+1,st:9,ac:4,rc:21,dmg,box:[.1,1.75,.3,2],hs:25,bs:17,kb:.07,derrumba:q,imbloq:n===2?1:0,romp:n===2?1:0,el:G.HP.el,tr:G.HP.tr,k:G.HP.k}});
+  G.super.romp=1;
+  const b=G[U.de];
+  G.ultra={...b,lvl:'m',tr:b.tr||G.HP.tr,...U.g,base:U.de,esp:1,sup:1,ultra:1,romp:1,arm:0,cae:0,launch:0,inv:[0,(U.g.st||b.st)+3],rc:38,dmg:5,hs:60,kb:.03,pausa:84,pausaEn:4,nombre:U.nombre};
+  G.ultra.pasos=U.pasos.map(([id,dmg],n)=>{const fin=n===U.pasos.length-1;
+    return{...G[id],base:id,lvl:'m',esp:1,sup:1,ultra:2,romp:1,fin,dmg,hs:60,kb:.02,launch:fin?.1:0,cae:fin?1:0,congela:0,ven:fin?G[id].ven:0,proy:0,sinCaja:0,armJ:0,pausa:0,pausaEn:-1,inv:0,mueve:0,box:[-.6,4,0,3]}});
+}
+const regla=(g,id)=>{
+  g.id=g.base||id;id=g.id;g.lvl=g.lvl||'m';g.rango=g.sup||g.foco?4:g.esp?3:/H/.test(id)&&id!=='TH'?2:1;
   g.cad=g.rango===2?id==='HP'?2:id==='cHP'?2.2:2.5:g.rango; // lugar en una cadena
   if(g.rango===1&&!g.agarre&&id[0]!=='j')g.hs+=3;
-}
+};
+for(const c of Object.values(DATOS))for(const[id,g]of Object.entries(c.golpes)){regla(g,id);if(g.pasos)g.pasos.forEach(regla)}

@@ -1,9 +1,9 @@
-# Convierte las animaciones de Mixamo (referencias/*-animations/*.fbx) y las libres de Quaternius y KayKit (assets/animaciones) en js/movimientos3d.js
+# Convierte las animaciones de Mixamo (referencias/*-animations/*.fbx) y las libres de Quaternius, KayKit, karate, ACCAD y CMU (assets/animaciones) en js/movimientos3d.js
 # Uso: python herramientas/animaciones.py
 # Guarda, a 30 cuadros por segundo, cuánto gira cada hueso respecto a la pose en T; actores.js lo pasa a cada personaje.
 import os,base64,json
 import numpy as np
-import fbx,glb
+import fbx,glb,captura,fenric,kaelor,vornak,vaelen,astrid,voto
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));K=R+'/referencias/kaelor-animations/';V=R+'/referencias/vorna-animations/';G=K+'great sword '
 E=R+'/referencias/Vaelen, el Escriba sin Rostro animations/';A_=R+'/referencias/Astrid, la Sombra de la Plaga animations/pistol '
 D_=R+'/assets/animaciones/descargas/';U1=D_+'Universal_Animation_Library[Standard]/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard_RM.glb#'
@@ -44,6 +44,13 @@ CLIPS={
  'e_golpeI':(E+'Standing React Large From Left',0,90,'s'),'e_golpeD':(E+'Standing React Large From Right',0,90,'s'),
  'e_muere':(E+'Standing React Death Backward',0,200,'s'),'e_cubre':(E+'Standing Block Idle',0,100,'q'),
 }
+# Patadas de Fenric, de capturas reales. nombre: (lector, archivo, pierna, segundo del golpe, antes, después, cuánto queda del brazo grabado)
+# Van a 120 cuadros por segundo, el doble que las demás, para no perder el latigazo.
+REAL={
+ 'l_low':(captura.karate,D_+'Karate_Kyokushin_CC0/B0371_S3_T1.c3d','Right',1.77,.4,.7,.3),
+ 'l_barre':(captura.bvh,D_+'ACCAD_CC-BY-3.0/Male2_G13_CrescentRight.bvh','Right',.83,.4,.7,.3),
+ 'l_pisa':(captura.bvh,D_+'ACCAD_CC-BY-3.0/Male2_G3_SidekickLeadingRight.bvh','Right',.63,.4,.7,0),
+}
 def cuat(M): # matrices -> cuaterniones xyzw, continuos en el tiempo
     m=M.reshape(-1,3,3);t=np.stack([1+m[:,0,0]-m[:,1,1]-m[:,2,2],1-m[:,0,0]+m[:,1,1]-m[:,2,2],1-m[:,0,0]-m[:,1,1]+m[:,2,2],1+m[:,0,0]+m[:,1,1]+m[:,2,2]],1);k=t.argmax(1);q=np.zeros((len(m),4))
     a,b,c=m[:,2,1]-m[:,1,2],m[:,0,2]-m[:,2,0],m[:,1,0]-m[:,0,1];d,e,f=m[:,1,0]+m[:,0,1],m[:,0,2]+m[:,2,0],m[:,2,1]+m[:,1,2]
@@ -79,4 +86,8 @@ for n,c in CLIPS.items():
     A=np.concatenate([np.concatenate(S,1)*8000,np.concatenate(pol,1)*32000,dos[:,None]*32000]+[cuat(D(b))*32000 for b in Q],1)
     A=np.clip(np.round(A),-32767,32767).astype('<i2');tot+=A.nbytes
     sal[n]={'i':c[1],'n':len(fr),'a':round(float(avance),4),'d':base64.b64encode(A.tobytes()).decode()};print(n,A.shape,'avance %.2f'%avance,'manos %.1f-%.1f'%(dos.min(),dos.max()),'cadera y %.2f-%.2f z %.2f-%.2f'%(S[0][:,1].min(),S[0][:,1].max(),S[0][:,2].min(),S[0][:,2].max()))
-open(R+'/js/movimientos3d.js','w',encoding='utf8').write('// Generado por herramientas/animaciones.py a partir de Mixamo, Quaternius (CC0) y KayKit (CC0). No editar a mano.\nconst MOV3D='+json.dumps({'base':base,'clips':sal},separators=(',',':'))+';\n');print('KB',tot//1024)
+guar={b:x[0] for b,x in captura.deco(sal['u_idle'],Q).items()}
+for n,(lee,arch,pie,ti,antes,des,br) in REAL.items():
+    D=captura.guardia(captura.clip(lee(arch),ref,base['brazo'],pie,max(0,ti-antes),ti+des,ti),guar,br);sal[n]=captura.empaca(D,Q,cuat);print(n,sal[n]['n'],'golpe en el cuadro %.1f'%D['imp'])
+sal.update(fenric.crea(ref,base,sal['u_idle'],Q,cuat,D_));sal.update(kaelor.crea(ref,base,sal['k_idle'],Q,cuat,D_));sal.update(vornak.crea(ref,base,sal['v_idle'],Q,cuat,D_));sal.update(vaelen.crea(ref,base,sal['e_idle'],Q,cuat,D_));sal.update(astrid.crea(ref,base,sal['a_idle'],Q,cuat,D_));sal.update(voto.crea(ref,base,sal['v_idle'],Q,cuat,D_))
+open(R+'/js/movimientos3d.js','w',encoding='utf8').write('// Generado por herramientas/animaciones.py a partir de Mixamo, Quaternius (CC0), KayKit (CC0), karate Kyokushin (CC0), ACCAD (CC-BY 3.0) y CMU. No editar a mano.\nconst MOV3D='+json.dumps({'base':base,'clips':sal},separators=(',',':'))+';\n');print('KB',tot//1024)

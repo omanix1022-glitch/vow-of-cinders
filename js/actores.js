@@ -55,7 +55,7 @@ class Resorte{
   paso(dt){for(let n=2;n--;){this.v+=(-this.k*this.x-this.c*this.v)*dt/2;this.x+=this.v*dt/2}}
 }
 // Rapidez (por segundo) con la que el cuerpo entra en cada estado
-const ENTRA={hit:27,block:42,launch:22,down:30,getup:16,prejump:40,land:36,run:15,back:26,air:20,crouch:20,thrown:22,win:6};
+const ENTRA={hit:27,block:42,launch:22,down:30,getup:16,prejump:40,land:36,run:15,back:26,air:20,crouch:20,thrown:22,win:6,foco:22,dash:24,derrumbe:16};
 
 /* ---------- Captura de movimiento ---------- */
 const N3=MOV3D.base.q.length,QI={};MOV3D.base.q.forEach((n,i)=>QI[n]=i);
@@ -111,7 +111,7 @@ class Actor{
   // Elige el clip del momento. Si no hay, el golpe usa las poses de datos.js
   elige(f,t){
     const M=MOVER[this.tipo],E=M.estados,ultimo=l=>{let r=l[0];for(const x of l)if(t>=(x.desde||0))r=x;return r};let l;
-    if(f.st==='atk')l=M.golpes[f.mv.id];else if(f.st==='grab')l=M.golpes[f.mv.id+'_g'];
+    if(f.st==='atk')l=M.golpes[f.mv.ultra===1?'ultra':f.mv.ultra===2&&f.mv.id==='super'?'superU':f.mv.id];else if(f.st==='grab')l=M.golpes[f.mv.id+'_g'];
     else if(f.st==='walk'){if(f.paso!==this.pasoA)this.dirA=f.paso>=(this.pasoA??0)?'adelante':'atras';this.pasoA=f.paso;l=E[this.dirA||'adelante']}
     else if(f.st==='hit'){const q=f.bajo?'hitc':f.alto===false?'hitm':'hit';l=f.combo%2===0&&E[q+'2']||E[q]}
     else if(f.st==='block')l=E[f.bajo?'blockc':'block'];
@@ -219,6 +219,7 @@ class Actor{
     const r=this.res;
     switch(f.st){
       case'hit':{const k=f.bajo||f.alto===false?1:-1,s=.7+Math.min(.8,(f.aturd||16)/28);r.lp.v+=k*2*s;r.hp.v+=k*4*s;r.tw.v-=2*s;r.hd.v+=(Math.random()<.5?-2.5:2.5)*s;r.hy.v-=.5*s;r.ro.v+=(Math.random()-.5)*2.5*s;break}
+      case'derrumbe':r.lp.v+=3;r.hp.v+=4;r.hy.v-=1.6;r.hd.v+=2.5;break;
       case'block':r.lp.v-=2;r.hy.v-=.5;r.hp.v+=1.6;break;
       case'land':r.hy.v-=this.jefe?2.2:this.vk?1.6:1.2;r.lp.v+=1.2;r.hp.v+=1.8;break;
     }
@@ -237,7 +238,7 @@ class Actor{
         const q=f.st==='hit'||f.st==='launch'?.35:.8;
         for(let i=0;i<NV;i++){this.off[i]=z.v[i]-m.v[i];this.ov[i]=limita(this.vel[i],-5,5)*q}
         for(let n=0;n<N3;n++){const i=NV+n*3;logq(_q1.copy(m.q[n]).invert().premultiply(z.q[n]),this.off,i);for(let k=0;k<3;k++)this.ov[i+k]=limita(this.vel[i+k],-10,10)*q}
-        this.w=f.mv?limita(this.e&&this.e.desde?16:240/f.mv.st,14,42):ENTRA[f.st]||12;if(estado!==this.estado||rep)this.evento(f,this.estado);this.clave=clave;this.estado=estado;
+        this.w=f.mv?limita(this.e&&this.e.desde?this.e.w||16:240/f.mv.st,14,42):ENTRA[f.st]||12;if(estado!==this.estado||rep)this.evento(f,this.estado);this.clave=clave;this.estado=estado;
       }
       this.tAnt=f.t;
       const w=this.w,e=Math.exp(-w*dt),O=this.off,U=this.ov,a=this.za;for(let i=0;i<NV;i++)a.v[i]=z.v[i];for(let n=0;n<N3;n++)a.q[n].copy(z.q[n]);
@@ -248,7 +249,7 @@ class Actor{
     }
     const salto=Math.abs(x-this.xAnt)>.8;if(salto)this.estela2=[];const mov=salto?0:(x-this.xAnt)*f.cara,dy=salto?0:y-this.yAnt;this.xAnt=x;this.yAnt=y;
     if(dt>.002&&!quieto){const a=limita(mov/dt,-6,6)-this.v;this.v+=a*Math.min(1,dt*10);this.ac+=(limita(a*.04,-.09,.09)-this.ac)*Math.min(1,dt*8)}
-    const tiembla=quieto&&(f.st==='hit'||f.st==='launch'||f.st==='block')?Math.sin(performance.now()*.09)*(f.st==='block'?.02:.042):0;
+    const tiembla=quieto&&(f.st==='hit'||f.st==='launch'||f.st==='derrumbe'||f.st==='block')?Math.sin(performance.now()*.09)*(f.st==='block'?.02:.042):0;
     this.G.position.set(x+tiembla,y,0);this.G.scale.x=f.cara;
     this.montar(f,t,dt,mov,dy,y);
     this.hielo.visible=hielo;if(hielo){this.hielo.position.set(x,0,0);this.hielo.scale.setScalar(Math.min(1,.4+f.t*.12))}

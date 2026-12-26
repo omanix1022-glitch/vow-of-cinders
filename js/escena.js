@@ -176,7 +176,13 @@ class Efectos{
       if(f.ven>0){for(let i=n(.35);i--;)this.humo.emite(f.x+az(-.3,.3),f.y+az(.5,1.7),az(.1,.4),az(-.15,.15),az(.2,.6),0,COL.bruma,az(.5,1),az(.05,.1),{f:1,fin:az(.16,.28),a:.42});for(let i=n(.22);i--;)this.luz.emite(f.x+az(-.3,.3),f.y+az(.4,1.7),.35,0,az(.3,.8),0,COL.veneno,az(.4,.8),az(.008,.016),{f:.4})}
       if(f.runas>=3)for(let i=n(.3);i--;)this.luz.emite(f.x+az(-.4,.4),f.y+az(.8,1.9),az(0,.4),0,az(.3,.9),0,COL.runa,az(.4,.8),az(.008,.016),{f:.5});
       if(f.d.carga&&Math.max(...f.carga)>=CARGA)for(let i=n(.6);i--;){const a=az(0,6.3);this.luz.emite(f.x+Math.cos(a)*.5,f.y+.05,Math.sin(a)*.3+.2,0,az(.6,1.5),0,COL.luna,az(.3,.6),az(.007,.014),{f:.5})} // carga lista
+      // concentración: tinta y ceniza que suben alrededor, más densas cuanto más carga
+      if(f.st==='foco'){const q=t>=FOCO3?3:t>=FOCO2?2:1;for(let i=n(1.2+q*.7);i--;){const a=az(0,6.28),r=az(.45,.95);this.humo.emite(f.x+Math.cos(a)*r,az(.05,1.3),Math.sin(a)*.35,-Math.cos(a)*.7,az(.5,1.7),0,[.02,.018,.022],az(.35,.75),az(.05,.13),{f:1.6,fin:az(.12,.26),a:.62})}
+        for(let i=n(.7*q);i--;){const a=az(0,6.28),r=az(.6,1.2);this.luz.emite(f.x+Math.cos(a)*r,1.15+Math.sin(a)*r,az(0,.5),-Math.cos(a)*2.4,-Math.sin(a)*2.4,0,q>2?COL.oro:COL.blanco,.32,.013,{e:.05})}}
       if(f.st!=='atk')continue;
+      if(g.ex)for(let i=n(2.4);i--;)this.luz.emite(f.x+c*az(-.4,.7),f.y+az(.2,2),az(0,.5),-c*az(.2,1.6),az(.3,1.6),0,COL.oro,az(.2,.5),az(.01,.022),{f:1,e:.05});
+      if(g.foco&&t<g.st+g.ac)for(let i=n(3);i--;)this.humo.emite(f.x+c*az(.1,1),az(.7,1.7),az(-.1,.4),c*az(.5,2.6),az(-.2,.7),0,[.02,.018,.022],az(.3,.6),az(.06,.13),{f:2,fin:az(.14,.26),a:.65});
+      if(g.ultra)for(let i=n(3);i--;)this.luz.emite(f.x+c*az(-.6,.6),f.y+az(.2,2.1),az(-.1,.5),-c*az(.6,3),az(-.2,.9),0,TONO[f.tipo],az(.25,.55),az(.012,.026),{f:1,e:.06});
       if(g.id==='tinta'&&t>4&&t<20)for(let i=n(4);i--;){this.humo.emite(f.x+c*az(.3,.9),f.y+az(.4,2.4),az(-.1,.4),c*az(-.3,.8),az(.6,2.6),0,COL.tinta,az(.3,.7),az(.07,.14),{f:2,g:2,fin:az(.16,.3),a:.75});this.luz.emite(f.x+c*az(.3,1),f.y+az(.4,2.3),az(0,.5),c*az(-.4,.8),az(.5,2.4),0,COL.runa,az(.2,.5),az(.01,.026),{f:1,e:.03})}
       if((g.id==='glifo'||g.id==='sello')&&t<g.proy.en)for(let i=n(2);i--;){const a=az(0,6.28),r=az(.3,.7);this.luz.emite(f.x+c*.65+Math.cos(a)*r,f.y+1.15+Math.sin(a)*r,.3,-Math.cos(a)*r*4,-Math.sin(a)*r*4,0,COL.runa,.22,.016,{e:.03})}
       if(g.tp&&t>3&&t<g.tp-4)for(let i=n(4);i--;)this.humo.emite(f.x+az(-.3,.3),az(.05,1.7),az(-.1,.4),az(-.3,.3),az(.2,.8),0,[.022,.03,.022],az(.3,.6),az(.12,.2),{f:2,fin:az(.25,.42),a:.7});
@@ -191,7 +197,7 @@ class Efectos{
       if(g.id==='carga'&&t>12&&t<37){for(let i=n(5);i--;)this.llama(f.x+c*az(-.4,.7),f.y+az(.3,2.1),-c*az(.3,2),az(.1,1.2),1.25);for(let i=n(1.5);i--;)this.humo.emite(f.x-c*.3,az(.03,.3),az(-.2,.4),-c*az(.3,1.5),az(.1,.7),0,COL.polvo,az(.4,.9),.12,{f:2,fin:.45,a:.3})}
       if(g.id==='furia')for(let i=n(t<26?5:9);i--;)t<26?this.luz.emite(f.x+az(-1.4,1.4),az(0,2.6),az(-.3,.5),0,az(.6,2),0,COL.fuego,az(.3,.6),.02,{e:.03}):this.llama(f.x+az(-.9,.9),az(0,2),az(-2,2),az(.8,3),1.6);
       if(g.id==='abrazo'&&t<12)for(let i=n(2);i--;)this.luz.emite(f.x+c*az(.3,1.2),az(.8,1.9),az(0,.5),0,az(-.3,.5),0,COL.hielo,az(.2,.5),.02);
-      if(g.sup){
+      if(g.sup&&(!g.ultra||g.fin&&g.id==='super')){
         // el estallido, una sola vez por súper
         if(t<11)f.fxSup=0;else if(!f.fxSup){f.fxSup=1;
           if(f.tipo==='kaelor'){for(let i=0;i<5;i++)this.grieta(f.x+c*(.9+i*.8),1.25-i*.09,[7,1.9,.25],4.5,az(-.15,.25));this.cascotes(f.x+c*1,26,1.2);this.cascotes(f.x+c*2.6,20,1);this.rescoldos(f.x+c*2,1,60);if(this.ll)for(let i=0;i<5;i++){const x=f.x+c*(.9+i*.8),w=i*.045;this.ll.boom(x,.65,1.5-i*.08,[.6,.15,.02],.8,{espera:w,z:-.15});this.ll.brote(x+az(-.15,.15),az(2,2.7),BROTE_C,.8,{espera:w,z:az(-.2,.15)});this.ll.placa(0,x,0,1.9,[0,0,0],4,{piso:true,op:.8,z:.1,crece:0,espera:w})}this.aro(f.x+c*1,7,COL.fuego,.6);this.estalla&&this.estalla(f,COL.fuego)}
@@ -213,6 +219,7 @@ class Efectos{
       }}
     this.ola.intensity=0;for(const o of this.tiros)for(const k in o)o[k].visible=false;this.nubes.forEach(l=>l.intensity*=Math.exp(-dt*6));
     for(const p of sim.proy){const c=p.cara,q=this.tiros[p.de][p.tipo],s=p.g.proy;
+      if(p.ex)for(let i=n(2.2);i--;)this.luz.emite(p.x+az(-.3,.3),(p.tipo==='sello'?.3:p.y||.7)+az(-.4,.4),az(0,.4),-c*az(.3,2),az(-.2,1),0,COL.oro,az(.2,.5),az(.01,.022),{e:.05});
       if(q){q.visible=true;q.position.x=p.x;if(p.tipo!=='sello')q.position.y=p.y;if(p.tipo!=='bala'){this.ola.color.set(p.tipo==='frasco'?0x7dff4a:0x9a78ff);this.ola.position.set(p.x,p.tipo==='sello'?.5:p.y,.7);this.ola.intensity=p.tipo==='sello'?3+p.t/s.mecha*5:5}}
       if(p.tipo==='glifo'){const u=q.userData,k=(p.pot?1.55:1)*Math.min(1,.4+p.t/10);q.scale.setScalar(k);u.aro.rotation.z=-c*p.t*.11;u.L.material.map=RUNAS[(p.t/14|0)%6];u.L.scale.setScalar(.6+.05*Math.sin(p.t*.4));
         for(let i=n(p.pot?3:1.6);i--;)this.luz.emite(p.x-c*az(0,.3),p.y+az(-.35,.35)*k,az(-.1,.3),-c*az(.2,1.4),az(-.3,.5),0,COL.runa,az(.25,.6),az(.01,.024),{f:1});for(let i=n(1);i--;)this.humo.emite(p.x-c*.2,p.y+az(-.3,.3),az(-.2,.1),-c*az(.1,.8),az(-.2,.4),0,COL.tinta,az(.3,.7),az(.08,.14),{f:1,fin:.24,a:.5});continue}
@@ -297,8 +304,8 @@ class Escena{
   fogonazo(col,k){this.fl=[col[0],col[1],col[2],Math.max(k,this.fl[3])]}
   // Reacción de la cámara a un golpe: empujón, acercamiento, onda y separación de colores
   golpea(e){
-    const sup=e.g&&e.g.golpesEn,k=e.ko?1.7:e.esp?1.15:e.heavy?.8:.22,c=e.contra&&!e.ko?1.3:1;
-    this.sacudir(e.ko?.17:sup?.06:e.esp?.1:e.heavy?.062:.016);this.empuje+=e.dir*.055*k;this.zum=Math.max(this.zum,sup?.12:.3*k*c);
+    const sup=e.g&&e.g.golpesEn,k=e.ko?1.7:e.fin?1.6:e.esp?1.15:e.heavy?.8:.22,c=e.contra&&!e.ko?1.3:1;
+    this.sacudir(e.ko?.17:e.fin?.16:sup?.06:e.esp?.1:e.heavy?.062:.016);this.empuje+=e.dir*.055*k;this.zum=Math.max(this.zum,sup?.12:.3*k*c);
     if(e.heavy||e.ko)this.ab=Math.max(this.ab,.0035*k*c);if(!sup&&(e.esp||e.contra||e.ko))this.onda(e.x,e.y,e.ko?1.5:.75*c,e.ko?.7:.42);
     const q=e.el==='fuego'?[1,.55,.25]:e.el==='runa'?[.72,.58,1]:e.el==='veneno'?[.66,1,.5]:e.el==='hielo'||e.el==='garra'?[.55,.85,1]:[1,.94,.84];if(e.ko)this.fogonazo(q,.42);else if(e.heavy&&!sup)this.fogonazo(q,.05*c);if(e.ko)this.apaga=1;
   }
@@ -312,11 +319,16 @@ class Escena{
     let d=Math.max(5.7+altos,anc),lim=Math.max(0,LIMITE+1.1-d*.268*Math.min(asp,2));
     const base={x:limita((a.x+b.x)/2,-lim,lim),y:1.5+alto*.4,d:d+alto*.35,look:d*.196+.05+alto*.55,r:7};
     let osc=0;
-    if(sim.pausaSup>0){const f=sim.f[sim.supDe];Object.assign(base,{x:f.x+f.cara*.35,y:1.35,d:3.9+altos,look:1.42+altos*.6,lat:f.cara*1.1,r:11});osc=1}
+    const def=sim.f.find(f=>f.st==='atk'&&f.guion>=0);
+    if(sim.pausaSup>0&&sim.f[sim.supDe].mv&&sim.f[sim.supDe].mv.ultra){ // definitivo: la cámara rodea a quien lo lanza
+      const f=sim.f[sim.supDe],u=1-sim.pausaSup/f.mv.pausa,s=u*u*(3-2*u);Object.assign(base,{x:f.x+f.cara*.15,y:.75+s*.75+altos*.4,d:2.9+s*1+altos,look:1.5-s*.08+altos*.7,lat:f.cara*(-.7+s*3.3),r:u<.05?30:14});osc=1}
+    else if(def){const n=def.guion,ult=def.mv.fin,m=(a.x+b.x)/2; // y cambia de lado en cada golpe
+      Object.assign(base,ult?{x:limita(m,-lim,lim),y:1.05,d:5.3+altos,look:1.35+altos*.4,lat:-def.cara*1.5,r:9}:{x:m,y:n%2?1:1.75,d:4.1+altos+Math.max(0,sep-1.4)*.7,look:1.25+altos*.5,lat:(n%2?-1:1)*def.cara*1.5,r:10});osc=.55}
+    else if(sim.pausaSup>0){const f=sim.f[sim.supDe];Object.assign(base,{x:f.x+f.cara*.35,y:1.35,d:3.9+altos,look:1.42+altos*.6,lat:f.cara*1.1,r:11});osc=1}
     else if(sim.fase==='ko'&&sim.ganador>=0){const g=sim.f[sim.ganador];if(sim.tf>85)Object.assign(base,{x:limita(g.x,-lim,lim),y:1.3,d:4.7+altos,look:1.35+altos*.6,lat:g.cara*.7,r:2.6})}
     else if(sim.f.some(f=>f.st==='grab'&&f.mv.cmd)){const g=sim.f.find(f=>f.st==='grab');Object.assign(base,g.mv.alza?{x:g.x+g.cara*.6,d:6.9,y:1.7,look:1.72,lat:-g.cara*1.1,r:5}:{x:g.x+g.cara*.4,d:4.9,look:1.45,lat:-g.cara*.9,r:4})}
     if(sim.fase==='intro'&&sim.tf<70){base.d=Math.max(4.6,base.d-1.2);base.r=2}
-    this.osc+=(osc-this.osc)*Math.min(1,dt*10);if(osc){const v=V(sim.f[sim.supDe].x,1.5,0).project(this.cam);this.foco=[v.x*.5+.5,v.y*.5+.5]}
+    this.osc+=(osc-this.osc)*Math.min(1,dt*10);if(osc){const v=V((def||sim.f[sim.supDe]).x,1.5,0).project(this.cam);this.foco=[v.x*.5+.5,v.y*.5+.5]}
     this.camara(base,dt,ya);
   }
   dibujar(dt){

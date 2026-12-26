@@ -55,7 +55,7 @@ const Sonido={
 
   /* --- pelea --- */
   ataque(e,f){
-    const g=e.g,x=f.x,H=g.rango>=2,T=f.tipo,ka=T==='kaelor';if(g.sup)return;
+    const g=e.g,x=f.x,H=g.rango>=2,T=f.tipo,ka=T==='kaelor';if(g.ultra===2){if(g.fin)this.estallido(f);else{this.toca('aire',{v:.9,r:.6,x});if(g.tr==='S')this.toca('filo',{v:.3,r:.85,x})}return}if(g.sup)return;
     if(g.esp){
       this.voz(e.i,f.tipo,'esfuerzo',x,.8);
       if(ka){this.toca('aire',{v:.8,r:.55,x});this.toca(g.id==='ola'?'fuego':'prende',{v:.75,x,eco:.3});if(g.id!=='ola')this.toca('filo',{v:.4,r:.75,x,ret:g.st/60})}
@@ -125,6 +125,31 @@ const Sonido={
     else if(T==='voto'){this.toca('prende',{v:.9,r:.7,x,eco:.5,ret:.2});this.toca('trueno',{v:.8,r:.8,ret:1,eco:.4});for(const t of[1.12,1.25,1.39]){this.toca('piedra',{v:1,r:.75,x,ret:t,eco:.4});this.toca('grave',{v:.9,r:.75,x,ret:t});t>1.3&&this.toca('meteoro',{v:.9,r:.85,x,ret:t,eco:.4})||this.toca('llamarada',{v:.75,r:.7,x,ret:t,eco:.4});this.bajo(.6,.2,90,32,t)}}
     else{this.toca('escarcha',{i:0,v:.8,x,eco:.6,ret:.15});this.toca('tambor3',{v:.8,eco:.6,ret:.5});for(const t of[.98,1.06])this.toca('hielof',{v:.95,r:.8,x,ret:t,eco:.6});this.toca('escarcha',{i:1,v:.9,r:.8,x,ret:.96,eco:.6})}
   },
+  // Definitivo: grito, tambores y un trueno mientras la cámara lo rodea (casi segundo y medio)
+  ultra(f){
+    const x=f.x,T=f.tipo;this.baja=Math.min(this.baja,.2);this.voz(f.i,T,{kaelor:'kgrito',vornak:'vgrito',vaelen:'egrito',astrid:'agrito',voto:'vgrito',lobo:'kgrito'}[T],x,1.25,{eco:.8,ret:.3});
+    this.toca('tambor',{v:1.3,r:.78,eco:.9});this.toca('trueno',{v:.7,r:.7,eco:.6,ret:.04});this.bajo(.7,1.3,38,92);for(const t of[.62,.84,1.02,1.16,1.27])this.toca('tambor2',{v:.5+t*.35,r:1,eco:.4,ret:t});
+    if(T==='kaelor'||T==='lobo'){this.toca('desenvaina',{v:1,r:.85,x,eco:.8,ret:.12});if(T==='lobo')this.toca('desenvaina',{v:.8,x,eco:.8,ret:.34})}
+    else if(T==='vaelen'){this.toca('oscuro',{i:2,v:1,r:.7,x,eco:.8,ret:.1});for(let k=0;k<4;k++)this.toca('pagina',{v:.6,r:.8+k*.1,x,ret:.3+k*.16})}
+    else if(T==='astrid'){this.toca('gatillo',{v:.9,x,eco:.7,ret:.2});this.toca('desenvaina',{v:.6,r:1.15,x,eco:.7,ret:.5})}
+    else if(T==='voto'){this.toca('piedra',{v:1,r:.6,x,eco:.5,ret:.1});this.toca('prende',{v:.8,r:.7,x,eco:.5,ret:.4})}
+    else this.toca('escarcha',{i:0,v:.9,x,eco:.7,ret:.2});
+  },
+  // Último golpe de un definitivo
+  estallido(f){
+    const x=f.x,T=f.tipo,t=.18;this.toca('trueno',{v:.9,r:.85,ret:t,eco:.5});this.toca('piedra',{v:.9,r:.75,x,ret:t});this.bajo(.7,.5,80,26,t);
+    if(T==='kaelor'||T==='voto')this.toca('meteoro',{v:1,x,ret:t,eco:.5})||this.toca('llamarada',{v:1.1,r:.7,x,ret:t,eco:.5});
+    else if(T==='vaelen')this.toca('oscuro',{i:0,v:1,r:.75,x,ret:t,eco:.7});
+    else if(T==='lobo')for(let k=0;k<4;k++)this.toca('filo',{v:.5,r:.8+k*.08,x,ret:t+k*.09,eco:.4});
+    else if(T==='vornak'){this.toca('hielof',{v:1,r:.75,x,ret:t,eco:.7});this.toca('escarcha',{i:1,v:.9,r:.8,x,ret:t,eco:.6})}
+  },
+  foco(f,cancela){const x=f.x;this.toca('oscuro',{i:1,v:cancela?.7:.45,r:cancela?1.25:.7,x,eco:.5});this.toca('aire',{v:.45,r:.42,x});if(cancela){this.toca('tambor2',{v:.8,eco:.4});this.toca('acero',{i:0,v:.25,r:1.2,x,eco:.7})}},
+  nivelFoco(f,n){this.toca('tambor2',{v:n>2?1:.65,r:n>2?1.15:.95,x:f.x,eco:.5});if(n>2)this.toca('acero',{i:0,v:.35,r:.9,x:f.x,eco:.9})},
+  absorbe(e){this.toca('cuerpo',{v:.8,r:.7,x:e.x,eco:.3});this.toca('grave',{v:.6,r:.75,x:e.x});this.bajo(.35,.18,90,40)},
+  derrumbe(f){this.toca('tambor',{v:1,r:.7,eco:.8});this.toca('grave',{v:.9,r:.65,x:f.x,eco:.5});this.bajo(.6,.5,70,28)},
+  rompe(e){this.toca('acerof',{v:.7,r:.8,x:e.x,eco:.5});this.toca('vidrio',{v:.6,r:.8,x:e.x,eco:.3});this.toca('fuerte',{v:.7,x:e.x})},
+  ex(f){this.toca('acero',{i:0,v:.4,r:1.3,x:f.x,eco:.8});this.toca('tambor2',{v:.6,r:1.1,eco:.4})},
+  rapida(f){this.toca('pisada',{v:.5,r:.8,x:f.x});this.toca('airel',{v:.4,r:.8,x:f.x})},
   salto(f){this.toca('airel',{v:.35,r:.75,x:f.x});if(f.tipo==='kaelor'||f.tipo==='lobo')this.toca('malla',{v:.2,x:f.x})},
   dash(f){this.toca('airel',{v:.45,r:.65,x:f.x});this.toca('pisada',{v:.3,x:f.x,f:1800})},
   aterriza(f){if(f.tipo==='voto')return void(this.toca('cuerpo',{v:.6,r:.6,x:f.x}),this.toca('piedra',{v:.5,r:.7,x:f.x}),this.bajo(.45,.2,80,32));const vk=f.tipo==='vornak';this.toca('pisada',{v:vk?.4:.24,r:vk?.8:1.05,x:f.x,f:2200})},

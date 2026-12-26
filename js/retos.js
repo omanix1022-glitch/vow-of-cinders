@@ -94,7 +94,7 @@ function danoCombo(tipo,i){const q=tipo+i;return medido[q]??(medido[q]=Math.roun
 function listaCombos(volver,tipo='kaelor'){
   const L=Entreno.letras(),una=t=>`<section style="--c:${DATOS[t].color}">${COMBOS[t].map(([n,p],i)=>`<div class="linea"><b>${i+1}</b><h3>${n}</h3>${comboHTML(t,pasosDe(p),1,-1)}<em>${danoCombo(t,i)} damage</em></div>`).join('')}</section>`;
   abrir('ayuda',{titulo:'Combo List',clase:'ayuda fichas combos',atras:volver,items:[...TIPOS.map(t=>[DATOS[t].nombre,()=>{},()=>{$('menu').querySelector('.listas').innerHTML=una(t)}]),['Back',volver]],html:`<div class="listas"></div>
-  <p class="nota">Press the next button as soon as the previous hit lands. Any combo follows this order: up to three light attacks, heavy punch, heavy kick, special, super. When ↓ + ${L.HP} launches the opponent, hold up to jump after them and keep hitting in the air. Arrows assume you are facing right.</p>`});
+  <p class="nota">Press the next button as soon as the previous hit lands. Any combo follows this order: up to three light attacks, heavy punch, heavy kick, special, super. When ↓ + ${L.HP} launches the opponent, hold up to jump after them and keep hitting in the air. To go further, press Focus as a special connects, dash in and start again, or finish with your Ultra. Arrows assume you are facing right.</p>`});
   marcar(TIPOS.indexOf(tipo),true);
 }
 
@@ -133,7 +133,7 @@ const Reto={
   reinicia(){if(this.demo)this.demo=new Demo(this.pasos);this.c=this.demo?this.demo.c:new Cuenta(this.pasos);this.espera=0;this.visto='';this.pinta()},
   muestra(){this.demo=new Demo(this.pasos);recoloca(0)},
   leer(S,e){ // durante la muestra juega la computadora; cualquier botón la termina
-    if(!this.demo)return e;if(BOTONES.some(b=>e[b])||e.pide){this.demo=null;recoloca(0);return{x:0,y:0}}
+    if(!this.demo)return e;if(BOTONES.some(b=>e[b])||e.pide||e.foco){this.demo=null;recoloca(0);return{x:0,y:0}}
     return this.demo.t<30?(this.demo.t++,{x:0,y:0}):this.demo.leer(S);
   },
   antes(S){

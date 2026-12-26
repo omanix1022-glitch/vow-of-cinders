@@ -1,9 +1,9 @@
 // Modo entrenamiento: muñeco obediente, vida y súper que se rellenan, y lectura en pantalla de lo que haces.
 
 const POSTURAS={quieto:'Stands still',agachado:'Crouches',salta:'Jumps',cubre:'Always blocks',despues:'Blocks after the first hit',facil:'Fights on Easy',normal:'Fights on Normal',dificil:'Fights on Hard'};
-const NOMBRES={LP:'Light punch',HP:'Heavy punch',LK:'Light kick',HK:'Heavy kick',cLP:'Crouching light punch',cHP:'Crouching heavy punch',cLK:'Crouching light kick',cHK:'Sweep',jL:'Jumping light attack',jH:'Jumping heavy attack',TH:'Throw',furia:'Wrath'};
-const FLECHAS={7:'↖',8:'↑',9:'↗',4:'←',5:'·',6:'→',1:'↙',2:'↓',3:'↘'},LETRAS={tactil:{LP:'X',HP:'Y',LK:'A',HK:'B',TH:'Throw',ESP:'Special',SUP:'Super'},mando:{LP:'X',HP:'Y',LK:'A',HK:'B',TH:'LB'},tecla:{LP:'F',HP:'G',LK:'V',HK:'B',TH:'H'},flechas:{LP:'K',HP:'L',LK:',',HK:'.',TH:'O'}};
-const SANO=new Set(['idle','walk','crouch','prejump','air','run','back','land','atk','block']);
+const NOMBRES={LP:'Light punch',HP:'Heavy punch',LK:'Light kick',HK:'Heavy kick',cLP:'Crouching light punch',cHP:'Crouching heavy punch',cLK:'Crouching light kick',cHK:'Sweep',jL:'Jumping light attack',jH:'Jumping heavy attack',TH:'Throw',furia:'Wrath',foco:'Focus Attack'};
+const FLECHAS={7:'↖',8:'↑',9:'↗',4:'←',5:'·',6:'→',1:'↙',2:'↓',3:'↘'},LETRAS={tactil:{LP:'X',HP:'Y',LK:'A',HK:'B',TH:'Throw',ESP:'Special',SUP:'Super',FOC:'Focus',EX:'EX',ULT:'Ultra'},mando:{LP:'X',HP:'Y',LK:'A',HK:'B',TH:'LB',FOC:'RB'},tecla:{LP:'F',HP:'G',LK:'V',HK:'B',TH:'H',FOC:'N'},flechas:{LP:'K',HP:'L',LK:',',HK:'.',TH:'O',FOC:'P'}};
+const SANO=new Set(['idle','walk','crouch','prejump','air','run','back','land','atk','block','foco','dash']);
 
 const Entreno={
   activo:false,postura:'quieto',superLleno:true,filas:[],
@@ -18,7 +18,7 @@ const Entreno={
   leer(S){
     if(this.rival)return this.rival.leer(S);
     const f=S.f[1],o=S.f[0],e={x:0,y:0,perf:false};this.k++;
-    if(['hit','launch','thrown','frozen','block','down','getup'].includes(f.st))this.dolor=this.k;
+    if(['hit','launch','thrown','frozen','block','down','getup','derrumbe'].includes(f.st))this.dolor=this.k;
     if(this.postura==='agachado')e.y=-1;
     else if(this.postura==='salta')e.y=f.st==='idle'&&f.t>24?1:0;
     else if(this.postura==='cubre'||this.postura==='despues'&&this.k-this.dolor<40){
@@ -35,29 +35,31 @@ const Entreno={
     S.reloj=99*60;this.anota(e);
     S.f.forEach((f,i)=>{
       const mal=!SANO.has(f.st)||f.combo||f.st==='block';this.calma[i]=mal?0:this.calma[i]+1;
-      if(this.calma[i]>45&&f.hp<f.d.vida){f.hp=f.d.vida;f.gris=f.furia=0}
-      if(this.superLleno&&LIBRE.has(f.st))f.medidor=100;if(this.calma[i]>45)f.balas=3;
+      if(this.calma[i]>45&&f.hp<f.d.vida){f.hp=f.d.vida;f.gris=f.furia=f.blanca=0}
+      if(this.superLleno&&LIBRE.has(f.st)){f.medidor=100;f.rev=100}if(this.calma[i]>45)f.balas=3;
     });
     if(Reto.activo)Reto.antes(S);
   },
   anota(e){
-    const d=5+e.x+e.y*3,b=e.pide?[e.pide==='super'?'SUP':'ESP']:BOTONES.filter(q=>e[q]),u=this.filas[0];
+    const d=5+e.x+e.y*3,foco=e.foco&&!this.focoA,b=[...(e.pide?[e.pide==='super'?'SUP':e.pide==='ultra'?'ULT':e.ex?'EX':'ESP']:BOTONES.filter(q=>e[q])),...(foco?['FOC']:[])],u=this.filas[0];this.focoA=!!e.foco;
     if(u&&u.d===d&&!b.length){if(u.n<99){u.n++;const c=$('teclas').querySelector('b');if(c)c.textContent=u.n}return}
     this.filas.unshift({d,b,n:1});this.filas.length=Math.min(this.filas.length,11);this.pinta();
   },
   letras(){return Entrada.mandos[0]||Entrada.mandos[1]?LETRAS.mando:Tactil.on?LETRAS.tactil:this.flechas?LETRAS.flechas:LETRAS.tecla},
-  pinta(){const L=this.letras(),m=L===LETRAS.mando||L===LETRAS.tactil?'x':'';$('teclas').innerHTML=this.filas.map(f=>`<li><b>${f.n}</b><span>${FLECHAS[f.d]}\uFE0E</span>${f.b.map(q=>`<kbd class="${m+q}">${L[q]}</kbd>`).join('')}</li>`).join('')},
+  pinta(){const L=this.letras(),m=L===LETRAS.mando||L===LETRAS.tactil?'x':'';$('teclas').innerHTML=this.filas.map(f=>`<li><b>${f.n}</b><span>${FLECHAS[f.d]}\uFE0E</span>${f.b.map(q=>`<kbd class="${m+q}">${L[q]||q}</kbd>`).join('')}</li>`).join('')},
 
   /* --- lo que pasó en la pelea --- */
-  nombre(f,g){const s=f.d.especiales.find(s=>s.id===g.id.replace('Alta',''));return s?s.nombre:NOMBRES[g.id]||''},
+  nombre(f,g){if(g.ultra)return f.d.golpes.ultra.nombre;const s=f.d.especiales.find(s=>s.id===g.id.replace('Alta',''));return s?(g.ex?'EX ':'')+s.nombre:NOMBRES[g.id]||''},
   evento(e,S){
     if(Reto.activo)Reto.evento(e,S);const f=S.f[0];
+    if(e.t==='ataque'&&e.i===0&&e.g.ultra===2)return;
+    if(e.t==='absorbe'&&e.i===0)this.pista('Focus absorbed the hit',true);
     if(e.t==='ataque'&&e.i===0){
       if(e.g.id==='furia');else if(e.g.esp)this.pista(`<b>${this.nombre(f,e.g)}</b> done right`,true);
       else if(f.y<=0){const t=this.fallo(S,f,e.g);if(t)this.pista(t)}
       this.ult={g:e.g,esp:e.g.esp,nom:this.nombre(f,e.g),dano:0,est:'Whiffed'};this.datos();
     }else if(e.t==='golpe'&&e.de===0){
-      if(!this.ult||this.ult.g!==e.g)this.ult={g:e.g,esp:e.g.esp,nom:this.nombre(f,e.g),dano:0};
+      if(!this.ult||this.ult.g!==e.g&&!(e.g.ultra&&this.ult.g.ultra))this.ult={g:e.g,esp:e.g.esp,nom:this.nombre(f,e.g),dano:0};
       this.ult.dano+=e.dmg;this.ult.est=e.castigo?'Punish':e.contra?'Counter hit':'Hit';this.combo=e.combo;this.total=S.f[1].comboD;this.mejor=Math.max(this.mejor,this.total);this.datos();
     }else if((e.t==='bloqueo'||e.t==='armadura'||e.t==='zafa')&&e.i===1&&this.ult){this.ult.est=e.t==='bloqueo'?'Blocked':e.t==='armadura'?'Absorbed':'Escaped';this.datos()}
   },

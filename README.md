@@ -10,14 +10,24 @@ A 2.5D fighting game with a dark fantasy look. Six fighters (Kaelor, Vornak, Vae
 
 ## Controls
 
-| | Move | Light punch | Heavy punch | Light kick | Heavy kick | Throw |
-|---|---|---|---|---|---|---|
-| Xbox controller | Stick or D-pad | X | Y | A | B | LB |
-| Keyboard, player 1 | W A S D | F | G | V | B | H |
-| Keyboard, player 2 | Arrow keys | K | L | , | . | O |
-| Touch | Stick | X | Y | A | B | Throw |
+| | Move | Light punch | Heavy punch | Light kick | Heavy kick | Throw | Focus |
+|---|---|---|---|---|---|---|---|
+| Xbox controller | Stick or D-pad | X | Y | A | B | LB | RB |
+| Keyboard, player 1 | W A S D | F | G | V | B | H | N |
+| Keyboard, player 2 | Arrow keys | K | L | , | . | O | P |
+| Touch | Stick | X | Y | A | B | Throw | Focus |
 
-Hold back to block. Tap forward twice and hold to run, or tap back twice to hop away. Each fighter's special moves are listed in the game under **Moves and Controls**, and their combos under **Combo List**. In **Challenges** you land each combo to unlock the next one. In **Story Mode** Kaelor, Vornak, Vaelen and Astrid each cross the lands of the other three before facing The Vow itself, a giant who fights bare-handed, and progress is saved after every chapter. The Vow can also be played in every other mode, with a little less strength than he has as the final boss.
+Hold back to block. Tap forward twice and hold to run, or tap back twice to hop away. Each fighter's special moves are listed in the game under **Moves and Controls**, and their combos under **Combo List**. In **Challenges** you land each combo to unlock the next one. In **Story Mode** Kaelor, Vornak, Vaelen, Astrid and Fenric each fight three rivals before facing The Vow itself, a giant who fights bare-handed, and progress is saved after every chapter. The Vow can also be played in every other mode, with a little less strength than he has as the final boss.
+
+### Fighting systems
+
+- **Focus Attack:** hold Focus to charge. It absorbs one hit, and a longer charge makes the opponent crumple. A full charge cannot be blocked. Tap forward or back twice to dash out of it.
+- **EX moves:** finish a special with both punches or both kicks for a stronger version. Costs a quarter of the super bar.
+- **Focus cancel:** press Focus as a special connects to stop it and keep the combo going. Costs half the super bar.
+- **Ultra:** the revenge bar fills as you take damage. From the halfway mark, do your super motion with heavy kick.
+- **Quick rise:** tap down or any button as you land to get up sooner.
+
+On a phone, EX and Ultra have their own buttons.
 
 ## Build
 

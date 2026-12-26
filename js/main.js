@@ -5,7 +5,7 @@ const TIPOS=['kaelor','vornak','vaelen','astrid','voto','lobo'],HEROES=TIPOS.fil
 const elenco={};
 const polvoDe=()=>({hielo:COL.nieve,sol:COL.arena,umbria:COL.musgo}[J.arena]||COL.polvo);
 const actor=(tipo,alt)=>elenco[tipo+alt]||(elenco[tipo+alt]=new Actor(tipo,alt));
-const maniqui=(x,cara,tipo)=>({x,y:0,cara,tipo,d:DATOS[tipo],st:'idle',t:0,mv:null,vy:0,paso:0,calor:0,rojo:0,combo:0,runas:0,balas:3,ven:0,furia:0,marcas:0,dos:0});
+const maniqui=(x,cara,tipo)=>({x,y:0,cara,tipo,d:DATOS[tipo],st:'idle',t:0,mv:null,vy:0,paso:0,calor:0,rojo:0,combo:0,runas:0,balas:3,ven:0,furia:0,marcas:0,dos:0,rev:0,blanca:0,guion:-1});
 
 /* ---------- menús ---------- */
 function abrir(estado,{titulo='',sub='',items=[],atras,html='',clase=''}){
@@ -75,7 +75,7 @@ function opciones(volver,i=0){
   abrir('opciones',{titulo:'Options',clase:'velo',atras:volver,items:[['Music: '+pct(Sonido.vMusica),baja('vMusica',0)],['Effects: '+pct(Sonido.vEfectos),baja('vEfectos',1)],['Voice: '+pct(Sonido.vVoz),baja('vVoz',2)],...(ES_APP?[]:[['Full Screen',pantalla]]),['Credits',()=>creditos(()=>opciones(volver,ES_APP?3:4))],['Back',volver]]});marcar(i,true);
 }
 function creditos(volver){
-  const C=[['Music','“The Summoning”, “Hour Of The Witch”, “Eyes In The Void”, “Balefire”, “March of Midnight” and “Nightfall”, Scott Buckley (CC-BY 4.0, www.scottbuckley.com.au)<br>“Fantasy Choir 3”, cesisco<br>“Cathedral”, Umplix'],['Drums','Audio by Tera Mangala (Didier Poglio), store.teramangala.com (CC-BY 4.0)'],['Sound effects','StarNinjas, qubodup, Independent.nu, Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, rubberduck, artisticdude, IgnasD, bart, themightyglider, AntumDeluge, SketchMan3, pauliuw, trazzz123, HaelDB, cicifyre, Nocturnal_Vanguard, Sorth and SpringySpringo, on OpenGameArt.org'],['Forest models','Rob Tuytel, Rico Cilliers, Jenelle van Heerden, Kless Gyzen and eye-candy.xyz, on Poly Haven (CC0)'],['Animation','Motion capture from Mixamo (Adobe)<br>Universal Animation Library 1 and 2, Quaternius (CC0)<br>KayKit Character Animations, Kay Lousberg (CC0)'],['Narrator','Kokoro-82M text to speech, by hexgrad (Apache License 2.0)'],['Font','Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida (SIL Open Font License 1.1)'],['Software','three.js']];
+  const C=[['Music','“The Summoning”, “Hour Of The Witch”, “Eyes In The Void”, “Balefire”, “March of Midnight” and “Nightfall”, Scott Buckley (CC-BY 4.0, www.scottbuckley.com.au)<br>“Fantasy Choir 3”, cesisco<br>“Cathedral”, Umplix'],['Drums','Audio by Tera Mangala (Didier Poglio), store.teramangala.com (CC-BY 4.0)'],['Sound effects','StarNinjas, qubodup, Independent.nu, Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, rubberduck, artisticdude, IgnasD, bart, themightyglider, AntumDeluge, SketchMan3, pauliuw, trazzz123, HaelDB, cicifyre, Nocturnal_Vanguard, Sorth and SpringySpringo, on OpenGameArt.org'],['Forest models','Rob Tuytel, Rico Cilliers, Jenelle van Heerden, Kless Gyzen and eye-candy.xyz, on Poly Haven (CC0)'],['Animation','Motion capture from Mixamo (Adobe)<br>Universal Animation Library 1 and 2, Quaternius (CC0)<br>KayKit Character Animations, Kay Lousberg (CC0)<br>Kyokushin karate recordings, Szczęsna, Błaszczyszyn and Pawlyta (CC0)<br>ACCAD Motion Capture, The Ohio State University (CC-BY 3.0, adapted)<br>CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu (funded by NSF EIA-0196217)'],['Narrator','Kokoro-82M text to speech, by hexgrad (Apache License 2.0)'],['Font','Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida (SIL Open Font License 1.1)'],['Software','three.js']];
   abrir('creditos',{titulo:'Credits',clase:'ayuda',atras:volver,items:[['Back',volver]],html:`<dl class="cred">${C.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="nota">${ES_APP||EXE?'CC-BY licenses: creativecommons.org/licenses/by/3.0 and /by/4.0':'Full licenses and links are in CREDITS.txt.'}</p>`});
 }
 function pantalla(){if(EXE)return EXE.postMessage('pantalla');Tactil.sinPantalla=!!document.fullscreenElement;document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>aviso('Press F11 for full screen'))}
@@ -86,14 +86,20 @@ function dificultad(){
   abrir('dificultad',{titulo:'Difficulty',sub:' ',clase:'bajo',atras:titulo,items:k.map(n=>[NIVELES[n].nombre,()=>{J.nivel=n;elige()},()=>{$('menu').querySelector('.sub').textContent=NIVELES[n].nota}])});marcar(i,true);
 }
 
-function listaGolpes(tipo){const d=DATOS[tipo],T=Tactil.on?Tactil.especiales(d):[],un=e=>!Tactil.on?'':` <em>or ${e.id==='super'?'Super':'Special'+['',' with ←',' with ↓',' with →'][T.indexOf(e)]}</em>`;return`<section style="--c:${d.color}"><h2>${d.nombre}</h2><dl>${[...d.especiales].reverse().map(e=>`<div><dt>${e.nombre}</dt><dd><b>${e.ver}</b>${un(e)}<span>${e.nota}</span></dd></div>`).join('')}<div class="mec"><dt>${d.mecanica[0]}</dt><dd><span>${d.mecanica[1]}</span></dd></div></dl></section>`}
+function listaGolpes(tipo){const d=DATOS[tipo],T=Tactil.on?Tactil.especiales(d):[],un=e=>!Tactil.on?'':` <em>or ${e.id==='super'?'Super':'Special'+['',' with ←',' with ↓',' with →'][T.indexOf(e)]}</em>`;return`<section style="--c:${d.color}"><h2>${d.nombre}</h2><dl><div><dt>${d.golpes.ultra.nombre}</dt><dd><b>${d.especiales[0].ver.replace(/Y$/,'B')}</b>${Tactil.on?' <em>or Ultra</em>':''}<span>Ultra. Needs half a revenge bar. Hits hardest when it is full.</span></dd></div>${[...d.especiales].reverse().map(e=>`<div><dt>${e.nombre}</dt><dd><b>${e.ver}</b>${un(e)}<span>${e.nota}</span></dd></div>`).join('')}<div class="mec"><dt>${d.mecanica[0]}</dt><dd><span>${d.mecanica[1]}</span></dd></div></dl></section>`}
+const reglas=()=>`<div class="notas"><p class="nota"><b>Defense.</b> Hold back to block. Start blocking right before a hit lands for a perfect block: you lose no health, recover faster and gain super meter. Block low attacks crouching and overhead attacks standing.</p>
+  <p class="nota"><b>Movement.</b> Tap forward twice and hold to run, or tap back twice to hop away. Special move arrows assume you are facing right.</p>
+  <p class="nota"><b>Focus Attack.</b> Hold Focus to charge. You absorb one hit while charging, and the health you lose comes back if you stay safe. Release to strike: a longer charge makes the opponent crumple, and a full charge cannot be blocked. Tap forward or back twice to dash out of it.</p>
+  <p class="nota"><b>EX moves.</b> ${Tactil.on?'The EX button works like Special':'Finish a special with both punches or both kicks'}. It is stronger and costs a quarter of the super bar.</p>
+  <p class="nota"><b>Focus cancel.</b> Press Focus as a special connects to stop it for half the super bar, then dash in and keep the combo going.</p>
+  <p class="nota"><b>Revenge bar.</b> It fills as you take damage. From the halfway mark you can use your Ultra.</p>
+  <p class="nota"><b>Quick rise.</b> Tap down or any button as you land on the ground to get up sooner.</p></div>`;
 function ayuda(volver){
-  abrir('ayuda',{titulo:'Moves and Controls',clase:'ayuda fichas',atras:volver,items:[...TIPOS.map(t=>[DATOS[t].nombre,()=>{},()=>{$('menu').querySelector('.listas').innerHTML=listaGolpes(t)}]),['Back',volver]],html:`<div class="listas"></div>
-  <table><thead><tr><th></th><th>Move</th><th>Light punch</th><th>Heavy punch</th><th>Light kick</th><th>Heavy kick</th><th>Throw</th></tr></thead><tbody>
-  ${Tactil.on?'<tr><th>Touch</th><td>Stick</td><td>X</td><td>Y</td><td>A</td><td>B</td><td>Throw</td></tr>':''}<tr><th>Xbox controller</th><td>Stick or D-pad</td><td>X</td><td>Y</td><td>A</td><td>B</td><td>LB</td></tr>${Tactil.on?'':`
-  <tr><th>Keyboard, player 1</th><td>W A S D</td><td>F</td><td>G</td><td>V</td><td>B</td><td>H</td></tr>
-  <tr><th>Keyboard, player 2</th><td>Arrow keys</td><td>K</td><td>L</td><td>,</td><td>.</td><td>O</td></tr>`}</tbody></table>
-  <p class="nota">Hold back to block. Start blocking right before a hit lands for a perfect block: you lose no health, recover faster and gain super meter. Block low attacks crouching and overhead attacks standing. Tap forward twice and hold to run, or tap back twice to hop away. Special move arrows assume you are facing right.</p>`});
+  abrir('ayuda',{titulo:'Moves and Controls',clase:'ayuda fichas',atras:volver,items:[...TIPOS.map(t=>[DATOS[t].nombre,()=>{},()=>{$('menu').querySelector('.listas').innerHTML=listaGolpes(t)}]),['Basics',()=>{},()=>{$('menu').querySelector('.listas').innerHTML=reglas()}],['Back',volver]],html:`<div class="listas"></div>
+  <table><thead><tr><th></th><th>Move</th><th>Light punch</th><th>Heavy punch</th><th>Light kick</th><th>Heavy kick</th><th>Throw</th><th>Focus</th></tr></thead><tbody>
+  ${Tactil.on?'<tr><th>Touch</th><td>Stick</td><td>X</td><td>Y</td><td>A</td><td>B</td><td>Throw</td><td>Focus</td></tr>':''}<tr><th>Xbox controller</th><td>Stick or D-pad</td><td>X</td><td>Y</td><td>A</td><td>B</td><td>LB</td><td>RB</td></tr>${Tactil.on?'':`
+  <tr><th>Keyboard, player 1</th><td>W A S D</td><td>F</td><td>G</td><td>V</td><td>B</td><td>H</td><td>N</td></tr>
+  <tr><th>Keyboard, player 2</th><td>Arrow keys</td><td>K</td><td>L</td><td>,</td><td>.</td><td>O</td><td>P</td></tr>`}</tbody></table>`});
 }
 
 /* ---------- selección ---------- */
@@ -128,7 +134,7 @@ function recoloca(lado){const S=J.sim;Entreno.empezar(S,lado);J.vel=1;J.acc=0;J.
 function pausaEntreno(i=0){
   if(Reto.activo)return Reto.pausa(i);
   abrir('pausa',{titulo:'Training',clase:'velo',atras:seguir,sub:'During the fight, '+({Controller:'the View button',Touch:'the ↺ button'}[equipo(0)]||'the R key')+' resets positions. Hold left or right to reset in that corner.',items:[['Continue',seguir],
-    ['Opponent: '+POSTURAS[Entreno.postura],posturas],['Super: '+(Entreno.superLleno?'always full':'earned by fighting'),()=>{Entreno.superLleno=!Entreno.superLleno;if(!Entreno.superLleno)J.sim.f.forEach(f=>f.medidor=0);pausaEntreno(2)}],
+    ['Opponent: '+POSTURAS[Entreno.postura],posturas],['Super: '+(Entreno.superLleno?'always full':'earned by fighting'),()=>{Entreno.superLleno=!Entreno.superLleno;if(!Entreno.superLleno)J.sim.f.forEach(f=>f.medidor=f.rev=0);pausaEntreno(2)}],
     ['Back to center',()=>{seguir();recoloca(0)}],['Combo List',()=>listaCombos(()=>pausaEntreno(4),TIPOS[J.sel[0].p])],['Moves and Controls',()=>ayuda(()=>pausaEntreno(5))],['Change fighters',elige],['Options',()=>opciones(()=>pausaEntreno(7))],['Quit to title',titulo]]});marcar(i,true);
 }
 function posturas(){const k=Object.keys(POSTURAS);abrir('pausa',{titulo:'What does the opponent do?',clase:'velo',atras:()=>pausaEntreno(1),items:k.map(p=>[POSTURAS[p],()=>{Entreno.poner(p);seguir()}])});marcar(k.indexOf(Entreno.postura),true)}
@@ -155,9 +161,10 @@ function eventos(){
       case'ronda':grande(S.f.every(f=>f.rondas===1)?'Final round':'Round '+e.n,1150);Sonido.ronda();break;
       case'pelea':grande('Fight!',620,'fuerte');Sonido.pelea();break;
       case'ataque':Sonido.ataque(e,f);break;
-      case'super':Sonido.super(f);rotulo(e.i,f.d.especiales[0].nombre);fx.destello(f.x+f.cara*.2,2.05,1.4,TONO[f.tipo].map(v=>v*.35),.4);fx.aro(f.x,5,TONO[f.tipo],.7);break;
-      case'golpe':{fx.golpe(e);if(e.g&&e.g.alza){fx.quema(e.x,1.35);esc.sacudir(.13);esc.onda(e.x,.4,1.1,.5)}if(e.ko&&f.tipo==='voto'){fx.quema(f.x,1.5);fx.rescoldos(f.x,1.4,90)}Sonido.golpe(e,f.tipo);esc.golpea(e);J.act[e.i].destella(COLG[e.el]||[1.3,1.15,.9],e.ko?1.1:e.heavy?.8:.45);if(e.contra&&e.esp&&!e.ko)lento(.55,140);vibra(e.i,e.heavy?170:90,e.heavy?.9:.35,.5);vibra(e.de,60,0,e.heavy?.45:.2);
-        if(e.contra&&!e.ko)rotulo(e.de,e.castigo?'Punish':'Counter hit');J.combo[e.de]=e.combo;const c=$('h'+e.de).querySelector('.com');if(e.combo>1){c.innerHTML=`<b>${e.combo}</b> hits<small>${Math.round(S.f[e.i].comboD)} damage</small>`;c.classList.add('va');clearTimeout(c.t);c.t=setTimeout(()=>c.classList.remove('va'),1100)}
+      case'super':if(e.ultra){Sonido.ultra(f);grande(f.mv.nombre,1250,'ultra');fx.destello(f.x+f.cara*.2,1.75,1.5,TONO[f.tipo].map(v=>v*.3),.2);fx.aro(f.x,8,TONO[f.tipo],1);esc.onda(f.x,1.4,1.5,.9);esc.fogonazo([1,.8,.55],.3);esc.sacudir(.08);vibra(e.i,500,.7,.7);break}
+        Sonido.super(f);rotulo(e.i,f.d.especiales[0].nombre);fx.destello(f.x+f.cara*.2,2.05,1.4,TONO[f.tipo].map(v=>v*.35),.4);fx.aro(f.x,5,TONO[f.tipo],.7);break;
+      case'golpe':{fx.golpe(e);if(e.g&&e.g.alza){fx.quema(e.x,1.35);esc.sacudir(.13);esc.onda(e.x,.4,1.1,.5)}if(e.ko&&f.tipo==='voto'){fx.quema(f.x,1.5);fx.rescoldos(f.x,1.4,90)}Sonido.golpe(e,f.tipo);esc.golpea(e);J.act[e.i].destella(COLG[e.el]||[1.3,1.15,.9],e.ko?1.1:e.heavy?.8:.45);if(e.contra&&e.esp&&!e.ko)lento(.55,140);if(e.fin){esc.sacudir(.2);esc.onda(e.x,e.y,1.8,.8);fx.cascotes(e.x,26,1.2);fx.grieta(e.x,1.5,[0,0,0],5);if(!e.ko)lento(.35,420)}vibra(e.i,e.heavy?170:90,e.heavy?.9:.35,.5);vibra(e.de,60,0,e.heavy?.45:.2);
+        if(e.contra&&!e.ko&&!e.rota)rotulo(e.de,e.castigo?'Punish':'Counter hit');J.combo[e.de]=e.combo;const c=$('h'+e.de).querySelector('.com');if(e.combo>1){c.innerHTML=`<b>${e.combo}</b> hits<small>${Math.round(S.f[e.i].comboD)} damage</small>`;c.classList.add('va');clearTimeout(c.t);c.t=setTimeout(()=>c.classList.remove('va'),1100)}
         if(e.el==='hielo'&&S.f[e.de].mv&&S.f[e.de].mv.sup)fx.aro(S.f[e.de].x,8,COL.hielo,.6);break}
       case'bloqueo':Sonido.bloqueo(e,f.tipo);if(e.perfecto){fx.perfecto(e);esc.onda(e.x,e.y,.6,.36);esc.sacudir(.03);J.act[e.i].destella([1.5,1.1,.5],.7);rotulo(e.i,'Perfect block');lento(.6,110)}else{fx.bloqueo(e);if(e.heavy)esc.sacudir(.022)}vibra(e.i,60,.15,.35);break;
       case'armadura':if(e.leve){fx.chispas(e.x,e.y,f.cara,COL.fuego,10,4);fx.destello(e.x,e.y,.6,COL.oro.map(v=>v*.35),.09);Sonido.armadura(e,f.tipo);J.act[e.i].destella([1.4,.5,.12],.35);break}fx.bloqueo({...e,dir:f.cara,heavy:true});Sonido.armadura(e,f.tipo);esc.sacudir(.04);J.act[e.i].destella(f.tipo==='voto'?[1.6,.6,.15]:[.5,.9,1.2],.6);rotulo(e.i,'Armor');break;
@@ -188,8 +195,17 @@ function eventos(){
       case'alRojo':fx.aro(f.x,3,COL.fuego);rotulo(e.i,'Red-hot');fx.rescoldos(f.x,1.1,26);J.act[e.i].destella([1.8,.6,.15],.9);Sonido.alRojo(f);break;
       case'desenvaina':fx.aro(f.x,3.4,COL.luna);fx.destello(f.x,1.7,1.6,COL.luna.map(v=>v*.35),.3);fx.chispas(f.x,1.6,f.cara,COL.luna,26,5);rotulo(e.i,'Twin Fangs');J.act[e.i].destella(COLG.luna,.9);Sonido.desenvaina(f);break;
       case'envaina':break;
+      case'foco':fx.aro(f.x,2.6,COL.blanco.map(v=>v*.35),.4);if(e.cancela){fx.destello(f.x,1.2,1.7,COL.oro.map(v=>v*.35),.25);esc.onda(f.x,1.1,.6,.35);J.act[e.i].destella([1.7,1.3,.4],1);rotulo(e.i,'Focus cancel');lento(.5,110)}Sonido.foco(f,e.cancela);break;
+      case'nivelFoco':fx.aro(f.x,e.n*1.6,(e.n>2?COL.oro:COL.blanco).map(v=>v*.6),.4);fx.destello(f.x,1.3,.6+e.n*.35,COL.blanco.map(v=>v*.3),.2);J.act[e.i].destella(e.n>2?[1.8,1.2,.4]:[1.1,1.1,1.1],e.n>2?1:.6);Sonido.nivelFoco(f,e.n);vibra(e.i,60,.1,.4);break;
+      case'absorbe':fx.destello(e.x,e.y,1.5,COL.blanco.map(v=>v*.35),.22,texAro);fx.chispas(e.x,e.y,f.cara,COL.blanco,14,4);J.act[e.i].destella([1.3,1.1,.9],.8);esc.onda(e.x,e.y,.5,.32);esc.sacudir(.03);Sonido.absorbe(e);rotulo(e.i,'Absorbed');vibra(e.i,90,.5,.4);break;
+      case'derrumbe':fx.destello(f.x,1.3,2.2,COL.blanco.map(v=>v*.25),.35,texAro);fx.polvo(f.x,12,1,polvoDe());lento(.45,240);Sonido.derrumbe(f);rotulo(1-e.i,'Crumple');break;
+      case'rompe':fx.vidrio(e.x,e.y,24);fx.destello(e.x,e.y,1.6,COL.oro.map(v=>v*.35),.24,texAro);Sonido.rompe(e);rotulo(1-e.i,'Armor break');break;
+      case'primero':rotulo(e.i,'First attack');break;
+      case'reversal':rotulo(e.i,'Reversal');break;
+      case'ex':fx.destello(f.x,1.3,1.5,COL.oro.map(v=>v*.4),.25);fx.aro(f.x,3,COL.oro.map(v=>v*.6),.35);J.act[e.i].destella([2,1.5,.35],1.2);Sonido.ex(f);break;
+      case'rapida':fx.polvo(e.x??f.x,14,1.2,polvoDe());Sonido.rapida(f);rotulo(e.i,'Technical');break;
       case'cura':Sonido.cura(f.x);for(let i=0;i<9;i++)fx.luz.emite(f.x+az(-.5,.5),az(.4,1.8),.3,0,az(.5,1.3),0,COL.hielo2.map(v=>v*.5),az(.4,.8),.022,{});break;
-      case'ko':if(e.por==='ko'){grande('Fallen',1700,'ko');J.vel=.28;J.lentoHasta=performance.now()+1500}else grande('Time',1300);
+      case'ko':if(e.por==='ko'){const r=e.remate,gr=r&&r.ultra?2:r&&r.sup?1:0;grande(['Fallen','Super finish','Ultra finish'][gr],1700+gr*300,'ko');J.vel=gr?.2:.28;J.lentoHasta=performance.now()+1500+gr*350;if(gr&&e.ganador>=0){const w=S.f[e.ganador],l=S.f[1-e.ganador];fx.estalla(w,TONO[w.tipo]);fx.aro(l.x,9,TONO[w.tipo],1.1);fx.rescoldos(l.x,1.4,70,TONO[w.tipo])}}else grande('Time',1300);
         J.tV=setTimeout(()=>{if(J.sim===S&&J.estado==='pelea')grande(e.ganador<0?'Draw':(Cuento.activo?Cuento.nombre(e.ganador):S.f[e.ganador].d.nombre)+(e.perfecto?' · Perfect':' wins'),1500)},e.por==='ko'?3000:1500);break;
       case'finRonda':if(e.partida)fin();else{S.siguiente();esc.apaga=0;J.act.forEach((a,i)=>{a.pr=null;a.estela=[];a.xAnt=S.f[i].x});esc.camPelea(S,1,true);cortina();eventos()}break;
     }}
@@ -197,8 +213,8 @@ function eventos(){
 const boca=V(0,0,0);
 function disparo(i,f,raza){const c=J.act[i].m.canon;c.getWorldPosition(boca);esc.fx.disparo(boca.x,boca.y,f.cara,raza?1.2:1);if(raza)esc.fx.traza(boca.x,boca.y,f.cara,4.6)}
 function marcador(dt){
-  const S=J.sim;S.f.forEach((f,i)=>{const h=$('h'+i),v=f.hp/f.d.vida;const c=J.combo[1-i];if(!['hit','launch','thrown','frozen'].includes(f.st)||J.retraso[i]<v)J.retraso[i]+=(v-J.retraso[i])*Math.min(1,dt*6);
-    const q=(s,x)=>h.querySelector(s).style.transform=`scaleX(${Math.max(0,x)})`;q('.vida',v);q('.ret',J.retraso[i]);q('.gris',f.tipo==='vornak'?(f.hp+f.gris)/f.d.vida:0);q('.med i',f.medidor/100);
+  const S=J.sim;S.f.forEach((f,i)=>{const h=$('h'+i),v=f.hp/f.d.vida;const c=J.combo[1-i];if(!['hit','launch','thrown','frozen','derrumbe'].includes(f.st)||J.retraso[i]<v)J.retraso[i]+=(v-J.retraso[i])*Math.min(1,dt*6);
+    const q=(s,x)=>h.querySelector(s).style.transform=`scaleX(${Math.max(0,x)})`;q('.vida',v);q('.ret',J.retraso[i]);q('.gris',(f.hp+Math.max(f.tipo==='vornak'?f.gris:0,f.blanca))/f.d.vida);q('.med i',f.medidor/100);q('.rev i',f.rev/100);h.classList.toggle('venga',f.rev>=VENG);
     h.classList.toggle('lleno',f.medidor>=100);h.classList.toggle('poca',v<.25);h.classList.toggle('rojo',f.rojo>0);
     const r=h.querySelector('.ron');if(r.dataset.n!=f.rondas){r.dataset.n=f.rondas;r.innerHTML=[0,1].map(k=>`<i class="${k<f.rondas?'on':''}"></i>`).join('')}
     const m=h.querySelector('.mec'),n={kaelor:f.rojo?3:f.calor,vornak:Math.min(3,f.hambre),vaelen:f.runas,astrid:f.balas,voto:f.furia?3:0,lobo:f.dos?3:f.marcas}[f.tipo],k=f.tipo+n;if(m.dataset.n!==k){m.dataset.n=k;m.innerHTML=`${f.d.mecanica[0]} ${[1,2,3].map(j=>`<i class="${j<=n?'on':''}"></i>`).join('')}`}});
@@ -210,8 +226,8 @@ const PASO=1/60;
 function pasoPelea(ent){const S=J.sim;S.f.forEach((f,i)=>J.act[i].guarda(f));if(Entreno.activo)Entreno.antes(S,ent[0]);S.paso(ent);eventos();
   S.f.forEach((f,i)=>{const corre=f.st==='run',n=Math.floor(f.paso/(corre?1.05:.62));if((corre||f.st==='walk')&&n!==J.pie[i]){Sonido.paso(f);if(f.tipo==='voto')esc.sacudir(corre?.02:.011);if(corre)esc.fx.polvo(f.x-f.cara*.1,3,.6,polvoDe())}J.pie[i]=n})}
 function controles(){
-  const a=Entrada.leer(0),b=Entrada.leer(1);if(!J.cpu)return[a,b];const usa=e=>e.x||e.y||BOTONES.some(q=>e[q]);if(usa(a))Entreno.flechas=false;else if(usa(b))Entreno.flechas=true;
-  const e={...a,...b,x:a.x,y:a.y};if(!e.x&&!e.y){e.x=b.x;e.y=b.y}return[Reto.activo?Reto.leer(J.sim,e):e,J.rival.leer(J.sim)]; // en solitario sirve cualquier mando o lado del teclado
+  const a=Entrada.leer(0),b=Entrada.leer(1);if(!J.cpu)return[a,b];const usa=e=>e.x||e.y||BOTONES.some(q=>e[q])||e.foco;if(usa(a))Entreno.flechas=false;else if(usa(b))Entreno.flechas=true;
+  const e={...a,...b,x:a.x,y:a.y,foco:a.foco||b.foco,dos:a.dos||b.dos};if(!e.x&&!e.y){e.x=b.x;e.y=b.y}return[Reto.activo?Reto.leer(J.sim,e):e,J.rival.leer(J.sim)]; // en solitario sirve cualquier mando o lado del teclado
 }
 function cuadro(dt){
   Entrada.sondear();Tactil.paso();if(J.estado==='titulo'&&(J.quieto+=dt)>45)intro();

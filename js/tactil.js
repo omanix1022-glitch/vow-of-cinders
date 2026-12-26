@@ -3,7 +3,7 @@
 
 const LIGERO=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),ES_APP=/JuramentoApp/.test(navigator.userAgent),EXE=window.chrome&&chrome.webview; // EXE: la ventana de VowOfCinders.exe
 const Tactil={
-  on:matchMedia('(hover:none) and (pointer:coarse)').matches,dedos:new Map(),dir:{x:0,y:0},pide:'',ve:null,sinPantalla:false,
+  on:matchMedia('(hover:none) and (pointer:coarse)').matches,dedos:new Map(),dir:{x:0,y:0},pide:'',ex:false,ve:null,sinPantalla:false,
   // En un duelo con un solo mando, el mando es el jugador 1 y la pantalla el 2
   get lado(){return!J.cpu&&Entrada.mandos[0]?1:0},
   get libre(){return this.on&&!(J.cpu?Entrada.mandos[0]||Entrada.mandos[1]:Entrada.mandos[0]&&Entrada.mandos[1])},
@@ -46,18 +46,20 @@ const Tactil={
     const d=this.dedos.get(id);if(!d)return;this.dedos.delete(id);if(d.pal){this.dir={x:0,y:0};this.base.style.transform=this.bola.style.transform=''}else if(d.b)this.pinta(d.b,d,false);
   },
   pulsa(b){
-    if(b!=='ESP'&&b!=='SUP'){Entrada.pulsos[this.lado].add(b);return}
+    if(b==='FOC')return;if(!['ESP','SUP','EX','ULT'].includes(b)){Entrada.pulsos[this.lado].add(b);return}
     const f=J.sim&&J.sim.f[this.lado];if(!f)return;if(b==='SUP'){if(f.medidor>=100)this.pide='super';return}
+    if(b==='ULT'){if(f.rev>=VENG)this.pide='ultra';return}if(b==='EX'&&f.medidor<PRECIO_EX)return;this.ex=b==='EX';
     const[a,atras,abajo,alante]=this.especiales(f.d);this.pide=(this.dir.y<0?abajo:this.dir.x*f.cara<0?atras:this.dir.x&&alante||a).id;
   },
   // Botón Especial: solo, con atrás y con abajo (y con adelante, para quien tiene cuatro)
   especiales(d){if(d.carga)return['embate','remolino','luna','salto'].map(q=>d.especiales.find(s=>s.id===q));const l=d.especiales.filter(s=>s.id!=='super'),a=l.find(s=>s.mov==='236'),b=l.find(s=>s.mov==='214');return[a,b,l.find(s=>s!==a&&s!==b)]},
+  apretado(b){for(const d of this.dedos.values())if(d.b&&d.b.b===b)return true;return false},
   vibra(fuerte){if(this.libre&&navigator.vibrate)navigator.vibrate(fuerte>.5?45:fuerte?22:9)},
   // Una vez por cuadro: qué se ve
   paso(){
     const m=J.menu,juega=this.libre&&J.estado==='pelea',vuelve=this.on&&(J.estado==='elige'||!!(m&&m.atras&&!m.items.some(i=>/^(Back|Continue)$/.test(i[0]))));
-    const lleno=juega&&J.sim.f[this.lado].medidor>=100,ve=[this.libre,juega,vuelve,lleno,Entreno.activo].join();if(ve===this.ve)return;this.ve=ve;
-    document.body.classList.toggle('tactil',!!this.libre);this.el.hidden=!juega;$('volver').hidden=!vuelve;this.el.classList.toggle('lleno',lleno);this.el.querySelector('[data-m=reini]').hidden=!Entreno.activo;
+    const yo=juega?J.sim.f[this.lado]:{},lleno=yo.medidor>=100,carga=yo.medidor>=PRECIO_EX,venga=yo.rev>=VENG,ve=[this.libre,juega,vuelve,lleno,carga,venga,Entreno.activo].join();if(ve===this.ve)return;this.ve=ve;
+    document.body.classList.toggle('tactil',!!this.libre);this.el.hidden=!juega;$('volver').hidden=!vuelve;this.el.classList.toggle('lleno',lleno);this.el.classList.toggle('carga',carga);this.el.classList.toggle('venga',venga);this.el.querySelector('[data-m=reini]').hidden=!Entreno.activo;
     if(!juega){for(const id of[...this.dedos.keys()])this.suelta(id);this.pide=''}else if(!this.dedos.size)this.medir();
   },
 };
