@@ -51,7 +51,7 @@ vornak:{
     block:{c:'v_tapa',rec:[0,34]},blockc:{c:'v_tapa',rec:[0,34],hy:-.2,lp:.12},hit2:{c:'e_golpeI',rec:[6,26,84]},hitm2:{c:'e_golpeD',rec:[6,28,84]},thrown:{c:'u_vuela',k:[[0,0],[10,8]]},
     launch:{c:'v_muere',vuelo:[104,126],aire:.55},down:{c:'v_muere',k:CAIDA,hy:-.07},
     getup:[{c:'v_muere',k:[[0,150],[12,112]]},{desde:12,c:'v_brinca',k:[[12,130],[20,165]]}],
-    win:[{c:'v_ruge',k:[[0,30],[260,290]]},{desde:260,c:'v_idle',ciclo:1}],
+    win:[{c:'v_ruge',k:[[0,30],[260,290]]},{desde:260,c:'v_idle',ciclo:1}],win2:[{c:'v_flexiona',k:[[0,60],[190,250]]},{desde:190,c:'v_idle',ciclo:1}],
   },
   golpes:{
     LP:{c:'v_oso',k:[[0,0],[6,52],[9,59],[19,114]]},

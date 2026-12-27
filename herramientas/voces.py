@@ -80,6 +80,16 @@ He lit the beacon again. | This time, he did not expect an answer.
 At dawn, somebody came up the road, slowly, | the way a man walks when he has only just remembered how to be tired.
 I am late, said the knight. | Yes, said the sentry. And he gave him the watchword.
 Then Lynk put down his shield, and sat with his back against the wall. | For the first time in seven winters, he slept through the dawn.""",
+'isolde':"""Isolde rang the bells of the cathedral. | She rang them for weddings, and she rang them for the dead.
+Her husband was one of the twelve. | When he went down to the altar, she promised to ring him home.
+That night, the fire took them, one by one. | She rang once for every knight that fell. | She counted eleven.
+There were twelve knights, and eleven bells. | So one of them was still alive, | and nobody could tell her which.
+The tower broke, and the great bell came down. | She put a chain on her shoulder, and went to ask the living.""",
+'isolde_fin':"""The fire went out, and the last knight kept his word. | He walked in front of her, all the way to the hill.
+There were eleven graves. He stopped at one of them. | He never told us his name, said the knight. | He only told us that somebody would ring.
+She hung the bell above the stone, | and she put down the chain.
+Then she rang once, and let it fade, | until there was nothing left of it but the rain.
+In spring, she rang again. | Somebody in the valley was getting married.""",
 'voto':"""Three have fallen, and still the fire burns.
 A vow cannot be killed. But it can be answered. | So it rose from the altar, | with a body made of every promise it was ever fed.""",
 }

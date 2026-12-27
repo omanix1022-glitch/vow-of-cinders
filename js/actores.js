@@ -115,8 +115,9 @@ class Actor{
     else if(f.st==='walk'){if(f.paso!==this.pasoA)this.dirA=f.paso>=(this.pasoA??0)?'adelante':'atras';this.pasoA=f.paso;l=E[this.dirA||'adelante']}
     else if(f.st==='hit'){const q=f.bajo?'hitc':f.alto===false?'hitm':'hit';l=f.combo%2===0&&E[q+'2']||E[q]}
     else if(f.st==='block')l=E[f.bajo?'blockc':'block'];
+    else if(f.st==='win'){if(this.stA!=='win')this.gana=!this.gana;l=!this.gana&&E.win2||E.win} // quien tiene dos festejos los alterna
     else l=E[f.st];
-    return l&&ultimo(l);
+    this.stA=f.st;return l&&ultimo(l);
   }
   cuadroDe(e,f,t,paso){
     const c=MOV3D.clips[e.c],L=c.fin-c.i,vuelta=x=>c.i+(x-Math.floor(x))*L;

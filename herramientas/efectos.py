@@ -24,4 +24,15 @@ guarda('humo',hoja([k for n in('Dust','ShadowWisps','Rocks')for k in celdas(gris
 o=celdas(gris('T_CVX_P_Shockwave_2x2'),2,2);p=celdas(gris('T_CVX_P_RockBurst_2x2'),2,2);s=celdas(gris('T_CVX_P_SunBurst_2x2'),2,2);b=celdas(gris('T_CVX_P_Burst_2x2'),2,2)
 guarda('grieta',gris('T_CVX_P_GroundCracks').resize((768,768),Image.LANCZOS),84)
 guarda('varios',hoja([gris('T_CVX_P_Scorch'),o[0],p[1],p[2],s[1],s[3],b[0],b[1]],4,384,384),84)
+# Anillos, uno por elemento: tañido, rayo, fuego, runa, sol, hielo, ondas y remolino
+q4=lambda n:celdas(gris('T_CVX_P_'+n+'_2x2'),2,2)
+ri,sr,an,gl,es,lv=map(q4,('Ripples','ShockRings','Rings','GlyphRings','StarBurst','LevelBurst'))
+guarda('anillos',hoja([ri[0],sr[0],an[2],gl[0],gl[2],o[1],ri[1],gris('T_CVX_P_BlackHole')],4,384,384),82)
+# Chispazos: rayo, tajo de luz, estrella, estrella fina, piedra, espiral, huella del rayo y círculo de alquimia
+guarda('chispazos',hoja([gris('T_CVX_P_LightningFlash'),es[2],es[0],es[3],p[0],lv[2],gris('T_CVX_P_LightningScar'),gris('T_CVX_P_MagicCircle_Alchemy')],4,512,512),82)
+# Arcos eléctricos y hojas: 16 dibujos cada uno
+guarda('arcos',hoja(celdas(gris('T_CVX_P_Arcs_4x4'),4,4),4,192,192),80)
+guarda('hojas',hoja(celdas(gris('T_CVX_P_Leaves_4x4'),4,4),4,128,128),84)
+# Arena que corre a ras del suelo
+guarda('arena',gris('T_CVX_P_SandStream').resize((1024,256),Image.LANCZOS),80)
 open(os.path.join(RAIZ,'js','vfx.js'),'w',encoding='utf8').write('// Generado por herramientas/efectos.py. Texturas con licencia: no publicar suelto\nconst VFX='+json.dumps(SAL)+';\n')

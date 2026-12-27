@@ -226,7 +226,7 @@ function bosque(s,t,fl,tiempo){
 }
 
 // Ambiente de cada lugar. luz: principal, dos contraluces y la del centro. mota: [cantidad, tamaño, color, sentido, prisa, viento]
-// Opcionales: fz y pos, fuerza y lugar de las tres luces; contra, cuál da la sombra; cielo, hace los reflejos en vez de env
+// Opcionales: fz y pos, fuerza y lugar de las tres luces; contra, cuál da la sombra; hojas y arena, lo que arrastra el viento; cielo, hace los reflejos en vez de env
 const LUGARES={
   fuego:{arma:(...a)=>catedral(...a),seed:41,fog:0x1c1210,lejos:27,env:[0xff9a55,0xb9b4bd],luz:[0xffdcb8,0xff8a4a,0xb7a9b8,0xff9048],pi:7,titila:1,mota:[260,.036,[2.4,.75,.2],1,1]},
   hielo:{arma:(...a)=>bosque(...a),seed:97,fog:0x14242d,lejos:25,env:[0x9fc7d6,0x9cc4dc],luz:[0xdcebf0,0x63cfee,0x8fc3dd,0x5fc8ea],pi:6,mota:[420,.042,[.8,1,1.1],-1,1.4]},
@@ -244,6 +244,7 @@ function crearEscenario(tipo,renderer){
   const[n,tam,cm,va,pr,vi=0]=A.mota,P=new Float32Array(n*3),D=[];for(let i=0;i<n;i++)D.push([rr(-9,9),rnd()*5,rr(-6,2.4),rr(.12,.42),rnd()*6]);
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(P,3));
   const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:tam,map:T.glow,color:new THREE.Color(...cm),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pts.frustumCulled=false;pts.renderOrder=3;s.add(pts);
+  if(FX&&A.hojas)hojarasca(s,tiempo,A.hojas,fog,A.lejos);if(FX&&A.arena)ventisca(s,tiempo,A.arena);
   const tick=(k,dt,fx)=>{
     tiempo.value=tv.value=k;fl.value=1+Math.sin(k*9)*.05+Math.sin(k*15.7)*.045+Math.sin(k*3.1)*.03;pl.userData.k=A.titila?fl.value:1;if(e.anima)e.anima(k);
     D.forEach((d,i)=>{const f=(d[1]+k*d[3]*pr)%5,y=va>0?f:5-f;P[i*3]=(vi?(d[0]+9+k*vi*(.6+d[3]))%18-9:d[0])+Math.sin(k*.7+d[4])*.25;P[i*3+1]=y;P[i*3+2]=d[2]});pg.attributes.position.needsUpdate=true;

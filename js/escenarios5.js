@@ -222,5 +222,5 @@ function atalaya(s,t,fl,tiempo){
   return{fuegos:[[ax,fy,az0,1.25]],telas,llamas:[],piso:suelo,anima,sombras:!LIGERO,prof:(x,y,z)=>(.72+.28*suav(-.1,.9,y+(z>-3.2?1.5:0)))*(1-.35*suav(8,13,Math.abs(x)))}
 }
 
-LUGARES.alba={arma:(...a)=>atalaya(...a),seed:91,fog:0xc79a80,lejos:46,cielo:reflejosAlba,luz:[0xffe9d2,0xffb870,0x8fa8e0,0xffa050],pi:3,
+LUGARES.alba={hojas:{n:30,col:[[1.1,.5,.14],[1.2,.66,.2],[.8,.3,.12]],viento:1.1,cae:.22},arma:(...a)=>atalaya(...a),seed:91,fog:0xc79a80,lejos:46,cielo:reflejosAlba,luz:[0xffe9d2,0xffb870,0x8fa8e0,0xffa050],pi:3,
   fz:[1.7,6.2,1.9],pos:[,[3.3,5.2,-10]],contra:1,mota:[240,.024,[1.9,1.25,.6],1,.25,1.5]};

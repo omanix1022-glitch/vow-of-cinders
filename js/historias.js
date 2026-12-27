@@ -1,5 +1,5 @@
-// Las historias: quién es cada guerrero y qué busca. Las seis cuentan partes del mismo juramento.
-// Orden de los hechos: Vaelen escribe el juramento y entierran a Vornak, y Fenric sale a buscarlo → 300 años → la peste sale del hielo → Astrid cambia una línea → arde el reino de Kaelor y a Lynk nadie llega a relevarlo
+// Las historias: quién es cada guerrero y qué busca. Las siete cuentan partes del mismo juramento.
+// Orden de los hechos: Vaelen escribe el juramento y entierran a Vornak, y Fenric sale a buscarlo → 300 años → la peste sale del hielo → Astrid cambia una línea → arde el reino de Kaelor y a Lynk nadie llega a relevarlo, y la campana de Isolde toca por once muertos y no por doce
 const HISTORIAS={
   kaelor:{texto:[
     'For three hundred years, twelve knights at a time swore the Vow of Cinders. As long as one of them stood, the cathedral fire would never die, and the long winter would stay outside the kingdom. Kaelor was the last to take it.',
@@ -31,8 +31,13 @@ const HISTORIAS={
     'That night the sky turned red behind the mountains. He lit the beacon, as his orders said, and no other fire answered. One by one, the rest of the guard went down the road to look for their families.',
     'Lynk stayed. Every morning for seven winters he rang the bell, and the first light found him at the wall, until some of it stayed in his sword. A sentry may leave his post for only one reason: to find whoever was meant to take it.'],
     busca:'The relief that never came.'},
+  isolde:{texto:[
+    'Isolde rang the bells of the cathedral, for weddings and for the dead, and the whole valley set its hours by her hands. Her husband was one of the twelve knights. Only she was told.',
+    'The night the fire left the altar, she stayed in the tower and rang once for every knight who fell. Then the tower broke and the great bell came down, and nothing was left to ring. She had counted eleven.',
+    'There were twelve. One is still alive, and nobody can tell her which. She put a bell and its chain on her shoulder and went down to ask. She still wears the veil, in case the answer is the wrong one.'],
+    busca:'The one knight her bell did not ring for.'},
 };
-const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'alba',isolde:'runa'}; // el lugar de cada uno
+const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'alba',isolde:'torre'}; // el lugar de cada uno
 
 // Sin acciones: elegir guerrero. Con acciones: el menú de la historia de t0 (las pone Cuento)
 function historias(t0,acciones,volver=titulo){

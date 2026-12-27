@@ -13,7 +13,7 @@ const Sonido={
   // Se decodifica al cargar para que el primer golpe ya suene
   preparar(){
     try{const o=JSON.parse(localStorage.getItem('juramento')||'{}');if(o.m>=0)this.vMusica=o.m;if(o.e>=0)this.vEfectos=o.e;if(o.v>=0)this.vVoz=o.v}catch(e){}
-    for(const n of['titulo','catedral','bosque','archivo','plaza','desierto','umbria','alba','final']){const a=new Audio();a.loop=true;a.preload='auto';a.volume=0;this.pistas[n]={a,v:0,quieta:0};this.carga(n)}
+    for(const n of['titulo','catedral','bosque','archivo','plaza','desierto','umbria','alba','torre','final']){const a=new Audio();a.loop=true;a.preload='auto';a.volume=0;this.pistas[n]={a,v:0,quieta:0};this.carga(n)}
     const O=window.OfflineAudioContext;if(!O)return Promise.resolve();const c=new O(1,1,44100),l=[];
     for(const g in MUESTRAS){this.buf[g]=[];MUESTRAS[g].forEach((b,i)=>{const s=atob(b),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);l.push(c.decodeAudioData(u.buffer).then(d=>{this.buf[g][i]=d}).catch(()=>{}))});MUESTRAS[g]=null}
     return Promise.all(l);
@@ -39,7 +39,19 @@ const Sonido={
     // un eco por lugar: la nave de piedra, el claro, el archivo hondo, la plaza y el desierto, casi sin eco
     const eco=(seg,caida,agudo,vol)=>{const n=c.sampleRate*seg|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const q=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){const u=i/n,a=agudo*(1-u*.8);y+=((Math.random()*2-1)-y)*a;q[i]=y*Math.pow(1-u,caida)*(i<n*.012?.2:1)}}
       const v=c.createConvolver(),g=c.createGain();v.buffer=b;g.gain.value=vol;v.connect(g).connect(s);return v};
-    this.ecos={fuego:eco(3.2,3,.55,.5),hielo:eco(1.5,3.6,.35,.35),runa:eco(3.8,2.6,.5,.45),peste:eco(1,4.2,.3,.45),sol:eco(.9,4.6,.25,.2),umbria:eco(1.6,3.4,.3,.35),alba:eco(2.4,4.4,.22,.28)};this.eco=this.ecos.fuego;
+    this.ecos={fuego:eco(3.2,3,.55,.5),hielo:eco(1.5,3.6,.35,.35),runa:eco(3.8,2.6,.5,.45),peste:eco(1,4.2,.3,.45),sol:eco(.9,4.6,.25,.2),umbria:eco(1.6,3.4,.3,.35),alba:eco(2.4,4.4,.22,.28),torre:eco(2.8,3.4,.3,.36)};this.eco=this.ecos.fuego;
+    this.buf.lluvia=[this.aguacero(c)];
+  },
+  // Lluvia sobre piedra: un siseo suave que sube y baja, y gotas sueltas más cerca. El final se funde con el principio para que no se note la vuelta
+  aguacero(c){
+    const R=c.sampleRate,n=R*6,x=R*.5|0,b=c.createBuffer(2,n,R);
+    for(let k=0;k<2;k++){
+      const y=new Float32Array(n+x);let a=0,h=0,g=0;
+      for(let i=0;i<n+x;i++){const r=Math.random()*2-1;a+=(r-a)*.24;h+=(a-h)*.035;g+=(r-g)*.012;y[i]=(a-h)*(.36+.05*Math.sin(i/R*2.094+k*2))+g*.5}
+      for(let j=0;j<150;j++){const p=Math.random()*(n+x-R*.05)|0,f=900+Math.random()*2200,v=.02+.075*Math.random()**3,d=R*(.004+Math.random()*.009);for(let i=0;i<d*5;i++)y[p+i]+=v*Math.exp(-i/d)*Math.sin(i/R*6.283*f*(1+i/d*.05))}
+      const q=b.getChannelData(k);for(let i=0;i<n;i++)q[i]=i<x?y[i]*Math.sqrt(i/x)+y[n+i]*Math.sqrt(1-i/x):y[i];
+    }
+    return b;
   },
   get listo(){return!!this.c&&this.c.state==='running'},
 
@@ -113,6 +125,14 @@ const Sonido={
     this.bajo(H?.35:.16,.1,140,60);if(e.g&&e.g.el==='fuego')this.toca('fuego',{v:.3,x});if(e.g&&e.g.el==='hielo')this.toca('hielo',{v:.5,x});
   },
   armadura(e,tipo){if(e.leve)return void(this.toca('puno',{v:.7,r:.8,x:e.x}),this.toca('piedra',{v:.35,r:1.1,x:e.x}));this.toca('cuerno',{v:1,r:.7,x:e.x,eco:.3});this.toca('piedra',{v:.6,x:e.x});this.voz(e.i,tipo,'vgrito2',e.x,.6)},
+  // El trueno llega después de la luz: más tarde y más sordo cuanto más lejos cae. No es un estallido: rueda y se apaga
+  trueno(fz,x){
+    if(!this.listo)return;const c=this.c,R=c.sampleRate;
+    if(!this.rueda){const n=R*4.5|0,b=this.rueda=c.createBuffer(1,n,R),q=b.getChannelData(0);let a=0,g=0;const L=[[0,.9,.5],[.35,.7,.6],[.95,1,.8],[1.7,.55,1]];
+      for(let i=0;i<n;i++){const u=i/R;let e=0;for(const[t,v,d]of L)if(u>t)e+=v*Math.min(1,(u-t)/.07)*Math.exp(-(u-t)/d);a+=((Math.random()*2-1)-a)*.09;g+=(a-g)*.12;q[i]=(a*.35+g*1.5)*e*Math.min(1,(n-i)/R)}}
+    const t=c.currentTime+.25+(1-fz)*1.8,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.rueda;s.playbackRate.value=.8+Math.random()*.35;f.type='lowpass';f.frequency.value=180+320*fz*fz;g.gain.value=1.5*fz*fz;let u=s.connect(f).connect(g);
+    if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=Math.max(-.6,Math.min(.6,x*2));u=u.connect(p)}u.connect(this.gan);const e=c.createGain();e.gain.value=.5;u.connect(e).connect(this.eco);s.start(t);
+  },
   furia(f){const x=f.x;this.voz(f.i,f.tipo,'vgrito',x,1.2,{r:.62,eco:.8});this.toca('trueno',{v:.8,r:.75,eco:.6});this.toca('tambor',{v:1.2,r:.8,eco:.7});this.toca('llamarada',{v:.9,r:.65,x,eco:.5,ret:.12});this.toca('piedra',{v:.7,r:.7,x,ret:.05});this.bajo(.7,.9,60,26)},
   zafa(e){this.toca('acerof',{v:.7,x:e.x,eco:.4});this.toca('malla',{v:.5,x:e.x})},
   agarra(f){this.toca('malla',{v:.6,x:f.x});this.toca('puno',{v:.5,r:.8,x:f.x});this.voz(f.i,f.tipo,'esfuerzo',f.x,.7,{ret:.1})},
@@ -213,7 +233,7 @@ const Sonido={
       p.a.volume=Math.max(0,Math.min(1,p.v*this.vMusica*.6*this.baja));
     }
     if(!this.listo)return;this.eco=this.ecos[arena];
-    for(const[g,v]of[['viento',{hielo:.7,peste:.28,sol:.62,umbria:.3,alba:.52}]]){let q=this.amb[g];if(!q){const b=this.buf[g]&&this.buf[g][0];if(!b)continue;q=this.amb[g]=this.c.createGain();q.gain.value=0;const s=this.c.createBufferSource();s.buffer=b;s.loop=true;s.connect(q).connect(this.gan);s.start()}
+    for(const[g,v]of[['viento',{hielo:.7,peste:.28,sol:.62,umbria:.3,alba:.52,torre:.34}],['lluvia',{torre:.34}]]){let q=this.amb[g];if(!q){const b=this.buf[g]&&this.buf[g][0];if(!b)continue;q=this.amb[g]=this.c.createGain();q.gain.value=0;const s=this.c.createBufferSource();s.buffer=b;s.loop=true;s.connect(q).connect(this.gan);s.start()}
       q.gain.setTargetAtTime(v[arena]||0,this.c.currentTime,.5)}
   },
   despierto(){return this.listo||!!(navigator.userActivation&&navigator.userActivation.hasBeenActive)},

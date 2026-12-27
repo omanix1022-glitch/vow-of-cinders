@@ -162,5 +162,5 @@ function desierto(s,t,fl,tiempo){
   glow(s,0xd8602c,15,-4.6,4.2,-24,.16).material.fog=false;
   return{fuegos:[],telas,llamas:[],piso:suelo,sombras:!LIGERO,anima:k=>{for(const[m,f]of vuelan)ondea(m,k,f)},prof:x=>1-.25*suav(7,14,Math.abs(x))}
 }
-LUGARES.sol={arma:(...a)=>desierto(...a),seed:73,fog:0xb8552a,lejos:46,cielo:reflejos,luz:[0xffd6b4,0xff9448,0x9a86c8,0xff9a50],pi:3,
+LUGARES.sol={arena:{col:[.95,.5,.24],capas:[[-3.2,1.5,.34,.34],[-1.3,.85,.5,.3],[1.7,.7,.72,.26]]},arma:(...a)=>desierto(...a),seed:73,fog:0xb8552a,lejos:46,cielo:reflejos,luz:[0xffd6b4,0xff9448,0x9a86c8,0xff9a50],pi:3,
   fz:[1.25,7.2,1.7],pos:[,[-2,5.4,-11]],contra:1,mota:[340,.03,[1.7,.85,.3],1,.35,2.3]};

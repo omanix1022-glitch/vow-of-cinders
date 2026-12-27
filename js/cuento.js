@@ -31,6 +31,11 @@ const CAPITULOS={
     ['astrid','She knows how the fire started. She has stopped telling people that she does not.','“Nobody is coming,” she said. “I saw to that. But one of the twelve is still walking.”'],
     ['kaelor','His orders bore a crest: twelve swords around a flame. The last man who wears it is standing in the road.','“The gate at dawn,” said the knight. He had gone very still. “That was my watch. I was your relief.”'],
     ['voto','The knight cannot take the watch while the fire still holds him. So the last night of it will be spent here, in front of an altar.']],
+  isolde:[
+    ['lynk','Every dawn for seven winters she heard one bell answer hers from far away. She took it for an echo.','“I thought you were the echo,” said the sentry. “I never saw twelve knights. I only saw eleven graves, from the wall.”'],
+    ['vornak','He lay under the cathedral for three hundred years. Nobody has listened to those bells for longer.','He struck the ice eleven times, slowly. Then he pointed at the smoke, where something was still walking.'],
+    ['kaelor','The twelfth knight is standing in the ashes with a crown of swords on his head. It is not a face she knows.','“I buried eleven,” said the knight. “I can take you to him.” He touched one of the swords in his crown. “This one was his.”'],
+    ['voto','Kaelor cannot leave the ashes while the fire holds him. And there is one thing left in that cathedral that her bell has never rung for.']],
 };
 // Qué tan duro pelea el rival en cada capítulo: 0 fácil, 1 normal, 2 difícil. El último piensa menos porque ya pega y aguanta más
 const SUBIDA={facil:[0,.2,.4,.05],normal:[.35,.7,1,.6],dificil:[1.2,1.5,1.8,1.35]};

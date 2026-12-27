@@ -10,7 +10,7 @@
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:var(--tinta);color:var(--hueso);font:calc(var(--u)*1.25)/1.45 Georgia,'Times New Roman',serif;user-select:none}
-#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block}
+#lienzo,#lienzoHdr{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1,h2,.nom,#reloj,#grande,nav button,.rot,.com{font-family:Gotica,Georgia,serif;font-weight:400}
 .capa{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--u)*2);text-shadow:0 1px 8px #000}
 #menu h1{font-size:calc(var(--u)*4.4);line-height:1.05}
@@ -41,7 +41,7 @@ nav button.on{color:#fff6e2;background:linear-gradient(90deg,transparent,rgba(18
 @media (prefers-reduced-motion:reduce){#negro.luz{animation:none}#carga button{animation:none}}
 .cred{columns:2;column-gap:calc(var(--u)*4);width:min(92vw,calc(var(--u)*70));margin-top:calc(var(--u)*1.4);text-align:left}.cred div{break-inside:avoid;margin-bottom:calc(var(--u)*1)}.cred dt{color:var(--oro)}.cred div{display:block;border:0;padding:0}
 .bajo{justify-content:flex-end!important;background:linear-gradient(transparent 45%,#0d0c0ce0)}
-.velo{background:#0d0c0cb8}
+.velo{background:#0d0c0cb8}#menu.ajustes nav{margin-top:calc(var(--u)*1.2)}#menu.ajustes nav button{font-size:calc(var(--u)*1.8);padding-top:calc(var(--u)*.24);padding-bottom:calc(var(--u)*.24)}#menu.ajustes .sub{min-height:1.4em}
 .ayuda{background:#0d0c0ce6;text-shadow:none!important;overflow-y:auto;justify-content:safe center!important}
 #menu.ayuda h1{font-size:calc(var(--u)*3)}#menu.ayuda nav{margin-top:calc(var(--u)*1)}
 .listas{width:min(94vw,calc(var(--u)*78));min-height:calc(var(--u)*21);text-align:left;margin-top:calc(var(--u)*1)}.listas dl{display:grid;grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*4)}
@@ -247,6 +247,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;
 <script src="js/actores.js"></script>
 <script src="js/entrada.js"></script>
 <script src="js/tactil.js"></script>
+<script src="js/graficos.js"></script>
 <script src="js/vfx.js"></script>
 <script src="js/llamaradas.js"></script>
 <script src="js/escena.js"></script>
@@ -261,6 +262,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;
 <script src="js/superficies.js"></script>
 <script src="js/escenarios4.js"></script>
 <script src="js/escenarios5.js"></script>
+<script src="js/escenarios6.js"></script>
 <script src="js/cuervos.js"></script>
 <script src="js/sonidos.js"></script>
 <script src="js/vfxsonidos.js"></script>

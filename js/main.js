@@ -1,9 +1,10 @@
 // Une todo: menús, marcador y bucle del juego.
 const $=id=>document.getElementById(id),esMenu=()=>J.estado!=='pelea';
 const J={estado:'carga',sim:null,act:[],acc:0,ant:0,vel:1,arena:'fuego',sel:[{p:0,ok:false},{p:1,ok:false}],menu:null,quieto:0,pie:[0,0],combo:[0,0],retraso:[1,1],cpu:false,nivel:'normal',rival:null};
-const TIPOS=['kaelor','vornak','vaelen','astrid','voto','lobo','lynk','isolde'],HEROES=TIPOS.filter(t=>t!=='voto'&&t!=='isolde'),ARENAS={fuego:'Cathedral of Ash',hielo:'Forest of the Dead Moon',runa:'The Sealed Archive',peste:'Plague Square',sol:'Desert of Broken Oaths',umbria:'The Sunless Wood',alba:'The Dawnwatch'},TEMAS={fuego:'catedral',hielo:'bosque',runa:'archivo',peste:'plaza',sol:'desierto',umbria:'umbria',alba:'alba'};
+const TIPOS=['kaelor','vornak','vaelen','astrid','voto','lobo','lynk','isolde'],HEROES=TIPOS.filter(t=>t!=='voto'),ARENAS={fuego:'Cathedral of Ash',hielo:'Forest of the Dead Moon',runa:'The Sealed Archive',peste:'Plague Square',sol:'Desert of Broken Oaths',umbria:'The Sunless Wood',alba:'The Dawnwatch',torre:'The Storm Belfry'},TEMAS={fuego:'catedral',hielo:'bosque',runa:'archivo',peste:'plaza',sol:'desierto',umbria:'umbria',alba:'alba',torre:'torre'};
 const elenco={};
-const polvoDe=()=>({hielo:COL.nieve,sol:COL.arena,umbria:COL.musgo,alba:COL.arena}[J.arena]||COL.polvo);
+COL.agua=[.2,.26,.33]; // en la torre la lluvia no deja polvo: salpica
+const polvoDe=()=>({hielo:COL.nieve,sol:COL.arena,umbria:COL.musgo,alba:COL.arena,torre:COL.agua}[J.arena]||COL.polvo);
 const actor=(tipo,alt)=>elenco[tipo+alt]||(elenco[tipo+alt]=new Actor(tipo,alt));
 const maniqui=(x,cara,tipo)=>({x,y:0,cara,tipo,d:DATOS[tipo],st:'idle',t:0,mv:null,vy:0,paso:0,calor:0,rojo:0,combo:0,runas:0,balas:3,ven:0,furia:0,marcas:0,dos:0,egida:0,toques:0,rev:0,blanca:0,guion:-1});
 
@@ -73,10 +74,10 @@ function titulo(){$('carga')?.remove();$('intro').hidden=true;$('intro').innerHT
 const NIVEL_V=[1,.8,.6,.4,.2,0],pct=v=>v?Math.round(v*100)+'%':'off';
 function opciones(volver,i=0){
   const baja=(k,n)=>()=>{Sonido[k]=NIVEL_V[(NIVEL_V.findIndex(v=>Math.abs(v-Sonido[k])<.05)+1)%6];Sonido.guardar();opciones(volver,n)};
-  abrir('opciones',{titulo:'Options',clase:'velo',atras:volver,items:[['Music: '+pct(Sonido.vMusica),baja('vMusica',0)],['Effects: '+pct(Sonido.vEfectos),baja('vEfectos',1)],['Voice: '+pct(Sonido.vVoz),baja('vVoz',2)],...(ES_APP?[]:[['Full Screen',pantalla]]),['Credits',()=>creditos(()=>opciones(volver,ES_APP?3:4))],['Back',volver]]});marcar(i,true);
+  abrir('opciones',{titulo:'Options',clase:'velo',atras:volver,items:[['Music: '+pct(Sonido.vMusica),baja('vMusica',0)],['Effects: '+pct(Sonido.vEfectos),baja('vEfectos',1)],['Voice: '+pct(Sonido.vVoz),baja('vVoz',2)],['Graphics',()=>Graficos.menu(()=>opciones(volver,3))],...(ES_APP?[]:[['Full Screen',pantalla]]),['Credits',()=>creditos(()=>opciones(volver,ES_APP?4:5))],['Back',volver]]});marcar(i,true);
 }
 function creditos(volver){
-  const C=[['Music','“The Summoning”, “Hour Of The Witch”, “Eyes In The Void”, “Balefire”, “March of Midnight”, “Nightfall”, “Sentinel” and “Fate and Fortune”, Scott Buckley (CC-BY 4.0, www.scottbuckley.com.au)<br>“Cathedral”, Umplix'],['Drums','Audio by Tera Mangala (Didier Poglio), store.teramangala.com (CC-BY 4.0)'],['Sound effects','StarNinjas, qubodup, Independent.nu, Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, rubberduck, artisticdude, IgnasD, bart, themightyglider, AntumDeluge, SketchMan3, pauliuw, trazzz123, HaelDB, cicifyre, Nocturnal_Vanguard, Sorth and SpringySpringo, on OpenGameArt.org'],['Forest models','Rob Tuytel, Rico Cilliers, Jenelle van Heerden, Kless Gyzen and eye-candy.xyz, on Poly Haven (CC0)'],['Animation','Motion capture from Mixamo (Adobe)<br>Universal Animation Library 1 and 2, Quaternius (CC0)<br>KayKit Character Animations, Kay Lousberg (CC0)<br>Kyokushin karate recordings, Szczęsna, Błaszczyszyn and Pawlyta (CC0)<br>ACCAD Motion Capture, The Ohio State University (CC-BY 3.0, adapted)<br>CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu (funded by NSF EIA-0196217)<br>FREE Sword &amp; Shield Animation Pack, DOGUN, on Fab (CC-BY 4.0, adapted)'],['Narrator','Kokoro-82M text to speech, by hexgrad (Apache License 2.0)'],['Font','Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida (SIL Open Font License 1.1)'],['Software','three.js']];
+  const C=[['Music','“The Summoning”, “Hour Of The Witch”, “Eyes In The Void”, “Balefire”, “March of Midnight”, “Nightfall”, “Sentinel”, “Juggernaut” and “Fate and Fortune”, Scott Buckley (CC-BY 4.0, www.scottbuckley.com.au)<br>“Cathedral”, Umplix'],['Drums','Audio by Tera Mangala (Didier Poglio), store.teramangala.com (CC-BY 4.0)'],['Sound effects','StarNinjas, qubodup, Independent.nu, Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, rubberduck, artisticdude, IgnasD, bart, themightyglider, AntumDeluge, SketchMan3, pauliuw, trazzz123, HaelDB, cicifyre, Nocturnal_Vanguard, Sorth and SpringySpringo, on OpenGameArt.org'],['Forest models','Rob Tuytel, Rico Cilliers, Jenelle van Heerden, Kless Gyzen and eye-candy.xyz, on Poly Haven (CC0)'],['Animation','Motion capture from Mixamo (Adobe)<br>Universal Animation Library 1 and 2, Quaternius (CC0)<br>KayKit Character Animations, Kay Lousberg (CC0)<br>Kyokushin karate recordings, Szczęsna, Błaszczyszyn and Pawlyta (CC0)<br>ACCAD Motion Capture, The Ohio State University (CC-BY 3.0, adapted)<br>CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu (funded by NSF EIA-0196217)<br>FREE Sword &amp; Shield Animation Pack, DOGUN, on Fab (CC-BY 4.0, adapted)'],['Narrator','Kokoro-82M text to speech, by hexgrad (Apache License 2.0)'],['Font','Based on New Rocker, by Pablo Impallari, Brenda Gallo and Rodrigo Fuenzalida (SIL Open Font License 1.1)'],['Software','three.js']];
   abrir('creditos',{titulo:'Credits',clase:'ayuda',atras:volver,items:[['Back',volver]],html:`<dl class="cred">${C.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="nota">${ES_APP||EXE?'CC-BY licenses: creativecommons.org/licenses/by/3.0 and /by/4.0':'Full licenses and links are in CREDITS.txt.'}</p>`});
 }
 function pantalla(){if(EXE)return EXE.postMessage('pantalla');Tactil.sinPantalla=!!document.fullscreenElement;document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>aviso('Press F11 for full screen'))}
@@ -239,7 +240,7 @@ function cuadro(dt){
   Sonido.mezcla(dt,J.estado==='espera'?'':J.estado==='fin'?'final':S||J.estado==='versus'?TEMAS[J.arena]:'titulo',!S||J.estado==='fin'?1:J.estado!=='pelea'?.4:S.pausaSup>0?.25:S.fase==='ko'?.4:1,J.arena);
   $('son').hidden=Sonido.listo||!!S||J.estado==='espera';
 }
-function bucle(ms){requestAnimationFrame(bucle);const c=ms-J.ant;J.ant=ms;if(document.hidden)return;cuadro(Math.min(.05,c/1000));esc.calidad(c)}
+function bucle(ms){requestAnimationFrame(bucle);const c=ms-J.ant;J.ant=ms;if(document.hidden)return;cuadro(Math.min(.05,c/1000));Graficos.presenta();esc.calidad(c)}
 
 let esc;
 function arrancar(){
@@ -249,8 +250,9 @@ function arrancar(){
   addEventListener('blur',pausa);document.addEventListener('visibilitychange',()=>{if(document.hidden){pausa();Relato.quieta();Sonido.callar()}else Sonido.volver()});
   addEventListener('gamepadconnected',e=>aviso('Controller connected'));addEventListener('gamepaddisconnected',()=>{aviso('Controller disconnected');pausa()});
   // Se dibuja todo una vez detrás de la carga: así la portada y la primera pelea no se traban
-  for(const[l,a,b]of[...(LIGERO?[]:[['sol','voto','vaelen'],['umbria','lobo','lynk'],['alba','lynk','isolde'],['runa','kaelor','vornak'],['peste','kaelor','vornak']]),['hielo','vaelen','astrid'],['fuego','kaelor','vornak']]){J.arena=l;vitrina(a,b);esc.dibujar(.016)}
+  for(const[l,a,b]of[...(LIGERO?[]:[['sol','voto','vaelen'],['umbria','lobo','lynk'],['alba','lynk','kaelor'],['torre','isolde','lynk'],['runa','kaelor','vornak'],['peste','kaelor','vornak']]),['hielo','vaelen','astrid'],['fuego','kaelor','vornak']]){J.arena=l;vitrina(a,b);esc.dibujar(.016)}
   esc.fx.estalla=(f,c)=>{esc.onda(f.x+f.cara,1,1.4,.7);esc.fogonazo({kaelor:[1,.6,.3],vornak:[.6,.88,1],vaelen:[.72,.55,1],astrid:[.62,1,.45],voto:[1,.5,.2],lobo:[.5,.8,1],lynk:[1,.8,.4],isolde:[1,.6,.75]}[f.tipo],.32);esc.sacudir(.12);esc.ab=.005};
+  Graficos.revisa();
   // Un botón para empezar: el navegador no deja sonar nada antes de eso
   Relato.carga('intro');J.estado='espera';$('carga').innerHTML='<button type="button">'+(Tactil.on?'Tap to start':'Press any button to start')+'</button>';
   if(!J.manual)requestAnimationFrame(ms=>{J.ant=ms;bucle(ms)});

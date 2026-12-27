@@ -191,4 +191,4 @@ material.specularF90=0.;material.specularColor=vec3(0.);`)} } // tierra y pasto:
   return{fuegos:[],telas:[],llamas:[],piso:suelo,anima,sombras:!LIGERO,prof:(x,y,z)=>(z<-3.4?1-.3*suav(-3.4,-9,z):1)*(1-.45*suav(6,11,Math.abs(x)))}
 }
 
-LUGARES.umbria={arma:(...a)=>umbria(...a),seed:58,fog:0x39473c,lejos:30,env:[0xb9c8a2,0xa8b8a8,0x9fb090],luz:[0xd8e4dc,0xffe6a4,0x9cc4bc,0xb6cc9c],pi:3.2,fz:[1.35,5,1.7],pos:[,[3.4,7.4,-8]],contra:1,mota:[230,.03,[.95,1.05,.6],1,.28,.5]};
+LUGARES.umbria={hojas:{n:46,col:[[.34,.42,.13],[.46,.4,.12],[.5,.27,.08],[.22,.32,.12]],viento:.42,cae:.3},arma:(...a)=>umbria(...a),seed:58,fog:0x39473c,lejos:30,env:[0xb9c8a2,0xa8b8a8,0x9fb090],luz:[0xd8e4dc,0xffe6a4,0x9cc4bc,0xb6cc9c],pi:3.2,fz:[1.35,5,1.7],pos:[,[3.4,7.4,-8]],contra:1,mota:[230,.03,[.95,1.05,.6],1,.28,.5]};

@@ -24,7 +24,9 @@ GUION={
 'lobo_fin':['sin_presa','mano_baja','baja','a_sus_pies','juntos'],
 'lynk':['puerta','guardia','senal','se_van campana@1','parte'],
 'lynk_fin':['vuelve','espera','sube','relevo','descansa'],
-'voto':['sigue','voto_kaelor voto_vornak voto_vaelen voto_astrid voto_lobo voto_lynk'], # del final entra solo el guerrero que juega
+'isolde':['campanera','promesa','once cuenta@2','duda','carga'],
+'isolde_fin':['colina','lapida','cuelga','toca','boda'],
+'voto':['sigue','voto_kaelor voto_vornak voto_vaelen voto_astrid voto_lobo voto_lynk voto_isolde'], # del final entra solo el guerrero que juega
 }
 
 FOTOS=sys.argv[1];os.makedirs(FOTOS,exist_ok=True);ws=None
@@ -75,6 +77,7 @@ TONOS={'':dict(s=(.92,.95,1.08),a=(1.05,1,.93),sat=1.06),
 'frio':dict(s=(.78,.95,1.2),m=(.74,.95,1.16),a=(.86,1,1.12),sat=.5,luz=1.08),
 'ceniza':dict(s=(.95,.95,1.05),m=(1.04,.98,.93),a=(1.1,1,.88),sat=.5),
 'alba':dict(s=(.98,.9,.98),m=(1.24,.98,.72),a=(1.22,1.02,.76),sat=.5,luz=1.12),
+'tormenta':dict(s=(.76,.92,1.24),m=(.84,.97,1.14),a=(1.08,1.01,.92),sat=.66,luz=1.12),
 'prado':dict(s=(.95,.98,1.02),m=(1.12,1.04,.8),a=(1.14,1.04,.84),sat=1.25,luz=1.1)}
 def pinta(n):
     im,z,tono=foto(n);im=cv2.resize(im,(AN,AL),interpolation=cv2.INTER_AREA)
