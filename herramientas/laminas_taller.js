@@ -20,8 +20,10 @@ function actor(o){
     if(o.neg>2){const f=q=>{const c=q.clone();if(c.emissive)c.emissive.set(0);if(o.tono){c.color.set(o.tono);c.onBeforeCompile=()=>{}}return c};e.material=Array.isArray(q)?q.map(f):f(q);return}
     if(o.neg===2&&q.emissive&&(q.emissiveMap||q.emissive.getHex()&&q.emissiveIntensity>.3)){const c=q.clone();c.color.multiplyScalar(.12);e.material=c;return}
     if(!q.alphaTest&&!q.alphaMap)e.material=oscuro;else{const c=q.clone();c.color.set(0x0b0a0a);if(c.emissive)c.emissive.set(0);e.material=c}});
-  if(o.sinArma)a.G.traverse(e=>{if(e.userData.arma)e.visible=false}),[a.m.sword,a.m.sword2].forEach(h=>{if(h)h.visible=false});
+  if(o.sinArma)a.G.traverse(e=>{if(e.userData.arma)e.visible=false});[a.m.sword,a.m.sword2].forEach(h=>{if(h)h.visible=!o.sinArma});
   grupo.add(a.G);if(!o.sinSombra){const s=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1),new THREE.MeshBasicMaterial({map:texSombra,color:0,transparent:true,opacity:.75,depthWrite:false}));s.rotation.x=-1.571;s.position.set(o.x||0,(o.y||0)+.012,o.z||0);grupo.add(s)}return a}
+// Deja lista el arma de un personaje aunque él no salga en la escena
+const arma=t=>{(pool[t+0]=pool[t+0]||[])[0]||(pool[t+0][0]=new Actor(t,0))};
 // Piezas sueltas con los materiales del juego
 const fl={value:1},M={},mat=(n,o={})=>{const k=n+JSON.stringify(o);return M[k]||(M[k]=materia(n,{...o,fl}))};
 function piezas(fn,prof=()=>1){const t=new Taller(),g=new THREE.Group();fn(t);t.fin(g,prof,null);grupo.add(g);return g}
@@ -73,4 +75,4 @@ function foto(o){
   const s=esc.act.s,oc=[],bg=s.background;s.traverse(m=>{if(m.visible&&(m.isSprite||m.isPoints||(m.isMesh&&[].concat(m.material).some(k=>k.transparent||k.blending===THREE.AdditiveBlending)))){m.visible=false;oc.push(m)}});
   s.overrideMaterial=mz;s.background=new THREE.Color(0);r.setRenderTarget(rz);r.render(s,esc.cam);s.overrideMaterial=null;s.background=bg;oc.forEach(m=>m.visible=true);const w=W/4,h=H/4,b=new Uint8Array(w*h*4);r.readRenderTargetPixels(rz,0,0,w,h,b);r.setRenderTarget(null);
   let z='';for(let y=h-1;y>=0;y--)for(let x=0;x<w;x++){const i=(y*w+x)*4;z+=String.fromCharCode(b[i],b[i+1])}return JSON.stringify([img.split(',')[1],btoa(z),w,h,o.tono||''])}
-return{actor,piezas,mat,add,brillo,fuego,humo,motas,letras,hoja,corona,coronaEspadas,metal,foto,grupo,VOTO,CAMBIO,LINEA}})();
+return{actor,arma,piezas,mat,add,brillo,fuego,humo,motas,letras,hoja,corona,coronaEspadas,metal,foto,grupo,VOTO,CAMBIO,LINEA}})();

@@ -6,7 +6,7 @@ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),cargas=[],filas=[0,0,
 function textura(src,srgb){const t=new THREE.Texture(),i=new Image();i.src=src;t.image=i;t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;cargas.push(filas[cargas.length%4]=filas[cargas.length%4].then(()=>i.decode()).catch(()=>i.complete||new Promise(r=>{i.onload=i.onerror=r})).then(()=>{t.needsUpdate=true}));return t}
 const PIEZA={};
 for(const[n,d]of Object.entries(MODELOS3D)){
-  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65,lobo:2.4,filo1:1.28,filo2:1.28,lynk:2,tajo:1.2,egida:.78,isolde:1.95,campana:.88}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
+  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65,lobo:2.4,filo1:1.28,filo2:1.28,lynk:2,tajo:1.2,egida:.78,isolde:1.95,campana:.88,paula:1.48,mazo:1.75}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
   for(let i=0;i<p.length;i++)P[i]=(d.min[i%3]+p[i]/65535*d.tam[i%3])*esc;for(let i=0;i<u.length;i++)U[i]=d.umin[i%2]+u[i]/65535*d.utam[i%2];
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(bytes(d.N).buffer),3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
   const I=bytes(d.I);g.setIndex(new THREE.BufferAttribute(d.n<65536?new Uint16Array(I.buffer):new Uint32Array(I.buffer),1));
@@ -77,7 +77,8 @@ class Figura{
       voto:'diffuseColor.rgb=mix(vec3(dot(c,vec3(.33))),c.bgr,.35)*vec3(1.05,1.12,1.25);',
       lobo:'float k=smoothstep(1.05,1.5,c.b/(c.r+.004));diffuseColor.rgb=mix(c*vec3(1.1,.9,.8),vec3(c.b*1.4,c.r*.45,c.r*.4),k);',
       lynk:'float k=smoothstep(1.7,2.6,c.r/(c.g+.004))*(1.-smoothstep(.25,.4,c.r));diffuseColor.rgb=mix(c*vec3(1.05,1.08,1.14),vec3(c.r*.3+c.g*.3,c.r*.75+c.g*.4,c.r*.42),k);',
-      isolde:'float g=dot(c,vec3(.3,.59,.11));diffuseColor.rgb=mix(c,vec3(g*1.55+.012,g*.62,g*.5),.85);'}[tipo]+'}')};
+      isolde:'float g=dot(c,vec3(.3,.59,.11));diffuseColor.rgb=mix(c,vec3(g*1.55+.012,g*.62,g*.5),.85);',
+      paula:'float k=smoothstep(1.5,2.4,c.r/(c.g+.004));diffuseColor.rgb=mix(c*vec3(.94,1.,1.12),vec3(c.r*.4,c.g+c.r*.12,c.r*.95),k);'}[tipo]+'}')};
     // destello del cuerpo al recibir un golpe, más fuerte en el contorno
     // la piel que se estira bajo los brazos del jefe queda con las normales del revés: ahí manda la cara
     if(tipo==='voto'){const color=this.mat.onBeforeCompile;this.mat.onBeforeCompile=s=>{color.call(this.mat,s);if(alt)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=totalEmissiveRadiance.bgr*vec3(1.,1.2,1.)+totalEmissiveRadiance.g*vec3(0.,.5,.3);');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','{vec3 c=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal=normalize(mix(c,normal,smoothstep(-.1,.45,dot(c,normal))));}\n#include <normal_fragment_maps>')}};
@@ -113,6 +114,22 @@ class Figura{
     const G=this.fuego=group(this.B),flama=[];if(FX){mecha(G,0,-.09,0,.46,[1.3,.36,.05],{ancho:.52,vuela:true,cerca:.05});mecha(G,.02,-.08,.03,.3,[1.5,.5,.09],{ancho:.6,vuela:true,cerca:.06})}else for(let i=0;i<9;i++)flama.push(glow(G,i%3?0xff6a1a:0xffc06a,.2,0,0,0,.6));
     const L=new THREE.PointLight(0xff7426,2.4,2.6,1.8);L.position.set(0,.12,.05);G.add(L);
     this.anim.push(t=>{flama.forEach((s,i)=>{const k=(t*.75+i/9)%1;s.position.set(Math.sin(t*3+i*2)*.022,-.04+k*.26,Math.cos(t*2+i)*.015);s.scale.setScalar(.2*(1-k*.75));s.material.opacity=.6*(1-k)});L.intensity=2.3+Math.sin(t*9)*.25+Math.sin(t*14)*.18;this.mat.emissiveIntensity=1.5+Math.sin(t*1.8)*.45});
+  }
+  // Paula: un mazo más largo que ella. En los especiales la envuelve una luz rosa, que también enciende el mazo
+  paula(alt){
+    const S=PIEZA.mazo;
+    if(!S.listo){ // el mango se centra y se afina para que quepa en la mano; la cabeza crece hasta lo ridículo
+      S.listo=1;const p=S.g.attributes.position,e=S.esc,s=(a,b,x)=>THREE.MathUtils.smoothstep(x,a,b);
+      for(let i=0;i<p.count;i++){const y=p.getY(i)/e,k=.8-.2*s(.1,.17,y)+.72*s(.62,.77,y);p.setXYZ(i,(p.getX(i)/e-.003)*k*e,(y>.74?.74+(y-.74)*1.3:y)*e,(p.getZ(i)/e-.0535)*k*e)}
+      S.g.computeBoundingSphere();
+    }
+    const rosa=alt?0xb07aff:0xff5fb4,mat=this.mazo=new THREE.MeshStandardMaterial({map:S.tex,roughnessMap:S.orm,metalnessMap:S.orm,roughness:1,metalness:1,envMapIntensity:1.5,side:THREE.DoubleSide,emissive:rosa,emissiveMap:S.tex,emissiveIntensity:0});
+    mat.onBeforeCompile=pulir;mat.customProgramCacheKey=()=>'acero';
+    this.sword=group(this.B);mesh(S.g,mat,this.sword,0,.33*S.esc,0,0,0,Math.PI).frustumCulled=false;this.filoR=[.72,1.34];
+    const halo=this.pega(glow(this.B,rosa,2.3,0,0,0,0),'Spine2',0,.62,0),alma=this.pega(glow(this.B,alt?0xe0d0ff:0xffd0ea,1.15,0,0,0,0),'Spine2',0,.62,0),punta=glow(this.sword,rosa,1.7,0,-1.02,0,0),luz=this.pega(new THREE.PointLight(rosa,0,3.4,1.7),'Spine2',0,.75,.2);
+    this.colAura=new THREE.Color(rosa);this.mat.roughness=1.5;this.mat.envMapIntensity=1;
+    // k = fuerza de la luz: 0 apagada, 1 en un especial, 1.5 en el súper
+    this.aura=(k,t)=>{const l=.86+Math.sin(t*11)*.09+Math.sin(t*23)*.05;halo.material.opacity=Math.min(.42,k*.28)*l;halo.scale.setScalar(2+k*.45+Math.sin(t*6)*.08);alma.material.opacity=Math.min(.12,k*.07)*l;punta.material.opacity=Math.min(.75,k*.5)*l;luz.intensity=k*2*l;mat.emissiveIntensity=k*1.5*l};
   }
   // Lynk: espada en la derecha y escudo en el antebrazo izquierdo. Las runas de los dos se encienden al cubrirse
   lynk(alt){

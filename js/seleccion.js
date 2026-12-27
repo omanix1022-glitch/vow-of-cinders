@@ -1,6 +1,6 @@
 // Selección de peleadores y de arena, como en los juegos de pelea de siempre: retratos en el centro y los dos peleadores a los lados.
 
-const PARRILLA=['kaelor','vornak','vaelen','astrid','lobo','lynk','isolde','voto','azar'],COLUMNAS=3; // la última casilla elige al azar
+const PARRILLA=['kaelor','vornak','vaelen','astrid','lobo','lynk','isolde','paula','voto','azar'],COLUMNAS=5; // la última casilla elige al azar
 const alAzar=l=>l[Math.random()*l.length|0];
 const imagen=(k,q)=>k==='azar'?'<b class="azar">?</b>':`<img src="${RETRATOS[q+k]}" alt="" draggable="false">`;
 // Con el ratón basta pasar por encima; con el dedo, el primer toque muestra y el segundo elige
@@ -62,7 +62,7 @@ function eligeArena(){
 }
 
 /* ---------- frente a frente, antes de la pelea ---------- */
-const contrincantes=()=>[TIPOS[J.sel[0].p],Cuento.jefe?'voto':TIPOS[J.sel[1].p]];
+const contrincantes=()=>J.sel.map(s=>TIPOS[s.p]);
 function versus(){
   if(Entreno.activo)return pelea();
   clearTimeout(trasArena);const t=contrincantes();cerrar();$('elige').hidden=true;vitrina(...t);J.man.forEach((f,i)=>f.x=i?4.2:-4.2);

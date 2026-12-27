@@ -10,6 +10,7 @@ const COMBOS={
   lobo:[['First Bite','LP LK HP'],['Wolf at the Gate','LP HP embate'],['The Long Hunt','r.HP HK remolino'],['From the Dark','jH LP LK HP'],['Moonrise','cHP ^ jL jH'],['Pack Hunter','cLK cLP cHP luna'],['Over the Treeline','cLK cLP cHP ^ jL jL jH'],['Twin Moons Rising','jH LP LK HP HK embate super']],
   lynk:[['First Watch','LP LK HP'],['Hold the Line','LP HP envite'],['Light of the Ward','r.HP HK disco'],['Over the Wall','jH LP LK HP'],['Raise the Banner','cHP ^ jL jH'],['Morning Bell','cLK cLP cHP alza'],['Beyond the Gate','cLK cLP cHP ^ jL jL jH'],['The Last Watch','jH LP LK HP HK envite super']],
   isolde:[['First Toll','LP LK HP'],['Dead Weight','LP HP tiro'],['Funeral Waltz','r.HP HK ronda'],['Falling Bell','jH LP LK HP'],['Raise the Dead','cHP ^ jL jH'],['Mourning Rite','cLK cLP cHP campanada'],['Over the Steeple','cLK cLP cHP ^ jL jL jH'],['Requiem','jH LP LK HP HK ronda super']],
+  paula:[['First Position','LP LK HP'],['Plié','LP HP vals'],['Running Start','r.HP HK vals'],['From the Wings','jH LP LK HP'],['Lift','cHP ^ jL jH'],['Watch Your Feet','cLK cLP cHP rosa'],['Pas de Deux','cLK cLP cHP ^ jL jL jH'],['Curtain Call','jH LP LK HP HK vals super']],
 };
 const pasosDe=t=>t.split(' ');
 
@@ -140,7 +141,7 @@ const Reto={
   },
   antes(S){
     if(this.espera){if(--this.espera===0){if(this.demo){this.demo=null;recoloca(0)}else this.pasa()}return}
-    this.c.cuadro(S);if(Entreno.calma[1]>45&&!this.c.k)S.f.forEach(f=>{f.calor=f.rojo=f.runas=f.ven=f.marcas=f.dos=f.egida=0});this.pinta();
+    this.c.cuadro(S);if(Entreno.calma[1]>45&&!this.c.k)S.f.forEach(f=>{f.calor=f.rojo=f.runas=f.ven=f.marcas=f.dos=f.egida=f.estrellas=0});this.pinta();
   },
   evento(e,S){
     if(this.espera)return;this.c.evento(e,S);

@@ -15,9 +15,10 @@ CARAS={
 'lobo':('umbria','k_levanta',60,-1.1,1.4,.03,0),
 'lynk':('alba','k_idle',154,-1.2,1.05,.04,0),
 'isolde':('torre','i_idle',20,-1.2,1.05,.03,0),
+'paula':('alba','p_guardia',10,-1.2,1.05,.03,0),
 'voto':('sol','k_levanta',60,-1.95,1.75,.05,0),
 }
-LUZ={'kaelor':'0xff8030','vornak':'0x5fc0ff','vaelen':'0x8a5cff','astrid':'0x7ee040','lobo':'0x4aa8ff','lynk':'0xffc04a','isolde':'0xff9dbc','voto':'0xff5a1c'}
+LUZ={'kaelor':'0xff8030','vornak':'0x5fc0ff','vaelen':'0x8a5cff','astrid':'0x7ee040','lobo':'0x4aa8ff','lynk':'0xffc04a','isolde':'0xff9dbc','paula':'0xff7ac0','voto':'0xff5a1c'}
 SITIOS={'fuego':(0,1.7,7.2,0,2.1),'hielo':(0,1.7,7.2,0,2.1),'runa':(0,1.7,7.2,0,2.1),'peste':(0,1.7,7.2,0,2.1),'sol':(0,1.7,7.2,0,2.1),'umbria':(0,1.7,7.2,0,2.1),'alba':(0,1.7,7.2,0,2.1),'torre':(0,1.7,7.2,0,2.1)}
 
 def cara(t):

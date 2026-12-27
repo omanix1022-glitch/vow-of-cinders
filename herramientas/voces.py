@@ -90,6 +90,26 @@ There were eleven graves. He stopped at one of them. | He never told us his name
 She hung the bell above the stone, | and she put down the chain.
 Then she rang once, and let it fade, | until there was nothing left of it but the rain.
 In spring, she rang again. | Somebody in the valley was getting married.""",
+'paula':"""The kingdom had one forge, with a star above the fire. | The smith had one daughter, and her name was Paula.
+The twelve knights brought him their armor, | and while they waited, they taught her to dance. | She was so small that she stood on their boots. | They called her the Crusher of Toes.
+The last of them promised her a dance, at the midwinter feast. | That was the night the fire left the altar.
+Her father put her on a cart, with the biggest hammer he had ever made. | Then he went back, to open the other doors.
+Seven winters passed. The hammer is still bigger than she is. | So she learned to turn with it, the way the knights had taught her, | and she came back for her dance.""",
+'paula_fin':"""The fire went out, and the hall was very quiet. | There was no feast, and there was no music.
+The last knight was on his knees, under his crown of swords. | He was very tired. | But he had given his word.
+So she stood on his boots, as she always had, | and they went round once, slowly. | He did not say anything about his toes.
+When it was over, he sat down on the floor, and closed his eyes. | She put the hammer beside him, | and stayed until the morning.
+There is a forge in the valley now, with a star above the door. | And at midwinter, everybody dances.""",
+'juramento':"""In the beginning, it was only a sentence. | A king asked for a fire that would never die.
+It had no eyes, and no hands. | It had one page of words, and it meant to keep every one of them.
+For three hundred winters, it stood between the cold and the door. | Nobody thanked it. It was only a vow.
+Then, one night, a line of the page was different, | and it did what the new line said. | It had never learned to do anything else.
+Now the winter is still at the door, and there is nobody left to keep warm. | So the vow stood up from the altar, | and went to ask if it could stop.""",
+'juramento_fin':"""The scribe fell, and the fire leaned over the table. | It could have burned the page. | It waited.
+Nobody ever told me when, said the vow. | It was not angry. It only wanted to know the word.
+So Vaelen picked up the pen, | and at the bottom of the last page, wrote: | until morning.
+The vow sat down among the ashes, and watched the sky. | It had never seen one. | It had always been looking at the door.
+Then the sun came up, and the fire went out by itself. | And the snow that fell that morning | was only snow.""",
 'voto':"""Three have fallen, and still the fire burns.
 A vow cannot be killed. But it can be answered. | So it rose from the altar, | with a body made of every promise it was ever fed.""",
 }

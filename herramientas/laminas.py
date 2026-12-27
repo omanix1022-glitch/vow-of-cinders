@@ -26,7 +26,11 @@ GUION={
 'lynk_fin':['vuelve','espera','sube','relevo','descansa'],
 'isolde':['campanera','promesa','once cuenta@2','duda','carga'],
 'isolde_fin':['colina','lapida','cuelga','toca','boda'],
-'voto':['sigue','voto_kaelor voto_vornak voto_vaelen voto_astrid voto_lobo voto_lynk voto_isolde'], # del final entra solo el guerrero que juega
+'paula':['fragua','botas','altar_p','carro','gira'],
+'paula_fin':['salon','palabra','vals_p','velada','estrella'],
+'juramento':['j_frase','j_altar','j_puerta','j_linea j_arrasa@1','j_solo j_levanta@1 j_sale@2'],
+'juramento_fin':['f_inclina','f_pide','f_escribe f_hasta@2','f_sentado f_puerta@2','f_alba f_nieve@1'],
+'voto':['sigue','voto_kaelor voto_vornak voto_vaelen voto_astrid voto_lobo voto_lynk voto_isolde voto_paula'], # del final entra solo el guerrero que juega
 }
 
 FOTOS=sys.argv[1];os.makedirs(FOTOS,exist_ok=True);ws=None

@@ -18,7 +18,7 @@ function crearPeleador(tipo,i,jefe){
 }
 function estadoRonda(d,i){
   return{x:i?1.5:-1.5,y:0,vx:0,vy:0,cara:i?-1:1,st:'idle',t:0,hp:d.vida,gris:0,mv:null,conecto:false,golpes:0,heavy:false,
-    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0,aguante:0,marcas:0,dos:0,egida:0,toques:0,eco:0,tc:0,dx:0,carga:[0,0],listo:[99,99],
+    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0,aguante:0,marcas:0,dos:0,egida:0,toques:0,estrellas:0,ultimaE:'',eco:0,tc:0,dx:0,carga:[0,0],listo:[99,99],
     rev:0,blanca:0,tBlanca:0,fBuf:99,fAntes:false,ap:{},armF:0,cancela:false,guion:-1,escU:1,mulU:1,duro:false,tLibre:99};
 }
 
@@ -139,6 +139,7 @@ class Combate{
     if(g.ultra){f.mulU=.72+.42*(f.rev-VENG)/(100-VENG);f.rev=0}else if(g.sup)f.medidor=0;else if(g.ex){f.medidor-=PRECIO_EX;this.emit('ex',{i:f.i})}else if(g.esp)f.medidor=Math.min(100,f.medidor+2);
     if(f.runas>=3&&g.esp&&!g.sup){f.pot=true;f.runas=0;this.emit('potente',{i:f.i})}
     if(f.egida>=3&&g.esp&&!g.sup){f.pot=true;f.egida=0;this.emit('potente',{i:f.i})}
+    if(f.estrellas>=3&&g.esp&&!g.sup){f.pot=true;f.estrellas=0;this.emit('potente',{i:f.i})}
     if(g.bala){f.balas--;f.tBala=0}
     this.emit('ataque',{i:f.i,g});
   }
@@ -342,6 +343,8 @@ class Combate{
     if(f.tipo==='vaelen'&&g.esp&&!g.sup&&!pot&&f.runas<3){f.runas++;this.emit('runa',{i:f.i,n:f.runas})}
     // Toque de Difuntos: cada golpe fuerte o especial suena una vez, aunque lo bloqueen
     if(f.tipo==='isolde'&&heavy&&!g.sup&&!g.foco&&(!g.golpesEn||f.golpes===1)){f.toques++;this.emit('tanido',{i:f.i,n:f.toques});if(f.toques>2){f.toques=0;o.eco=26}}
+    // Otra, otra: cada fuerte o especial distinto del anterior gana una estrella. Con tres, el siguiente especial sale enorme
+    if(f.tipo==='paula'&&heavy&&!g.sup&&!g.foco&&!pot&&f.estrellas<3&&f.ultimaE!==g.id){f.ultimaE=g.id;f.estrellas++;this.emit('estrella',{i:f.i,n:f.estrellas})}
     if(!g.imbloq&&g.ultra!==2&&this.bloquea(o,f,g,proy)){
       const ag=o.ent.y<0,limpio=o.st!=='block'&&o.aprieta<=7&&o.ent.perf!==false&&!g.golpesEn;
       // Vigilia: cada golpe parado enciende una runa del escudo de Lynk; un bloqueo perfecto, dos

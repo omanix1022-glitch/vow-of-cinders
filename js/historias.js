@@ -1,5 +1,5 @@
-// Las historias: quién es cada guerrero y qué busca. Las siete cuentan partes del mismo juramento.
-// Orden de los hechos: Vaelen escribe el juramento y entierran a Vornak, y Fenric sale a buscarlo → 300 años → la peste sale del hielo → Astrid cambia una línea → arde el reino de Kaelor y a Lynk nadie llega a relevarlo, y la campana de Isolde toca por once muertos y no por doce
+// Las historias: quién es cada guerrero y qué busca. Las nueve cuentan partes del mismo juramento.
+// Orden de los hechos: Vaelen escribe el juramento y entierran a Vornak, y Fenric sale a buscarlo → 300 años → la peste sale del hielo → Astrid cambia una línea → arde el reino de Kaelor y a Lynk nadie llega a relevarlo, y la campana de Isolde toca por once muertos y no por doce, y Paula se queda sin el baile que le prometieron
 const HISTORIAS={
   kaelor:{texto:[
     'For three hundred years, twelve knights at a time swore the Vow of Cinders. As long as one of them stood, the cathedral fire would never die, and the long winter would stay outside the kingdom. Kaelor was the last to take it.',
@@ -36,8 +36,18 @@ const HISTORIAS={
     'The night the fire left the altar, she stayed in the tower and rang once for every knight who fell. Then the tower broke and the great bell came down, and nothing was left to ring. She had counted eleven.',
     'There were twelve. One is still alive, and nobody can tell her which. She put a bell and its chain on her shoulder and went down to ask. She still wears the veil, in case the answer is the wrong one.'],
     busca:'The one knight her bell did not ring for.'},
+  paula:{texto:[
+    'Paula’s father kept the forge. The knights brought him their armor, and while they waited they taught his daughter to dance. She was so small that she stood on their boots, so they gave her a title: Crusher of Toes.',
+    'The last of the twelve promised her a dance at the midwinter feast. That night the fire left the altar. Her father put her on a cart with the biggest hammer he had ever made, and went back to open the other doors.',
+    'Seven winters later the hammer is still bigger than she is. She cannot stop it once it starts, so she turns with it, the way she was taught. And a promise is a promise.'],
+    busca:'The dance she was promised.'},
+  voto:{texto:[
+    'A king asked for a fire that would never die, and somebody wrote it down. That was all it was at first: one page of words, burning on an altar, and it meant to keep every one of them.',
+    'For three hundred years it held the winter outside the walls. Twelve by twelve, the knights gave it their names, and it learned them all. Then one night a line of the page was different, and it did what the new line said. It had never learned to do anything else.',
+    'There is nobody left to keep warm, and the winter is still at the door. So it stood up from the altar, in a body made of everyone who ever swore to it.'],
+    busca:'Someone who can tell it to stop.'},
 };
-const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'alba',isolde:'torre'}; // el lugar de cada uno
+const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'alba',isolde:'torre',paula:'alba'}; // el lugar de cada uno
 
 // Sin acciones: elegir guerrero. Con acciones: el menú de la historia de t0 (las pone Cuento)
 function historias(t0,acciones,volver=titulo){
@@ -46,8 +56,8 @@ function historias(t0,acciones,volver=titulo){
     c.innerHTML=`<h1>${d.nombre}</h1><h2>${d.titulo}</h2>${h.texto.map(p=>`<p>${p}</p>`).join('')}<p class="busca"><b>Seeks</b>${h.busca}</p>`;c.scrollTop=0;
     J.arena=CASA[t];J.act=[actor(t,0)];J.man=[maniqui(0,1,t)];J.act[0].pr=null;J.act[0].mezcla=1;esc.usar(J.arena,J.act);
   };
-  abrir('historia',{clase:'historia',atras:volver,items:acciones||[...HEROES.map(t=>[DATOS[t].nombre,()=>Cuento.elige(t),()=>ve(t)]),['Back',titulo]],html:'<div class="relato"></div>'});
-  if(acciones)ve(t0);else if(t0)marcar(HEROES.indexOf(t0),true);
+  abrir('historia',{clase:'historia',atras:volver,items:acciones||[...CUENTAN.map(t=>[DATOS[t].nombre,()=>Cuento.elige(t),()=>ve(t)]),['Back',titulo]],html:'<div class="relato"></div>'});
+  if(acciones)ve(t0);else if(t0)marcar(CUENTAN.indexOf(t0),true);
 }
 // El guerrero queda a la izquierda y el texto a la derecha, con cualquier forma de pantalla
-const camHistoria=()=>{const alto=J.man[0].tipo==='vornak'?.35:0,d=4.7+alto;return{x:d*.134*esc.cam.aspect,y:1.35,d,look:1.12+alto*.4,r:5}};
+const camHistoria=()=>{const alto={vornak:.35,voto:.6}[J.man[0].tipo]||0,d=4.7+alto;return{x:d*.134*esc.cam.aspect,y:1.35,d,look:1.12+alto*.4,r:5}};

@@ -2,7 +2,7 @@
 # Uso: blender --background --factory-startup --python herramientas/aligerar.py [-- campana]   (guarda en ligeros/; después, convertir.py)
 import bpy,bmesh,glob,os,sys
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','referencias');pide=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-for carp,pat,n,cap in(('LYNK*','medi*.glb','lynk_espada',12000),('LYNK*','viki*.glb','lynk_escudo',13000),('Isolde*','antique bell*.glb','campana',12000)):
+for carp,pat,n,cap in(('LYNK*','medi*.glb','lynk_espada',12000),('LYNK*','viki*.glb','lynk_escudo',13000),('Isolde*','antique bell*.glb','campana',12000),('Paula*','war hammer*.glb','mazo',14000)):
     if pide and n not in pide:continue
     C=glob.glob(os.path.join(R,carp))[0];os.makedirs(C+'/ligeros',exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=glob.glob(C+'/'+pat)[0])

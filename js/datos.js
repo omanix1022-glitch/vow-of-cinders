@@ -332,18 +332,55 @@ isolde:{
   ],
   mecanica:['Passing Bell','Every heavy hit or special that connects tolls once, even if it is blocked. The third toll strikes the opponent again on its own.'],
 },
+paula:{
+  nombre:'Paula',titulo:'Crusher of Toes',color:'#ff7ac0',luz:0xff6fc0,vida:98,ancho:.28,alto:1.36,altoAg:.95,cam:.046,corre:.096,atras:.04,salto:.14,saltoX:.056,
+  golpes:{ // la más bajita, con el mazo más grande: baila a su alrededor y deja que el peso haga el resto
+    LP:{st:5,ac:3,rc:9,dmg:4,box:[.1,1.25,.5,1.4],hs:16,bs:11,kb:.045,el:'puno',tr:0},
+    HP:{st:13,ac:4,rc:20,dmg:11,box:[.1,1.95,0,2],hs:25,bs:16,kb:.12,el:'mazo',tr:'S'},
+    LK:{st:6,ac:4,rc:10,dmg:4,box:[.1,1.25,.2,1],hs:16,bs:11,kb:.05,el:'puno',tr:0},
+    HK:{st:14,ac:5,rc:18,dmg:9,box:[.1,1.95,.4,1.7],hs:23,bs:16,kb:.13,el:'mazo',tr:'S'},
+    cLP:{st:5,ac:3,rc:10,dmg:3,box:[.1,1.25,.3,1],hs:16,bs:11,kb:.045,el:'puno',tr:0},
+    cHP:{st:9,ac:5,rc:22,dmg:9,box:[-.1,1.45,.5,2.6],hs:24,bs:15,kb:.05,launch:.118,aire:1,el:'mazo',tr:'S'},
+    cLK:{st:5,ac:3,rc:11,dmg:3,box:[.1,1.25,0,.45],lvl:'l',hs:16,bs:11,kb:.045,el:'puno',tr:0},
+    cHK:{st:10,ac:5,rc:22,dmg:9,box:[.1,1.95,0,.55],lvl:'l',cae:1,hs:22,bs:15,kb:.08,el:'mazo',tr:'S'},
+    jL:{st:5,ac:9,rc:4,dmg:4,box:[0,.95,.1,1],lvl:'h',hs:17,bs:12,kb:.05,el:'puno',tr:0},
+    jH:{st:9,ac:6,rc:6,dmg:10,box:[0,1.6,-.1,1.6],lvl:'h',hs:22,bs:15,kb:.08,el:'mazo',tr:'S'},
+    TH:{agarre:1,st:5,ac:2,rc:22,dmg:12,alc:.95,gt:46,gr:24,sep:.7,el:'mazo'},
+    // Pirueta: gira de puntillas y el mazo gira con ella
+    vals:{esp:1,st:13,ac:38,rc:17,dmg:13,golpesEn:[13,30,47],box:[-1.45,1.85,.3,1.7],hs:22,bs:15,kb:.05,mueve:[[8,48,.032,.05]],el:'mazo',tr:'S'},
+    // Capullo: un golpe de golf hacia el cielo y ella se va detrás, girando
+    rosa:{esp:1,st:5,ac:12,rc:0,cae:1,dmg:11,box:[-.1,1.45,.3,2.6],hs:24,bs:17,kb:.06,launch:.112,aire:1,inv:[0,8],salta:{t:5,vy:.115,vyH:.14,vx:.022},rcSuelo:17,el:'mazo',tr:'S'},
+    // Aplastadedos: el golpe que le dio el nombre. Pequeño, rápido y directo a los pies
+    dedos:{esp:1,st:15,ac:4,rc:18,dmg:11,box:[.1,1.8,0,.5],lvl:'l',hs:26,bs:16,kb:.03,mueve:[[4,14,.03,.075]],el:'mazo',tr:'S'},
+    // Lucero: lanza una estrella al aire y le pega con el mazo
+    lucero:{esp:1,st:21,ac:2,rc:21,dmg:9,sinCaja:1,proy:{tipo:'lucero',en:21,vL:.08,vH:.125,y:.85,box:[-.32,.32,-.35,.35],vida:150},hs:21,bs:16,kb:.08,el:'mazo',tr:'S'},
+    // Gran salto: cruza el aire con las piernas abiertas y cae con todo el mazo
+    gjete:{esp:1,st:23,ac:6,rc:18,dmg:13,box:[0,1.8,0,2],lvl:'h',hs:26,bs:16,kb:.08,cae:1,mueve:[[5,22,.05,.085]],el:'mazo',tr:'S'},
+    super:{esp:1,sup:1,st:12,ac:41,rc:36,dmg:34,golpesEn:[12,22,32,51],box:[-1.9,2.6,0,2.6],hs:32,bs:22,kb:.03,cae:1,aire:1,inv:[0,16],mueve:[[10,34,.045,.045]],pausa:52,pausaEn:4,el:'mazo',tr:'S'},
+  },
+  especiales:[
+    {mov:'236236',b:'HP',id:'super',nombre:'Curtain Call',ver:'↓ ↘ → ↓ ↘ → + Y',nota:'Super. Needs a full meter.'},
+    {mov:'623',b:'P',id:'rosa',nombre:'Rosebud Rise',ver:'→ ↓ ↘ + X / Y',nota:'Beats jump-ins. Cannot be hit at the start.'},
+    {mov:'236',b:'P',id:'vals',nombre:'Pirouette',ver:'↓ ↘ → + X / Y',nota:'Three turns on tiptoe, moving forward. Y travels farther.'},
+    {mov:'214',b:'P',id:'dedos',nombre:'Toe Crusher',ver:'↓ ↙ ← + X / Y',nota:'Right on the toes. Must be blocked crouching. Y steps in from farther away.'},
+    {mov:'236',b:'K',id:'lucero',nombre:'Falling Star',ver:'↓ ↘ → + A / B',nota:'Bats a star across the arena. B is faster.'},
+    {mov:'214',b:'K',id:'gjete',nombre:'Grand Jeté',ver:'↓ ↙ ← + A / B',nota:'A long leap that lands hammer first. Must be blocked standing. Breaks armor.'},
+  ],
+  mecanica:['Encore','Every heavy hit or special that connects earns a star, as long as it is not the same move as last time. With three stars, the next special is bigger and hits much harder.'],
+},
 };
 // The Vow parte de las posturas de Vornak, con la cadera más alta, los brazos más abiertos y las plantas en el suelo
 {const P=DATOS.voto.poses={},an=(v,s)=>[s*(Math.abs(v[0])*1.05+.1),v[1],v[2]*.95],pie=v=>[v[0]*1.3,v[1]+.08,v[2]*1.15];
 for(const[n,p]of Object.entries(DATOS.vornak.poses)){const q=P[n]={...p,j:0};if(q.hy)q.hy*=1.25;if(q.R)q.R=an(q.R,-1);if(q.L)q.L=an(q.L,1);for(const k of['FR','FL'])if(q[k])q[k]=pie(q[k])}
 Object.assign(P.stand,{lp:.08,hp:.1,R:[-.62,.05,.4],L:[.6,.05,.42]})}
 // Vaelen y Astrid parten de las posturas de Kaelor: casi todo su movimiento viene de las capturas
-for(const[t,d]of[['vaelen',{stand:{hy:.96,R:[-.3,.1,.2]},air:{R:[-.4,.4,.2],L:[.4,.4,.2]}}],['astrid',{stand:{hy:.97},air:{R:[-.35,.3,.15],L:[.3,.4,.2]}}],['lobo',{stand:{hy:1.05,R:[-.38,.12,.3],L:[.36,.05,.3]},air:{R:[-.4,.35,.2],L:[.36,.45,.2]}}],['lynk',{stand:{hy:.96,R:[-.36,.1,.1],L:[.3,.1,.36]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}],['isolde',{stand:{hy:.96,R:[-.3,.05,.25],L:[.26,.05,.3]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}]]){
+for(const[t,d]of[['vaelen',{stand:{hy:.96,R:[-.3,.1,.2]},air:{R:[-.4,.4,.2],L:[.4,.4,.2]}}],['astrid',{stand:{hy:.97},air:{R:[-.35,.3,.15],L:[.3,.4,.2]}}],['lobo',{stand:{hy:1.05,R:[-.38,.12,.3],L:[.36,.05,.3]},air:{R:[-.4,.35,.2],L:[.36,.45,.2]}}],['lynk',{stand:{hy:.96,R:[-.36,.1,.1],L:[.3,.1,.36]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}],['isolde',{stand:{hy:.96,R:[-.3,.05,.25],L:[.26,.05,.3]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}],['paula',{stand:{hy:.98,R:[-.3,.1,.2],L:[.26,.1,.3]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}]]){
   const K=DATOS.kaelor.poses,P=DATOS[t].poses={};for(const n in K)P[n]={...K[n],...d[n]};
 }
 {const K=DATOS.kaelor.golpes,G=DATOS.lobo.golpes,de={embate:'ola',luna:'colmillo',remolino:'paso',salto:'jH'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
 {const K=DATOS.kaelor.golpes,G=DATOS.lynk.golpes,de={disco:'ola',alza:'colmillo',envite:'paso',caida:'jH',arco:'ola'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
 {const K=DATOS.kaelor.golpes,G=DATOS.isolde.golpes,de={tiro:'ola',ronda:'paso',campanada:'colmillo',doblar:'ola',cielo:'jH'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
+{const K=DATOS.kaelor.golpes,G=DATOS.paula.golpes,de={vals:'paso',rosa:'colmillo',dedos:'ola',lucero:'ola',gjete:'jH'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
 {const G=DATOS.astrid.golpes;G.balaAlta={...G.bala,k:G.balaAlta.k,proy:{...G.bala.proy,alta:1}}}
 /* ---------- Focus, especiales EX y Ultras ---------- */
 // EX = versión reforzada de cada especial. Cuesta un cuarto de barra y usa los mismos dibujos que la normal, pero encendida.
@@ -356,6 +393,7 @@ const EX={
   lobo:{embate:{dmg:14,cae:1,arm:[1,26],mueve:[[5,27,.115,.115]]},luna:{dmg:14,inv:[0,16]},remolino:{dmg:16,inv:[0,12],mueve:[[8,28,.06,.06]]},salto:{dmg:13,inv:[0,14]}},
   lynk:{disco:{dmg:12,cae:1,fuerza:2,proy:{vL:.1,vH:.1}},alza:{dmg:14,inv:[0,16]},envite:{dmg:14,cae:1,armN:2,arm:[1,24],mueve:[[6,22,.12,.12]]},caida:{dmg:14,inv:[0,14]},arco:{dmg:13,cae:1,fuerza:2,proy:{vL:.3,vH:.3}}},
   isolde:{tiro:{dmg:15,cae:1,lanza:{de:.6,L:4.9,H:4.9}},ronda:{dmg:17,inv:[0,12],mueve:[[10,54,.045,.045]]},campanada:{dmg:14,inv:[0,16]},doblar:{dmg:11,cae:1,fuerza:2,proy:{vL:.14,vH:.14}},cielo:{dmg:15,inv:[0,12]}},
+  paula:{vals:{dmg:16,inv:[0,12],mueve:[[8,48,.06,.06]]},rosa:{dmg:14,inv:[0,16]},dedos:{dmg:13,cae:1,mueve:[[4,14,.1,.1]]},lucero:{dmg:12,cae:1,fuerza:2,proy:{vL:.13,vH:.13}},gjete:{dmg:15,inv:[0,14],mueve:[[5,22,.095,.095]]}},
 };
 // Ultra: una entrada que, si toca, sigue sola con golpes del personaje (pasos) y remata con una versión mayor del súper. [golpe, daño]
 const ULTRAS={
@@ -367,9 +405,10 @@ const ULTRAS={
   lobo:{nombre:'Eclipse of the Pack',de:'embate',g:{mueve:[[5,27,.135,.135]]},pasos:[['HP',5],['remolino',9],['super',19]]},
   lynk:{nombre:'Oath of the Lost Sentry',de:'envite',g:{mueve:[[6,24,.145,.145]]},pasos:[['LP',3],['HK',5],['HP',6],['super',19]]},
   isolde:{nombre:'Requiem for the Unforsworn',de:'ronda',g:{st:14,ac:8,golpesEn:0,box:[.1,2,0,2.2],mueve:[[3,14,.16,.16]]},pasos:[['LP',3],['HK',5],['HP',6],['super',19]]},
+  paula:{nombre:'The Grand Finale',de:'vals',g:{st:14,ac:8,golpesEn:0,box:[.1,2,0,2.2],mueve:[[3,14,.16,.16]]},pasos:[['LP',3],['HK',5],['HP',6],['super',19]]},
 };
 // Golpes que rompen un Focus o una armadura
-const ROMPE={kaelor:['paso'],vornak:['embestida'],vaelen:['sello'],astrid:['frasco'],voto:['carga'],lobo:['salto'],lynk:['envite'],isolde:['cielo']};
+const ROMPE={kaelor:['paso'],vornak:['embestida'],vaelen:['sello'],astrid:['frasco'],voto:['carga'],lobo:['salto'],lynk:['envite'],isolde:['cielo'],paula:['gjete']};
 for(const[t,d]of Object.entries(DATOS)){
   const G=d.golpes,U=ULTRAS[t];
   for(const id of ROMPE[t])G[id].romp=1;

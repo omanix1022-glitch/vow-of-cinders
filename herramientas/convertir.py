@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image,ImageDraw
 import sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ropa import rodea,esqueleto,pesos,cuatro,densa,cerca,une
-import coloso,lobo,lynk,isolde_ropa
+import coloso,lobo,lynk,isolde_ropa,paula_ropa
 from lugares import busca
 RAIZ=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 TIPO={5121:np.uint8,5123:np.uint16,5125:np.uint32,5126:np.float32};N={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
@@ -52,7 +52,7 @@ def sueltas(P,q,J,W,base,lista,fijas=.09):
         else:J[s]=J[c];W[s]=W[c]
 METAL={'isolde':isolde_ropa.METAL,'campana':range(99),'voto':[0,1,3,4,5,6,8,9,10,11,14,15,16,17,18,20,21,22,24,25,26,27,30,31,32,33,34,35,36,37,38,39,40],'astrid':[5,8,9,14,20,21,25,40,45,54,61,72,80,105,106,112,119,137,140],'vaelen':[13,15,16,17,18,19,20,21,24,27,28,29,30,31,33,35,38,39,41,42,43,44,45,46,49,51,53,61,63,64,72,80,81,82,86,87,88,89,91,96,97,98,99,100,101,102,106,107,110,113,115,124,125,126,127,128,129,130,131,132,133,136,137,138,139,140,141,142,143,144,145,146,147,148,149,151,152,153]}
 def convertir(nom,lado):
-    g,bin=leer(busca({'vaelen':'Vaelen','astrid':'Astrid','voto':'the-vow','lobo':'personaje_sin_espadas','filo1':'espada_2_cadera','filo2':'espada_1_espalda','lynk':'LYNK, THE LOST SENTRY','tajo':'lynk_espada','egida':'lynk_escudo','isolde':'female knight 3d model'}.get(nom,nom)+'.glb'));p=g['meshes'][0]['primitives'][0];A=p['attributes']
+    g,bin=leer(busca({'vaelen':'Vaelen','astrid':'Astrid','voto':'the-vow','lobo':'personaje_sin_espadas','filo1':'espada_2_cadera','filo2':'espada_1_espalda','lynk':'LYNK, THE LOST SENTRY','tajo':'lynk_espada','egida':'lynk_escudo','isolde':'female knight 3d model','paula':'Paula, Crusher of Toes 3d model'}.get(nom,nom)+'.glb'));p=g['meshes'][0]['primitives'][0];A=p['attributes']
     P=acc(g,bin,A['POSITION']);Q=acc(g,bin,A['NORMAL']);U=acc(g,bin,A['TEXCOORD_0']);I=acc(g,bin,p['indices']).ravel()
     if nom=='lobo':P=P-lobo.CENTRO
     if nom=='lynk':P=P-lynk.Z
@@ -118,6 +118,8 @@ def convertir(nom,lado):
             s5=(q==5)&(P[:,1]<.745)&(P[:,2]<-.035);J2,W2=J.copy(),W.copy();d['telas'].append(tela('manto',s5,P,J2,W2,n,7,8,'Spine2'));une(J,W,s5,J2[s5],W2[s5],rampa(.745-P[s5,1],0,.05));n+=56
             g5=[0,1,2,3,4,5,7,8,32,103,154,156,157,158];sueltas(P,q,J,W,[3,5,7,32],[k for k in range(q.max()+1) if k not in g5])
         if nom=='isolde':d['telas']=isolde_ropa.prepara(P,q,J,W,n,tela,sueltas)
+        if nom=='paula':
+            a=np.asarray(imagen(0).resize((2048,2048))).astype(float);d['telas'],mate=paula_ropa.prepara(P,q,I,a[(U[:,1]%1*2047).astype(int),(U[:,0]%1*2047).astype(int)],J,W,n,nh.index('Head'),tela,sueltas)
         d['huesos']=hu
     if 'telas' in d:
         w=np.floor(W*255+1e-6).astype(int);w[np.arange(len(w)),W.argmax(1)]+=255-w.sum(1);d.update(J=b64(J.astype(np.uint8)),W=b64(w.astype(np.uint8)))
@@ -145,6 +147,10 @@ def convertir(nom,lado):
         m=Image.new('L',(1024,1024));dr=ImageDraw.Draw(m)
         for t3 in I.reshape(-1,3)[~np.isin(q0[I.reshape(-1,3)[:,0]],lobo.PELO)]:dr.polygon([tuple(v) for v in (U[t3]%1*1024).tolist()],fill=255,outline=255)
         k=np.asarray(m)/255.*np.clip((.42-sat)/.2,0,1);met=k*.8;rug=np.clip(.9-(lum-.4)*.25,.65,1)*(1-k)+k*(.5-(lum-.35)*.3)
+    if nom=='paula': # el acero va soldado al cuerpo: lo gris es metal, menos el pelo, la cara y el pantalón
+        m=Image.new('L',(1024,1024));dr=ImageDraw.Draw(m)
+        for t3 in I.reshape(-1,3)[~mate[I.reshape(-1,3)[:,0]]]:dr.polygon([tuple(v) for v in (U[t3]%1*1024).tolist()],fill=255,outline=255)
+        k=np.asarray(m)/255.*np.clip((.4-sat)/.14,0,1);met=k*.8;rug=np.clip(.86-(lum-.3)*.35,.6,1)*(1-k)+k*(.5-(lum-.3)*.3)
     if nom in('lynk','tajo'): # estos traen su propio mapa
         k=np.asarray(imagen(1).resize((1024,1024),Image.LANCZOS))/255.;rug,met=k[...,1],k[...,2]*.85
     d['orm']=jpg(Image.fromarray((np.stack([sat*0+1,rug,met],2)*255).astype(np.uint8)),85)
@@ -156,5 +162,5 @@ def convertir(nom,lado):
         q=np.asarray(t.resize((1024,1024),Image.LANCZOS)).astype(float)/255;m=rampa(q[...,0]-q[...,2],.24,.42)*rampa(q[...,0],.45,.65);d['luz']=jpg(Image.fromarray((np.clip(q*m[...,None]*1.2,0,1)*255).astype(np.uint8)),88)
     s=f"(window.MODELOS3D=window.MODELOS3D||{{}}).{nom}={json.dumps(d,separators=(',',':'))};\n";os.makedirs(os.path.join(RAIZ,'js','modelos3d'),exist_ok=True)
     open(os.path.join(RAIZ,'js','modelos3d',nom+'.js'),'w').write(s);print(nom,len(s)//1024,'KB')
-for n,l in(('kaelor',2048),('vornak',2048),('espada',1024),('vaelen',2048),('astrid',2048),('voto',2048),('lobo',2048),('filo1',1024),('filo2',1024),('lynk',2048),('tajo',1024),('egida',1536),('isolde',2048),('campana',1024)):
+for n,l in(('kaelor',2048),('vornak',2048),('espada',1024),('vaelen',2048),('astrid',2048),('voto',2048),('lobo',2048),('filo1',1024),('filo2',1024),('lynk',2048),('tajo',1024),('egida',1536),('isolde',2048),('paula',2048),('mazo',1024),('campana',1024)):
     if len(sys.argv)<2 or n in sys.argv[1:]:convertir(n,l)

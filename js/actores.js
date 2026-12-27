@@ -215,6 +215,14 @@ class Actor{
     const eje=V(0,0,0).crossVectors(d,meta);if(eje.lengthSq()<.02)eje.set(-1,0,0).addScaledVector(d,d.x);
     return d.applyAxisAngle(eje.normalize(),mx).normalize();
   }
+  // El mazo de Paula: la cara del mazo mira hacia donde va el golpe y la cabeza nunca se hunde en el piso. h = altura de la mano
+  cabeza(F,h,dt){
+    const w=this.cara||(this.cara=V(0,0,1)),A=this.fAnt||(this.fAnt=F.clone()),va=_c.subVectors(F,A).divideScalar(Math.max(dt,.004)),n=va.length();A.copy(F);
+    if(n>4)w.lerp(va.divideScalar(n),Math.min(1,dt*22));else w.lerp(_c.set(0,-.7,.7),Math.min(1,dt*3));
+    w.addScaledVector(F,-w.dot(F));if(w.lengthSq()<.01)w.set(-F.y*.3+.2,F.x,.3).addScaledVector(F,-w.dot(F));w.normalize();
+    const min=((w.y<0?-.55:.8)*w.y+.27*Math.abs(F.y)+.02-h)/1.03;if(F.y<min){const q=Math.sqrt(Math.max(.001,1-min*min)/Math.max(.001,F.x*F.x+F.z*F.z));F.set(F.x*q,min,F.z*q)}
+    return w;
+  }
   // Empujones al cuerpo según lo que acaba de pasar
   evento(f,antes){
     const r=this.res;
@@ -286,7 +294,7 @@ class Actor{
     if(this.mago){m.nRunas=f.runas||0;m.magia+=((atk&&f.t<g.st+g.ac+4?g.esp?1:.6:0)-m.magia)*Math.min(1,dt*12)}if(m.canon)m.cargaV=(f.balas??3)/3;const pu=giro(lp,tw,ro),S=_s.fromArray(v,ESP).applyQuaternion(pu).normalize(),mango=_g;
     for(const s of[-1,1]){
       const M=m.miembros[s],k=s<0?'R':'L',D=m.dedos[k];suma(m.sigue(M.C));suma(m.sigue(M.U));suma(m.sigue(M.F));suma(m.sigue(M.H));
-      if(s<0&&m.sword){const c=m.punto(M.H,D.centro,V(0,0,0)),F=this.filo(S.clone(),dt);aim(m.sword,c,c.clone().add(F),Math.abs(F.x)>.85?V(0,1,.2):V(-1,0,.15));mango.copy(c).addScaledVector(F,-.19)}
+      if(s<0&&m.sword){const c=m.punto(M.H,D.centro,V(0,0,0)),F=this.filo(S.clone(),dt);aim(m.sword,c,c.clone().add(F),m.mazo?this.cabeza(F,c.y+y,dt):Math.abs(F.x)>.85?V(0,1,.2):V(-1,0,.15));mango.copy(c).addScaledVector(F,-.19)}
       if(s>0&&m.sword2)this.segunda(f,dt,M,D);
       if(s>0&&dos>.01){ // la izquierda se cierra sobre el pomo
         const fin=_v.copy(D.centro).sub(M.H.b).applyQuaternion(M.H.q).negate().add(mango).lerp(M.H.p,1-dos).clone(),polo=_c.copy(M.F.p).sub(M.U.p).clone(),vF=_d.copy(M.H.p).sub(M.F.p).normalize().clone(),vU=polo.clone().normalize();
@@ -309,7 +317,7 @@ class Actor{
     // telas
     m.anim.forEach(g=>g(this.t));
     const suelo=q=>{const w=y+q.y;if(w<.025)q.y+=.025-w},mi=m.miembros;
-    const J=this.jefe,ch=[[C.p,h.Spine1.p,J?.26:vk?.17:.19],[h.Spine1.p,h.Neck.p,J?.28:vk?.17:.18]];for(const s of[-1,1])ch.push([mi[s].T.p,mi[s].N.p,J?.23:vk?.13:.125,1],[mi[s].N.p,mi[s].A.p,J?.17:vk?.08:.1,1]);
+    const J=this.jefe,ch=[[C.p,h.Spine1.p,J?.26:vk?.17:.19],[h.Spine1.p,h.Neck.p,J?.28:vk?.17:.18]];for(const s of[-1,1])ch.push([mi[s].T.p,mi[s].N.p,J?.23:vk?.13:.125,1],[mi[s].N.p,mi[s].A.p,J?.17:vk?.08:.1,1]);if(m.mazo)for(const q of ch)q[2]*=.7;
     for(const T of m.telas)T.paso(dt,this.t,_mv.set(0,dy,mov),_gr,T.t.nombre==='cadena'?[]:ch,suelo);
     if(m.runas){ // espada al rojo
       this.calorV+=((f.rojo?1:0)-this.calorV)*Math.min(1,dt*4);const k=this.calorV,l=.85+Math.sin(this.t*9)*.1;
@@ -328,6 +336,10 @@ class Actor{
       m.disco.emissiveIntensity=.45+l*.15+x*3.2;m.gema.emissiveIntensity=.8+l*.3+(lleno?2.4:0);m.brilloE.material.opacity=x*(.3+.1*l);
     }
     if(m.campana)m.campana.paso(this,f,t,dt,mov,dy,y);
+    if(m.aura){ // la luz rosa de Paula: entera en los especiales, un hilo por cada estrella ganada
+      const q=atk&&g.esp?(g.sup?1.5:f.pot||g.ex?1.3:1):f.st==='win'?.45:(f.estrellas||0)*.1;this.calorV+=(q-this.calorV)*Math.min(1,dt*(q>this.calorV?16:5));
+      const k=this.calorV,c=m.colAura;m.aura(k,this.t);m.golpe.value.x+=c.r*k*.8;m.golpe.value.y+=c.g*k*.8;m.golpe.value.z+=c.b*k*.8;
+    }
     m.sube();
   }
   // La segunda espada de Fenric, en la mano izquierda. Las runas de las dos se encienden con cada golpe fuerte
@@ -342,7 +354,7 @@ class Actor{
     if(!quieto)for(const E of[this.estela,this.estela2]){E.forEach(e=>e.v-=dt);while(E.length&&E[0].v<=0)E.shift()}
     if(on&&this.m.sword2){this.G.updateMatrixWorld(true);const w=this.m.sword2,a=w.localToWorld(V(0,-.3,0)),b=w.localToWorld(V(0,-1.04,0)),E=this.estela2,u=E[E.length-1];if(!(quieto&&u&&u.b.distanceTo(b)<.03)){E.push({a,b,v:.19});if(E.length>14)E.shift()}}
     if(on){this.G.updateMatrixWorld(true);const m=this.m,a=V(0,0,0),b=V(0,0,0);
-      if(tr==='S'){m.sword.localToWorld(a.set(0,-.3,0));m.sword.localToWorld(b.set(0,f.rojo?-1.4:-1.15,0))}
+      if(tr==='S'){const w=m.filoR||[.3,f.rojo?1.4:1.15];m.sword.localToWorld(a.set(0,-w[0],0));m.sword.localToWorld(b.set(0,-w[1],0))}
       else{const[q,w]=tr==='R'?m.garra:m.astas;q.getWorldPosition(a);w.getWorldPosition(b)}
       const u=this.estela[this.estela.length-1];if(quieto&&u&&u.b.distanceTo(b)<.03)return;
       this.estela.push({a,b,v:.19});if(this.estela.length>14)this.estela.shift()}
