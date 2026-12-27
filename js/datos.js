@@ -280,6 +280,8 @@ lynk:{
     alza:{esp:1,st:5,ac:12,rc:0,cae:1,dmg:10,box:[-.1,1.25,.5,2.7],hs:24,bs:17,kb:.06,launch:.11,aire:1,inv:[0,8],salta:{t:5,vy:.112,vyH:.137,vx:.022},rcSuelo:19,el:'corte',tr:'S'},
     // Envite: carga detrás del escudo y aguanta un golpe por el camino
     envite:{esp:1,st:14,ac:9,rc:23,dmg:9,box:[.2,1.1,.5,1.7],hs:24,bs:15,kb:.13,arm:[4,20],mueve:[[6,22,.075,.1]]},
+    // Primera Luz: la espada y el escudo se vuelven un arco y suelta una flecha de luz. Tarda más que el disco, pero vuela mucho más rápido
+    arco:{esp:1,st:21,ac:2,rc:23,dmg:10,sinCaja:1,proy:{tipo:'flecha',en:21,vL:.17,vH:.25,y:1.04,box:[-.9,.45,-.3,.16],vida:70},hs:23,bs:16,kb:.12,el:'corte'},
     // Estrella Fugaz: salta y baja la espada sobre el rival
     caida:{esp:1,st:22,ac:6,rc:20,dmg:11,box:[0,1.7,0,2],lvl:'h',hs:25,bs:16,kb:.08,cae:1,mueve:[[5,22,.045,.075]],el:'corte',tr:'S'},
     super:{esp:1,sup:1,st:12,ac:26,rc:30,dmg:34,golpesEn:[12,17,22,28,36],box:[0,2.8,0,2.5],hs:30,bs:22,kb:.05,cae:1,aire:1,inv:[0,16],mueve:[[10,30,.05,.05]],pausa:52,pausaEn:4,el:'corte',tr:'S'},
@@ -290,6 +292,7 @@ lynk:{
     {mov:'236',b:'P',id:'disco',nombre:'Warding Light',ver:'↓ ↘ → + X / Y',nota:'A disc of light from the shield. Y is faster.'},
     {mov:'236',b:'K',id:'envite',nombre:'Shield Charge',ver:'↓ ↘ → + A / B',nota:'Rushes behind the shield and absorbs one hit.'},
     {mov:'214',b:'K',id:'caida',nombre:'Falling Star',ver:'↓ ↙ ← + A / B',nota:'Leaping overhead slash. Must be blocked standing.'},
+    {mov:'214',b:'P',id:'arco',nombre:'Arrow of First Light',ver:'↓ ↙ ← + X / Y',nota:'Sword and shield become a bow of light. Slow to draw, very fast to land. Y is faster.'},
   ],
   mecanica:['Vigil','Every blocked hit lights a rune on the shield, and a perfect block lights two. With three, the next special is far stronger.'],
 },
@@ -303,7 +306,7 @@ for(const[t,d]of[['vaelen',{stand:{hy:.96,R:[-.3,.1,.2]},air:{R:[-.4,.4,.2],L:[.
   const K=DATOS.kaelor.poses,P=DATOS[t].poses={};for(const n in K)P[n]={...K[n],...d[n]};
 }
 {const K=DATOS.kaelor.golpes,G=DATOS.lobo.golpes,de={embate:'ola',luna:'colmillo',remolino:'paso',salto:'jH'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
-{const K=DATOS.kaelor.golpes,G=DATOS.lynk.golpes,de={disco:'ola',alza:'colmillo',envite:'paso',caida:'jH'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
+{const K=DATOS.kaelor.golpes,G=DATOS.lynk.golpes,de={disco:'ola',alza:'colmillo',envite:'paso',caida:'jH',arco:'ola'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
 {const G=DATOS.astrid.golpes;G.balaAlta={...G.bala,k:G.balaAlta.k,proy:{...G.bala.proy,alta:1}}}
 /* ---------- Focus, especiales EX y Ultras ---------- */
 // EX = versión reforzada de cada especial. Cuesta un cuarto de barra y usa los mismos dibujos que la normal, pero encendida.
@@ -314,7 +317,7 @@ const EX={
   astrid:{bala:{dmg:12,cae:1,bala:0,ven:120,proy:{vL:.3,vH:.3}},frasco:{dmg:9,ven:220,proy:{nube:330,radio:1}},sombra:{rc:7,inv:[1,22]}},
   voto:{puno:{dmg:11,arm:[2,20],proy:{vL:.1,vH:.1}},carga:{dmg:12,armN:2,mueve:[[14,36,.115,.115]]},condena:{dmg:19,alc:1.7,inv:[0,12]}},
   lobo:{embate:{dmg:14,cae:1,arm:[1,26],mueve:[[5,27,.115,.115]]},luna:{dmg:14,inv:[0,16]},remolino:{dmg:16,inv:[0,12],mueve:[[8,28,.06,.06]]},salto:{dmg:13,inv:[0,14]}},
-  lynk:{disco:{dmg:12,cae:1,fuerza:2,proy:{vL:.1,vH:.1}},alza:{dmg:14,inv:[0,16]},envite:{dmg:14,cae:1,armN:2,arm:[1,24],mueve:[[6,22,.12,.12]]},caida:{dmg:14,inv:[0,14]}},
+  lynk:{disco:{dmg:12,cae:1,fuerza:2,proy:{vL:.1,vH:.1}},alza:{dmg:14,inv:[0,16]},envite:{dmg:14,cae:1,armN:2,arm:[1,24],mueve:[[6,22,.12,.12]]},caida:{dmg:14,inv:[0,14]},arco:{dmg:13,cae:1,fuerza:2,proy:{vL:.3,vH:.3}}},
 };
 // Ultra: una entrada que, si toca, sigue sola con golpes del personaje (pasos) y remata con una versión mayor del súper. [golpe, daño]
 const ULTRAS={

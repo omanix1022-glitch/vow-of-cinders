@@ -1,10 +1,11 @@
 # Movimientos de Lynk que no dependen del paquete de espada y escudo: guardia, golpes de escudo, patadas, caer, levantarse y victoria.
-# Salen de Quaternius y KayKit (CC0), Mixamo y ACCAD (CC-BY 3.0). animaciones.py llama a crea() y los guarda en js/movimientos3d.js.
+# Salen de Quaternius, KayKit y karate Kyokushin (CC0), Mixamo y ACCAD (CC-BY 3.0). animaciones.py llama a crea() y los guarda en js/movimientos3d.js.
+import os,json
 import numpy as np
-from captura import bvh,orto
+from captura import bvh,karate,orto
 from armas import taller
 from cuerpo import Cuerpo,abre,quieto,eje as gir,ss,LA,_todo
-def crea(ref,base,Q,cuat,carpeta,extra):
+def crea(ref,base,Q,cuat,carpeta,extra,guarda=None): # guarda = su postura en el juego (s_idle); las patadas salen de ella y vuelven a ella
     K=Cuerpo(ref,base,Q,cuat);X=[1,0,0];Y=np.array([0,1,0]);A={n:abre(c,Q) for n,c in extra.items()};F={};pos=lambda D:D['_']['h']
     for D in A.values():D['dos']=0.
     corta=lambda D,i,j:_todo(D,lambda v:v[i:j].copy())
@@ -30,10 +31,14 @@ def crea(ref,base,Q,cuat,carpeta,extra):
     D['_']=dict(h=une(pos(a),pos(b)),**{g:{l:une(a['_'][g][l],b['_'][g][l]) for l in LA} for g in('P','ps','pol')});D['dos']=0.;F['y_desliza']=D
     # se desploma: cae de rodillas y luego de espaldas, como en la caída
     F['y_cede']=funde(K.ancla(A['y_cede']),F['y_cae'],47,13)
-    # victoria: espada y escudo en alto, vuelto hacia la cámara
-    D=A['y_viva'];n=len(pos(D));t=np.arange(n)/(n-1);F['y_viva']=K.gira(D,gir(Y,-38*ss(t/.2)*(1-ss((t-.72)/.25))))
     # patadas
-    T=taller(ref,base,extra['y_idle'],Q,cuat);R=lambda c:bvh(carpeta+'ACCAD_CC-BY-3.0/Male2_'+c+'.bvh')
-    G={'y_corta':T.patea(R('G17_PushKickLeft'),'Left',1.9,2.47,3.,dos=0.),'y_baja':T.rasa(T.patea(R('G1_SidekickLeadingLeft'),'Left',.55,1.03,1.6,dos=0.),'Left',.15)}
+    T=taller(ref,base,guarda or extra['y_idle'],Q,cuat)
+    G={'y_corta':T.patea(bvh(carpeta+'ACCAD_CC-BY-3.0/Male2_G16_DoubleKick.bvh'),'Right',.52,1.07,1.87,dos=0.),'y_baja':T.patea(karate(carpeta+'Karate_Kyokushin_CC0/B0371_S3_T1.c3d'),'Right',1.42,1.77,2.37,dos=0.)}
+    # agachado: empuja con el pie, de rodillas; en el aire: patada al frente con la otra pierna recogida
+    A3=carpeta+'ACCAD_CC-BY-3.0/Male2_';D=T.patea(bvh(A3+'G17_PushKickLeft.bvh'),'Left',2.5,2.9,3.5,dos=0.);T.rasa(D,'Left',.1);G['y_empuja']=D
+    D=T.patea(bvh(A3+'G2_FrontKick.bvh'),'Right',.33,.73,1.33,dos=0.);T.recoge(D,'Left');G['y_vuela']=D
     for c,D in G.items():print(c,len(pos(D)),'golpe en el cuadro %.1f'%D['imp'])
-    return{**{c:K.empaca(D) for c,D in F.items()},**{c:T.empaca(D) for c,D in G.items()}}
+    # movimientos de cuerpo ya preparados (KayKit CC0, ACCAD CC-BY, DOGUN CC-BY y Mixamo): guardia baja, cubrirse, golpes, caída, levantarse, desplome, victoria y arco
+    hechos=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'lynk_cuerpo.json')))
+    for c in('y_sube','y_dobla','y_punza','y_golpea','y_cae','y_cede','y_carga','y_agacha','y_desliza'):F.pop(c,None) # ya no se usan en el juego
+    return{**{c:K.empaca(D) for c,D in F.items()},**{c:T.empaca(D) for c,D in G.items()},**hechos}

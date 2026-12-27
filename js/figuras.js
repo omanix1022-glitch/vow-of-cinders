@@ -30,6 +30,34 @@ const ejeY=V(0,1,0),_o=V(0,0,0),_m=new THREE.Matrix4(),_x=V(0,0,0),_y=V(0,0,0),_
 function marco(dir,lado,out){_y.copy(dir).normalize();_z.crossVectors(lado,_y).normalize();_x.crossVectors(_y,_z);return out.setFromRotationMatrix(_m.makeBasis(_x,_y,_z))}
 const giro=(x,y,z,out=new THREE.Quaternion())=>out.setFromEuler(_e.set(x,y,z,'YXZ'));
 
+// Lo de luz de Lynk: la flecha (a lo largo de +z, con el centro en el origen) y el arco (la cuerda queda hacia -z)
+const luzMat=(c,op=1)=>new THREE.MeshBasicMaterial({color:new THREE.Color(...c),transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+const flechaLuz=()=>{
+  const g=group(),m=luzMat([2.2,1.35,.45]),b=luzMat([1.4,.7,.15],.7);
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.86,6).rotateX(Math.PI/2),m),new THREE.Mesh(new THREE.ConeGeometry(.036,.16,4).rotateX(Math.PI/2).translate(0,0,.49),m));
+  const pluma=new THREE.BufferGeometry();pluma.setAttribute('position',new THREE.BufferAttribute(new Float32Array([0,0,-.24, 0,.062,-.36, 0,.062,-.5, 0,0,-.24, 0,.062,-.5, 0,0,-.43]),3));
+  for(let i=0;i<3;i++){const p=new THREE.Mesh(pluma,b);p.rotation.z=i*2.094+.5;g.add(p)}
+  return g;
+};
+function arcoLuz(padre){
+  const g=group(padre),alma=luzMat([1.9,1.05,.3]),aura=luzMat([.75,.32,.05],.4),hilo=luzMat([1.5,.95,.35],.9),palas=group(g);
+  const C=new THREE.CatmullRomCurve3([[.8,-.13],[.74,-.2],[.6,-.17],[.4,-.05],[.2,.03],[0,0],[-.2,.03],[-.4,-.05],[-.6,-.17],[-.74,-.2],[-.8,-.13]].map(p=>V(0,p[0],p[1])));
+  const tubo=(r,mat)=>{const t=new THREE.TubeGeometry(C,56,1,7),p=t.attributes.position,c=V(0,0,0);
+    for(let i=0;i<=56;i++){C.getPointAt(i/56,c);const k=r*(.28+.72*Math.pow(Math.sin(Math.PI*i/56),.7));for(let j=0;j<=7;j++){const q=i*8+j;p.setXYZ(q,p.getX(q)*k,c.y+(p.getY(q)-c.y)*k,c.z+(p.getZ(q)-c.z)*k*1.6)}}
+    palas.add(new THREE.Mesh(t,mat))};
+  tubo(.0135,alma);tubo(.036,aura);
+  const cuerdas=[1,-1].map(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.0045,.0045,1,5),hilo);g.add(m);return m}),f=flechaLuz();g.add(f);
+  const luces=[[0,.02,.4,.22],[.76,-.18,.2,.5],[-.76,-.18,.2,.5]].map(([y,z,s,o])=>{const l=glow(palas,0xffb84a,s,0,y,z,o);l.userData.o=o;return l});
+  g.visible=false;const a=V(0,0,0),b=V(0,0,0),Y=V(0,1,0);
+  // v = cuánto se ha formado, tira = cuánto se ha tensado la cuerda (m), con = si lleva flecha
+  g.pon=(v,tira,con)=>{
+    g.visible=true;palas.scale.set(1,.15+.85*v-.1*tira,1+.9*tira);alma.opacity=v;aura.opacity=.4*v;hilo.opacity=.9*v*v;luces.forEach(l=>l.material.opacity=l.userData.o*v);
+    cuerdas.forEach((m,i)=>{b.set(0,0,-Math.max(.2,tira));a.set(0,(i?-.74:.74)*palas.scale.y,-.2*palas.scale.z);m.position.copy(a).add(b).multiplyScalar(.5);m.scale.y=a.distanceTo(b);m.quaternion.setFromUnitVectors(Y,a.sub(b).normalize())});
+    f.visible=con&&v>.35;f.position.z=.55-tira;f.scale.set(1,1,Math.min(1.2,v*1.4));
+  };
+  return g;
+}
+
 class Figura{
   constructor(tipo,alt){
     const K=PIEZA[tipo],e=K.esc,d=K.d;this.tipo=tipo;this.alt=alt;this.B=group();
@@ -94,6 +122,7 @@ class Figura{
     const G=this.pega(group(),'LeftHand',D.centro.x/e,D.centro.y/e,D.centro.z/e),g=this.escudo=group(G),F=this.id.LeftHand.b.clone().sub(this.id.LeftForeArm.b).normalize(),y=D.dir.clone().addScaledVector(F,-D.dir.dot(F)).normalize(),z=V(0,0,0).crossVectors(F,y);if(z.x<0)z.negate();
     g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,0).crossVectors(y,z),y,z));
     this.disco=hazte(E,{emissive:alt?0xb0ffc8:0xffffff,emissiveMap:E.luz,emissiveIntensity:.5});mesh(E.g,this.disco,g,0,-.5*E.esc,.13*E.esc).frustumCulled=false;this.brilloE=glow(g,alt?0x7dffa0:0xffb84a,.9,0,0,.2,0);
+    this.arco=arcoLuz(this.B);
   }
   // Fenric: una espada en la mano y la otra a la espalda, hasta que la saca
   lobo(alt){

@@ -52,7 +52,7 @@ CLIPS={
 # Lynk con escudo: Quaternius y KayKit (las dos CC0) y una caída de Mixamo. centinela.py las prepara
 KM=KG.replace('Large','Medium');KC=KM+'CombatMelee.glb#Melee_'
 CLIPS.update({n:(a,0,9999,'q') for n,a in dict(y_idle=U2+'Idle_Shield_Loop',y_rota=U2+'Idle_Shield_Break',y_carga=U2+'Shield_Dash',y_escudo=U2+'Shield_OneShot',y_rueda=U1+'Roll',y_tajo=U1+'Sword_Attack',
- y_desA=U2+'Slide_Start',y_desB=U2+'Slide_Exit',y_punza=KC+'1H_Attack_Stab',y_hacha=KC+'1H_Attack_Jump_Chop',y_golpea=KC+'Block_Attack',y_cae=KM+'General.glb#Death_A',y_sube=KM+'Simulation.glb#Lie_StandUp',y_viva=KM+'Simulation.glb#Cheering',y_cede=E+'Standing React Death Forward').items()})
+ y_desA=U2+'Slide_Start',y_desB=U2+'Slide_Exit',y_punza=KC+'1H_Attack_Stab',y_hacha=KC+'1H_Attack_Jump_Chop',y_golpea=KC+'Block_Attack',y_cae=KM+'General.glb#Death_A',y_sube=KM+'Simulation.glb#Lie_StandUp',y_cede=E+'Standing React Death Forward').items()})
 # Espada y escudo de Lynk (paquete de DOGUN en Fab). CC-BY 4.0, con crédito en CREDITS.txt. Van en un archivo aparte; sin él, movimientos.js usa las libres
 S_='ue:AS_SWS_'
 try:busca('AS_SWS_Idle_Combat.fbx');CLIPS.update({'s_idle':(S_+'Idle_Combat',0,9999,'q'),'s_cubre':(S_+'Guard_Loop',0,9999,'q'),'s_anda':(S_+'Walk_F_Loop_RM',0,9999,'l'),'s_trota':(S_+'Jog_F_Loop_RM',0,9999,'l'),
@@ -105,7 +105,7 @@ guar={b:x[0] for b,x in captura.deco(sal['u_idle'],Q).items()}
 for n,(lee,arch,pie,ti,antes,des,br) in REAL.items():
     D=captura.guardia(captura.clip(lee(arch),ref,base['brazo'],pie,max(0,ti-antes),ti+des,ti),guar,br);sal[n]=captura.empaca(D,Q,cuat);print(n,sal[n]['n'],'golpe en el cuadro %.1f'%D['imp'])
 sal.update(fenric.crea(ref,base,sal['u_idle'],Q,cuat,D_,sal.pop('u_muere')));sal.update(kaelor.crea(ref,base,sal['k_idle'],Q,cuat,D_,{n:sal.pop(n) for n in('k_paso','k_brinco','k_vuela','k_cede')}));sal.update(vornak.crea(ref,base,sal['v_idle'],Q,cuat,D_,sal['k_muere']));sal.update(vaelen.crea(ref,base,sal['e_idle'],Q,cuat,D_,{'e_muere':sal['e_muere'],**{n:sal.pop(n) for n in('e_retira','e_sacude','e_sacudeI','e_cede')}}));sal.update(astrid.crea(ref,base,sal['a_idle'],Q,cuat,D_,{'a_cede':sal.pop('a_cede')}));sal.update(voto.crea(ref,base,sal['v_idle'],Q,cuat,D_,{'v_muere':sal['v_muere'],**{n:sal.pop(n) for n in('w_sacudeI','w_sacudeD','w_sacudeF','w_muere')}}))
-sal.update(centinela.crea(ref,base,Q,cuat,D_,{n:sal.pop(n) for n in list(sal) if n.startswith('y_')}))
+sal.update(centinela.crea(ref,base,Q,cuat,D_,{n:sal.pop(n) for n in list(sal) if n.startswith('y_')},sal.get('s_idle')))
 fab={n:sal.pop(n) for n in list(sal) if n.startswith('s_')}
 if fab:open(R+'/js/movimientoslynk.js','w',encoding='utf8',newline='\n').write('// Generado por herramientas/animaciones.py. Animaciones de DOGUN (CC-BY 4.0), adaptadas\nObject.assign(MOV3D.clips,'+json.dumps(fab,separators=(',',':'))+');\n')
 open(R+'/js/movimientos3d.js','w',encoding='utf8').write('// Generado por herramientas/animaciones.py a partir de Mixamo, Quaternius (CC0), KayKit (CC0), karate Kyokushin (CC0), ACCAD (CC-BY 3.0) y CMU. No editar a mano.\nconst MOV3D='+json.dumps({'base':base,'clips':sal},separators=(',',':'))+';\n');print('KB',tot//1024)

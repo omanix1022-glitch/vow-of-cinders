@@ -51,8 +51,8 @@ const Tactil={
     if(b==='ULT'){if(f.rev>=VENG)this.pide='ultra';return}if(b==='EX'&&f.medidor<PRECIO_EX)return;this.ex=b==='EX';
     const[a,atras,abajo,alante]=this.especiales(f.d);this.pide=(this.dir.y<0?abajo:this.dir.x*f.cara<0?atras:this.dir.x&&alante||a).id;
   },
-  // Botón Especial: solo, con atrás y con abajo (y con adelante, para quien tiene cuatro)
-  especiales(d){if(d.carga)return['embate','remolino','luna','salto'].map(q=>d.especiales.find(s=>s.id===q));const l=d.especiales.filter(s=>s.id!=='super'),a=l.find(s=>s.mov==='236'),b=l.find(s=>s.mov==='214');return[a,b,l.find(s=>s!==a&&s!==b)]},
+  // Botón Especial: solo, con atrás y con abajo (y con adelante, para Fenric y para el arco de Lynk)
+  especiales(d){if(d.carga)return['embate','remolino','luna','salto'].map(q=>d.especiales.find(s=>s.id===q));const l=d.especiales.filter(s=>s.id!=='super'),a=l.find(s=>s.mov==='236'),b=l.find(s=>s.mov==='214');return[a,b,l.find(s=>s!==a&&s!==b),...l.filter(s=>s.id==='arco')]},
   apretado(b){for(const d of this.dedos.values())if(d.b&&d.b.b===b)return true;return false},
   vibra(fuerte){if(this.libre&&navigator.vibrate)navigator.vibrate(fuerte>.5?45:fuerte?22:9)},
   // Una vez por cuadro: qué se ve

@@ -306,6 +306,14 @@ class Actor{
       this.calorV+=((f.rojo?1:0)-this.calorV)*Math.min(1,dt*4);const k=this.calorV,l=.85+Math.sin(this.t*9)*.1;
       m.runas.emissiveIntensity=1.2+Math.sin(this.t*1.8+1)*.35+(f.calor||0)*.7+k*2.2;m.hoja.emissiveIntensity=k*2.4*l;m.brillo.forEach(b=>b.material.opacity=k*.42*l+(f.calor||0)*.05);m.mat.emissiveIntensity*=1+k;
     }
+    if(m.arco){ // arco de luz: la espada y el escudo se deshacen, y la cuerda sigue a la mano derecha hasta que la suelta
+      const si=atk&&g.id==='arco',t=f.t,v=si?limita((t-1)/8,0,1)*limita((g.st+g.ac+g.rc-2-t)/8,0,1):0,A=m.arco;m.sword.visible=m.escudo.visible=v<.45;A.visible=false;
+      if(v>.01){
+        const a=m.punto(m.miembros[1].H,m.dedos.L.centro,V(0,0,0)),d=a.clone().sub(m.punto(m.miembros[-1].H,m.dedos.R.centro,V(0,0,0))),L=d.length(),antes=t<g.st,w=t-g.st,u=limita((t-5)/6,0,1);if(antes)this.dirA=d.normalize();
+        const tira=antes?.2+(limita(L,.2,.95)-.2)*u:.2+.12*Math.exp(-w*.3)*Math.cos(w*1.9),Z=V(0,0,1).lerp(this.dirA||d,antes?limita((t-4)/8,0,1):Math.exp(-w*.12)).normalize(),X=V(0,1,0).cross(Z).normalize();
+        A.position.copy(a);A.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Z.clone().cross(X),Z));A.pon(v,tira,antes);
+      }
+    }
     if(m.escudo){ // las runas del escudo suben con cada golpe parado y pasan a la espada cuando está lleno
       const n=f.egida||0,lleno=n>=3||f.pot&&atk;this.calorV+=((lleno?1:n*.24)-this.calorV)*Math.min(1,dt*6);const x=this.calorV,l=.5+.5*Math.sin(this.t*(lleno?7:2.2));
       m.disco.emissiveIntensity=.45+l*.15+x*3.2;m.gema.emissiveIntensity=.8+l*.3+(lleno?2.4:0);m.brilloE.material.opacity=x*(.3+.1*l);

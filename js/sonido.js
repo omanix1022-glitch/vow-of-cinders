@@ -63,6 +63,7 @@ const Sonido={
       else if(T==='vaelen'){this.toca('pagina',{v:.8,x,eco:.3});this.toca('oscuro',{i:g.id==='tinta'?0:1,v:.4,r:1.15,x,eco:.4});if(g.id==='tinta')this.toca('aire',{v:.9,r:.55,x,ret:.06})}
       else if(T==='astrid'){if(g.bala)this.toca('gatillo',{v:.5,r:1.2,x});else if(g.tp)this.toca('aire',{v:.6,r:.45,x,eco:.4});else this.toca('airel',{v:.7,r:.7,x,ret:.16})}
       else if(T==='voto'){if(g.id==='furia')return;this.toca('aire',{v:.9,r:.42,x,ret:g.agarre?.04:.16});if(!g.agarre)this.toca('prende',{v:.6,r:.75,x,eco:.3});if(g.id==='carga')for(let k=0;k<5;k++)this.toca('pisada',{v:.8,r:.62,x,ret:.22+k*.08})}
+      else if(g.id==='arco'){this.toca('acero',{i:0,v:.3,r:1.5,x,eco:.9});this.toca('airel',{v:.5,r:.55,x,ret:.05,eco:.4});this.toca('malla',{v:.3,r:.7,x,ret:.12})}
       else if(T==='lynk'&&(g.id==='envite'||g.id==='disco')){this.toca('aire',{v:.8,r:.5,x,ret:.05});this.toca('malla',{v:.5,x});this.toca('acero',{i:0,v:.35,r:.7,x,ret:(g.st-2)/60,eco:.6})}
       else if(T==='lobo'||T==='lynk'){const n=g.golpesEn||[g.st];n.forEach((t,k)=>{const ret=Math.max(0,(t-4)/60);this.toca('aire',{v:.85,r:.6+k*.05,x,ret});this.toca('filo',{v:.35,r:.85+k*.06,x,ret,eco:.3})});if(g.id==='embate')this.toca('airel',{v:.6,r:.6,x})}
       else{this.toca('aire',{v:.7,r:.62,x,ret:g.id==='embestida'?.18:.1});if(g.id==='zarpa')this.toca('escarcha',{i:1,v:.45,r:1.15,x,eco:.4});if(g.id==='embestida')for(let k=0;k<4;k++)this.toca('pisada',{v:.5,r:.9,x,ret:.2+k*.085})}
@@ -104,6 +105,7 @@ const Sonido={
   aprieta(e){this.toca('hielo',{v:.6,r:.8,x:e.x,eco:.3});this.toca('grave',{v:.5,r:.7,x:e.x})},
   egida(x,n){this.toca('acero',{i:0,v:.3+n*.08,r:1+n*.22,x,eco:.9});if(n>2)this.toca('tambor2',{v:.6,r:1.2,eco:.4})},
   proyectil(f,tipo){const x=f.x;
+    if(tipo==='flecha')return void(this.bajo(.35,.12,260,90),this.toca('airel',{v:1,r:1.5,x,eco:.3}),this.toca('acerof',{v:.35,r:1.5,x,eco:.9}));
     if(tipo==='disco')return void(this.toca('acerof',{v:.55,r:.7,x,eco:.8}),this.toca('aire',{v:.8,r:.7,x}));
     if(tipo==='glifo')return void(this.toca('oscuro',{i:1,v:.8,r:1.1,x,eco:.5}),this.toca('pagina',{v:.6,r:.8,x}));
     if(tipo==='sello')return void(this.toca('oscuro',{i:2,v:.6,r:1.2,x,eco:.5}),this.toca('piedra',{v:.35,x}));
