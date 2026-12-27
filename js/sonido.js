@@ -12,10 +12,20 @@ const Sonido={
   // Se decodifica al cargar para que el primer golpe ya suene
   preparar(){
     try{const o=JSON.parse(localStorage.getItem('juramento')||'{}');if(o.m>=0)this.vMusica=o.m;if(o.e>=0)this.vEfectos=o.e;if(o.v>=0)this.vVoz=o.v}catch(e){}
-    for(const n of['titulo','catedral','bosque','archivo','plaza','desierto','umbria','alba','final']){const a=new Audio('musica/'+n+'.ogg');a.loop=true;a.preload='auto';a.volume=0;this.pistas[n]={a,v:0}}
+    for(const n of['titulo','catedral','bosque','archivo','plaza','desierto','umbria','alba','final']){const a=new Audio();a.loop=true;a.preload='auto';a.volume=0;this.pistas[n]={a,v:0,quieta:0};this.carga(n)}
     const O=window.OfflineAudioContext;if(!O)return Promise.resolve();const c=new O(1,1,44100),l=[];
     for(const g in MUESTRAS){this.buf[g]=[];MUESTRAS[g].forEach((b,i)=>{const s=atob(b),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);l.push(c.decodeAudioData(u.buffer).then(d=>{this.buf[g][i]=d}).catch(()=>{}))});MUESTRAS[g]=null}
     return Promise.all(l);
+  },
+  // En Android la pista se baja entera a memoria: leída a trozos desde la app no se puede rebobinar y, si se atasca, se queda muda
+  carga(n){
+    const a=this.pistas[n].a,u='musica/'+n+'.ogg';if(!/JuramentoApp/.test(navigator.userAgent)){a.src=u;return}
+    fetch(u).then(r=>r.blob()).then(b=>{const v=a.src;a.src=URL.createObjectURL(new Blob([b],{type:'audio/ogg'}));if(v.startsWith('blob:'))URL.revokeObjectURL(v)}).catch(()=>{a.src=u});
+  },
+  // Si la pista que toca lleva 4 s sin avanzar, se vuelve a cargar
+  vigila(n,p,dt){
+    const t=p.a.currentTime;p.quieta=t!==p.t||document.hidden||!this.despierto()?0:p.quieta+Math.min(dt,.1);p.t=t;
+    if(p.quieta>4){p.quieta=0;p.pide=false;this.carga(n)}
   },
   guardar(){try{localStorage.setItem('juramento',JSON.stringify({m:this.vMusica,e:this.vEfectos,v:this.vVoz}))}catch(e){}if(this.gan)this.gan.gain.value=this.vEfectos},
   despertar(){
@@ -179,7 +189,8 @@ const Sonido={
     this.baja+=(vol-this.baja)*Math.min(1,dt*(vol<this.baja?9:2));
     for(const n in this.pistas){
       const p=this.pistas[n],on=n===pista;if(!on&&!p.v){if(!p.a.paused)p.a.pause();continue}
-      if(on&&p.a.paused){if(!p.pide&&this.despierto()){if(p.v<.1)p.a.currentTime=0;p.pide=true;p.a.play().catch(()=>{}).then(()=>{p.pide=false})}if(p.v<.1)p.v=0}
+      if(on)this.vigila(n,p,dt);
+      if(on&&p.a.paused){if(!p.pide&&p.a.src&&this.despierto()){if(p.v<.1)p.a.currentTime=0;p.pide=true;p.a.play().catch(()=>{}).then(()=>{p.pide=false})}if(p.v<.1)p.v=0}
       else p.v=on?Math.min(1,p.v+dt/.9):Math.max(0,p.v-dt/.9);
       p.a.volume=Math.max(0,Math.min(1,p.v*this.vMusica*.6*this.baja));
     }
