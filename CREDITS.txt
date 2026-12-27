@@ -10,9 +10,9 @@ MUSIC
 - Desert of Broken Oaths: 'March of Midnight' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 - The Sunless Wood: 'Nightfall' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 - The Dawnwatch: 'Sentinel' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
-  All seven: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Shortened, looped, volume evened out.
+- Intro and title screen: 'Fate and Fortune' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+  All eight: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Shortened, looped, volume evened out.
   If you post a video with this music, name it in the description.
-- Title screen: "Fantasy Choir 3", by cesisco. CC0. opengameart.org/content/fantasy-choir-3-orchestral-pieces
 - End of fight: "Cathedral", by Umplix. CC0. opengameart.org/content/cathedral-0
 
 DRUMS

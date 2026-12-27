@@ -103,11 +103,12 @@ def pareja(a):
     n=int(SR*.5);e=np.array([(a[i:i+n]**2).mean() for i in range(0,len(a),n)]);v=np.ones(9)/9;e=np.sqrt(np.convolve(np.pad(e,4,'edge'),v,'valid'));g=np.clip(np.sqrt(np.percentile(e,80)/(e+1e-6)),.7,2)
     return a*np.interp(np.arange(len(a)),np.arange(len(g))*n+n/2,g)[:,None].astype(np.float32)
 os.makedirs(P+'/musica',exist_ok=True)
-# nombre, archivo, trozos que se tocan seguidos (de, a), segundos de fundido. Los cortes caen donde la música se parece más.
-for n,f,trozos,cruce in(('titulo','Fantasy Choir 3.wav',[(0,88)],3),('catedral','sb_thesummoning.mp3',[(43.82,100.91),(156.5,199.96)],2.5),('bosque','HourOfTheWitch.mp3',[(73.93,192.94)],1),('archivo','EyesInTheVoid.mp3',[(48.18,223.66)],1),('plaza','Balefire.mp3',[(185.16,291.16)],1),('desierto','march-of-midnight.mp3',[(16.64,119.56)],1),('final','cate.wav',[(0,71)],3)):
-    m=lee(busca(f),2);a=None;k=int(cruce*SR);t=np.linspace(0,np.pi/2,k,dtype=np.float32)[:,None]
+# nombre, archivo, trozos que se tocan seguidos (de, a), segundos de fundido (negativos: la cola del acorde final suena encima del principio). Los cortes caen donde la música se parece más.
+for n,f,trozos,cruce in(('titulo','sb_fateandfortune.mp3',[(.9,79)],-2.5),('catedral','sb_thesummoning.mp3',[(43.82,100.91),(156.5,199.96)],2.5),('bosque','HourOfTheWitch.mp3',[(73.93,192.94)],1),('archivo','EyesInTheVoid.mp3',[(48.18,223.66)],1),('plaza','Balefire.mp3',[(185.16,291.16)],1),('desierto','march-of-midnight.mp3',[(16.64,119.56)],1),('final','cate.wav',[(0,71)],3)):
+    m=lee(busca(f),2);a=None;k=int(abs(cruce)*SR);t=np.linspace(0,np.pi/2,k,dtype=np.float32)[:,None]
     for i,j in trozos:b=m[int(i*SR):int(j*SR)];a=b if a is None else np.concatenate([a[:-k],a[-k:]*np.cos(t)+b[:k]*np.sin(t),b[k:]])
-    a=bucle(a,cruce)
+    if cruce<0:a[:k]+=a[-k:];a=a[:-k]
+    else:a=bucle(a,cruce)
     if n in('catedral','bosque','archivo','plaza','desierto'):a=pareja(a)
     a=a*(.13/sonoro(a));q=np.abs(a).max()
     if q>.98:a=np.where(np.abs(a)>.8,np.sign(a)*(.8+.18*np.tanh((np.abs(a)-.8)/.18)),a)
