@@ -6,7 +6,7 @@ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),cargas=[],filas=[0,0,
 function textura(src,srgb){const t=new THREE.Texture(),i=new Image();i.src=src;t.image=i;t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;cargas.push(filas[cargas.length%4]=filas[cargas.length%4].then(()=>i.decode()).catch(()=>i.complete||new Promise(r=>{i.onload=i.onerror=r})).then(()=>{t.needsUpdate=true}));return t}
 const PIEZA={};
 for(const[n,d]of Object.entries(MODELOS3D)){
-  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65,lobo:2.4,filo1:1.28,filo2:1.28,lynk:2,tajo:1.2,egida:.78,isolde:1.95,campana:.88,paula:1.48,mazo:1.75}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
+  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65,lobo:2.4,filo1:1.28,filo2:1.28,lynk:2,tajo:1.2,egida:.78,isolde:1.95,campana:.88,paula:1.48,mazo:1.75,maia:1.66,katana:1.3}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
   for(let i=0;i<p.length;i++)P[i]=(d.min[i%3]+p[i]/65535*d.tam[i%3])*esc;for(let i=0;i<u.length;i++)U[i]=d.umin[i%2]+u[i]/65535*d.utam[i%2];
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(bytes(d.N).buffer),3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
   const I=bytes(d.I);g.setIndex(new THREE.BufferAttribute(d.n<65536?new Uint16Array(I.buffer):new Uint32Array(I.buffer),1));
@@ -78,7 +78,8 @@ class Figura{
       lobo:'float k=smoothstep(1.05,1.5,c.b/(c.r+.004));diffuseColor.rgb=mix(c*vec3(1.1,.9,.8),vec3(c.b*1.4,c.r*.45,c.r*.4),k);',
       lynk:'float k=smoothstep(1.7,2.6,c.r/(c.g+.004))*(1.-smoothstep(.25,.4,c.r));diffuseColor.rgb=mix(c*vec3(1.05,1.08,1.14),vec3(c.r*.3+c.g*.3,c.r*.75+c.g*.4,c.r*.42),k);',
       isolde:'float g=dot(c,vec3(.3,.59,.11));diffuseColor.rgb=mix(c,vec3(g*1.55+.012,g*.62,g*.5),.85);',
-      paula:'float k=smoothstep(1.5,2.4,c.r/(c.g+.004));diffuseColor.rgb=mix(c*vec3(.94,1.,1.12),vec3(c.r*.4,c.g+c.r*.12,c.r*.95),k);'}[tipo]+'}')};
+      paula:'float k=smoothstep(1.5,2.4,c.r/(c.g+.004));diffuseColor.rgb=mix(c*vec3(.94,1.,1.12),vec3(c.r*.4,c.g+c.r*.12,c.r*.95),k);',
+      maia:'float k=smoothstep(1.7,2.6,c.r/(c.g+.004));diffuseColor.rgb=mix(c*vec3(.94,1.,1.12),vec3(c.r*.28,c.g+c.r*.2,c.r*.95),k);'}[tipo]+'}')};
     // destello del cuerpo al recibir un golpe, más fuerte en el contorno
     // la piel que se estira bajo los brazos del jefe queda con las normales del revés: ahí manda la cara
     if(tipo==='voto'){const color=this.mat.onBeforeCompile;this.mat.onBeforeCompile=s=>{color.call(this.mat,s);if(alt)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=totalEmissiveRadiance.bgr*vec3(1.,1.2,1.)+totalEmissiveRadiance.g*vec3(0.,.5,.3);');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','{vec3 c=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal=normalize(mix(c,normal,smoothstep(-.1,.45,dot(c,normal))));}\n#include <normal_fragment_maps>')}};
@@ -118,9 +119,9 @@ class Figura{
   // Paula: un mazo más largo que ella. En los especiales la envuelve una luz rosa, que también enciende el mazo
   paula(alt){
     const S=PIEZA.mazo;
-    if(!S.listo){ // el mango se centra y se afina para que quepa en la mano; la cabeza crece hasta lo ridículo
+    if(!S.listo){ // el mango se centra, se afina para que quepa en la mano y se acorta por detrás de ella: el pomo asomaba por delante y parecía un guante; la cabeza crece hasta lo ridículo
       S.listo=1;const p=S.g.attributes.position,e=S.esc,s=(a,b,x)=>THREE.MathUtils.smoothstep(x,a,b);
-      for(let i=0;i<p.count;i++){const y=p.getY(i)/e,k=.8-.2*s(.1,.17,y)+.72*s(.62,.77,y);p.setXYZ(i,(p.getX(i)/e-.003)*k*e,(y>.74?.74+(y-.74)*1.3:y)*e,(p.getZ(i)/e-.0535)*k*e)}
+      for(let i=0;i<p.count;i++){const y=p.getY(i)/e,k=.5+.1*s(.1,.17,y)+.72*s(.62,.77,y);p.setXYZ(i,(p.getX(i)/e-.003)*k*e,(y>.74?.74+(y-.74)*1.3:y<.33?.33-(.33-y)*.42:y)*e,(p.getZ(i)/e-.0535)*k*e)}
       S.g.computeBoundingSphere();
     }
     const rosa=alt?0xb07aff:0xff5fb4,mat=this.mazo=new THREE.MeshStandardMaterial({map:S.tex,roughnessMap:S.orm,metalnessMap:S.orm,roughness:1,metalness:1,envMapIntensity:1.5,side:THREE.DoubleSide,emissive:rosa,emissiveMap:S.tex,emissiveIntensity:0});
@@ -129,7 +130,20 @@ class Figura{
     const halo=this.pega(glow(this.B,rosa,2.3,0,0,0,0),'Spine2',0,.62,0),alma=this.pega(glow(this.B,alt?0xe0d0ff:0xffd0ea,1.15,0,0,0,0),'Spine2',0,.62,0),punta=glow(this.sword,rosa,1.7,0,-1.02,0,0),luz=this.pega(new THREE.PointLight(rosa,0,3.4,1.7),'Spine2',0,.75,.2);
     this.colAura=new THREE.Color(rosa);this.mat.roughness=1.5;this.mat.envMapIntensity=1;
     // k = fuerza de la luz: 0 apagada, 1 en un especial, 1.5 en el súper
-    this.aura=(k,t)=>{const l=.86+Math.sin(t*11)*.09+Math.sin(t*23)*.05;halo.material.opacity=Math.min(.42,k*.28)*l;halo.scale.setScalar(2+k*.45+Math.sin(t*6)*.08);alma.material.opacity=Math.min(.12,k*.07)*l;punta.material.opacity=Math.min(.75,k*.5)*l;luz.intensity=k*2*l;mat.emissiveIntensity=k*1.5*l};
+    this.aura=(k,t)=>{const v=THREE.MathUtils.smoothstep(k,.5,.9),l=.86+Math.sin(t*1.7)*.05*(1-v)+(Math.sin(t*11)*.09+Math.sin(t*23)*.05)*v;halo.material.opacity=Math.min(.42,k*.28)*l;halo.scale.setScalar(2+k*.45+Math.sin(t*6)*.08);alma.material.opacity=Math.min(.12,k*.07)*l;punta.material.opacity=Math.min(.75,k*.5)*l;luz.intensity=k*2*l;mat.emissiveIntensity=k*1.5*l};
+  }
+  // Maia: una katana en cada mano. Detrás de los hombros flotan los tambores de Raijin, que se encienden con cada trueno
+  maia(alt){
+    const S=PIEZA.katana,rojo=alt?0x5a78ff:0xff3348,claro=alt?0xd0dcff:0xffd0d4,mat=this.acero=new THREE.MeshStandardMaterial({map:S.tex,roughnessMap:S.orm,metalnessMap:S.orm,roughness:1,metalness:1,envMapIntensity:1.5,side:THREE.DoubleSide,emissive:rojo,emissiveMap:S.tex,emissiveIntensity:0});
+    mat.onBeforeCompile=pulir;mat.customProgramCacheKey=()=>'acero';
+    const hoja=()=>{const G=group(this.B);mesh(S.g,mat,G,0,.2*S.esc,0,0,0,Math.PI).frustumCulled=false;return G};
+    this.sword=hoja();this.sword2=hoja();this.filoR=[.2,1.04];
+    const halo=this.pega(glow(this.B,rojo,2.3,0,0,0,0),'Spine2',0,.62,0),alma=this.pega(glow(this.B,claro,1.15,0,0,0,0),'Spine2',0,.62,0),luz=this.pega(new THREE.PointLight(rojo,0,3.4,1.7),'Spine2',0,.75,.2);
+    this.colAura=new THREE.Color(rojo);
+    const tex=canvasTex(128,128,g=>{g.translate(64,64);g.strokeStyle=g.fillStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(0,0,56,0,6.3);g.stroke();for(let i=0;i<3;i++){g.rotate(Math.PI*2/3);g.beginPath();g.arc(0,-23,15,0,6.3);g.fill();g.lineWidth=9;g.beginPath();g.arc(0,0,38,-Math.PI/2,.1);g.stroke()}}),
+      R=this.pega(group(),'Spine2',0,.8,-.2);this.tambores=[-1,0,1].map(i=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({map:tex,color:rojo,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.set(0,.34-Math.abs(i)*.12,i*.36);m.rotation.y=Math.PI/2;R.add(m);return m}); // de cara a la cámara
+    this.raijin=(n,k,t)=>this.tambores.forEach((m,i)=>{const on=i<n||k>.9?1:0;m.material.opacity+=((on?.85+.15*Math.sin(t*9+i):.1)-m.material.opacity)*.15;m.rotation.z=t*(on?2.2:.3)});
+    this.aura=(k,t)=>{const v=THREE.MathUtils.smoothstep(k,.5,.9),l=.86+Math.sin(t*1.7)*.05*(1-v)+(Math.sin(t*11)*.09+Math.sin(t*23)*.05)*v;halo.material.opacity=Math.min(.42,k*.28)*l;halo.scale.setScalar(2+k*.45+Math.sin(t*6)*.08);alma.material.opacity=Math.min(.12,k*.07)*l;luz.intensity=k*2*l;mat.emissiveIntensity=k*1.5*l};
   }
   // Lynk: espada en la derecha y escudo en el antebrazo izquierdo. Las runas de los dos se encienden al cubrirse
   lynk(alt){
@@ -206,7 +220,8 @@ class Figura{
   // Coloca un hueso siguiendo a su padre
   sigue(h){const p=this.h[h.pa];if(p){h.q.copy(p.q);h.p.copy(h.b).sub(p.b).applyQuaternion(p.q).add(p.p)}return h}
   punto(h,b,out){return out.copy(b).sub(h.b).applyQuaternion(h.q).add(h.p)}
-  cerrar(k,c){const D=this.dedos[k];for(const{x,pulgar,k:n}of D.f){this.sigue(x);x.q.multiply(_q.setFromAxisAngle(D.eje,pulgar?c*(n===1?.1:.45):c*(n===1?.85:1)))}D.fin.forEach(x=>this.sigue(x))}
+  cerrar(k,c){const D=this.dedos[k],s=this.mazo&&k==='L'?limita((1.1-c)/.6,0,1):0;for(const{x,pulgar,k:n}of D.f){ // s = mano suelta: cada dedo un poco más doblado que el anterior, y nunca del todo quietos
+      const i=/Index/.test(x.n)?0:/Middle/.test(x.n)?1:/Ring/.test(x.n)?2:3,a=s?c*(1-s)+s*(-.34+i*.13+.08*Math.sin(performance.now()*.0016-i*.7)):c;this.sigue(x);x.q.multiply(_q.setFromAxisAngle(D.eje,pulgar?(c-s*.35)*(n===1?.1:.45):a*(n===1?.85:1)))}D.fin.forEach(x=>this.sigue(x))}
   // Escribe las matrices que usa la tarjeta gráfica
   sube(){
     const M=this.sk.boneMatrices;let i=0;
@@ -247,6 +262,7 @@ class Tela{
           for(const n of N)if(n.f){if(this.t.cierra)_o.copy(n.o).applyQuaternion(this.h.q);for(const[A,B,r,pierna]of choques){_b.subVectors(B,A);const u=limita(_a.subVectors(n.p,A).dot(_b)/(_b.lengthSq()||1),0,1);_c.copy(A).addScaledVector(_b,u);_a.subVectors(n.p,_c);
             if(pierna&&this.t.cierra){const s=_a.dot(_o),q=r*r-_a.lengthSq()+s*s;if(q>0&&s<Math.sqrt(q))n.p.addScaledVector(_o,Math.min(.3,Math.sqrt(q)-s)*.9);continue} // la falda siempre queda por fuera de la pierna
             const d=_a.length();if(d<r&&d>1e-4)n.p.addScaledVector(_a,(r-d)/d*.8)}suelo(n.p);
+            if(this.t.tope){_a.subVectors(n.p,n.r);const m=this.t.tope*n.f/F;if(_a.lengthSq()>m*m)n.p.copy(n.r).add(_a.setLength(m))} // una melena no se aleja de la cabeza más que esto
             if(this.frente){_a.copy(n.o).applyQuaternion(this.h.q);const d=_b.subVectors(n.p,n.r).dot(_a)+.03+.09*n.f/F;if(d<0)n.p.addScaledVector(_a,-d)} // no se cuela entre las piernas hacia atrás
             if(cie){const T=N[n.c],d=_a.subVectors(n.p,T.p).dot(U)+.12*n.b.distanceTo(T.b);if(d>0){n.p.addScaledVector(U,-d);n.a.addScaledVector(U,-d)}}} // ni se queda vuelta hacia arriba después de una caída
         }}}

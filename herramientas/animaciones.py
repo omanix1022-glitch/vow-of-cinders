@@ -3,7 +3,7 @@
 # Guarda, a 30 cuadros por segundo, cuánto gira cada hueso respecto a la pose en T; actores.js lo pasa a cada personaje.
 import os,base64,json
 import numpy as np
-import fbx,glb,ue,captura,fenric,kaelor,vornak,vaelen,astrid,voto,centinela,isolde,paula
+import fbx,glb,ue,captura,fenric,kaelor,vornak,vaelen,astrid,voto,centinela,isolde,paula,maia
 from lugares import busca
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));K=busca('kaelor-animations')+'/';V=busca('vorna-animations')+'/';G=K+'great sword '
 E=busca('Vaelen, el Escriba sin Rostro animations')+'/';A_=busca('Astrid, la Sombra de la Plaga animations')+'/pistol '
@@ -108,6 +108,7 @@ sal.update(fenric.crea(ref,base,sal['u_idle'],Q,cuat,D_,sal.pop('u_muere')));sal
 sal.update(centinela.crea(ref,base,Q,cuat,D_,{n:sal.pop(n) for n in list(sal) if n.startswith('y_')},sal.get('s_idle')))
 sal.update(isolde.crea(ref,base,Q,cuat,D_,None,sal['e_muere'] if 'e_muere' in sal else sal['v_muere']))
 sal.update(paula.crea(ref,base,Q,cuat,D_,sal['e_muere'] if 'e_muere' in sal else sal['v_muere']))
+sal.update(maia.crea(ref,base,Q,cuat,D_,sal['e_muere'] if 'e_muere' in sal else sal['v_muere']))
 fab={n:sal.pop(n) for n in list(sal) if n.startswith('s_')}
 if fab:open(R+'/js/movimientoslynk.js','w',encoding='utf8',newline='\n').write('// Generado por herramientas/animaciones.py. Animaciones de DOGUN (CC-BY 4.0), adaptadas\nObject.assign(MOV3D.clips,'+json.dumps(fab,separators=(',',':'))+');\n')
 open(R+'/js/movimientos3d.js','w',encoding='utf8').write('// Generado por herramientas/animaciones.py a partir de Mixamo, Quaternius (CC0), KayKit (CC0), karate Kyokushin (CC0), ACCAD (CC-BY 3.0) y CMU. No editar a mano.\nconst MOV3D='+json.dumps({'base':base,'clips':sal},separators=(',',':'))+';\n');print('KB',tot//1024)

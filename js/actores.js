@@ -212,15 +212,16 @@ class Actor{
   // La espada gira por el arco más corto y con un tope de rapidez: nunca salta de un lado al otro
   filo(meta,dt,k='sd'){
     const d=this[k]||(this[k]=meta.clone()),a=d.angleTo(meta),mx=dt*45;if(a<=mx)return d.copy(meta);
-    const eje=V(0,0,0).crossVectors(d,meta);if(eje.lengthSq()<.02)eje.set(-1,0,0).addScaledVector(d,d.x);
+    const eje=V(0,0,0).crossVectors(d,meta);if(a>3)eje.set(-1,0,0).addScaledVector(d,d.x);
     return d.applyAxisAngle(eje.normalize(),mx).normalize();
   }
   // El mazo de Paula: la cara del mazo mira hacia donde va el golpe y la cabeza nunca se hunde en el piso. h = altura de la mano
-  cabeza(F,h,dt){
+  cabeza(F,h,dt,r=22){
     const w=this.cara||(this.cara=V(0,0,1)),A=this.fAnt||(this.fAnt=F.clone()),va=_c.subVectors(F,A).divideScalar(Math.max(dt,.004)),n=va.length();A.copy(F);
-    if(n>4)w.lerp(va.divideScalar(n),Math.min(1,dt*22));else w.lerp(_c.set(0,-.7,.7),Math.min(1,dt*3));
+    if(n>4)w.lerp(va.divideScalar(n),Math.min(1,dt*r));else w.lerp(_c.set(0,-.7,.7),Math.min(1,dt*3));
     w.addScaledVector(F,-w.dot(F));if(w.lengthSq()<.01)w.set(-F.y*.3+.2,F.x,.3).addScaledVector(F,-w.dot(F));w.normalize();
-    const min=((w.y<0?-.55:.8)*w.y+.27*Math.abs(F.y)+.02-h)/1.03;if(F.y<min){const q=Math.sqrt(Math.max(.001,1-min*min)/Math.max(.001,F.x*F.x+F.z*F.z));F.set(F.x*q,min,F.z*q)}
+    const min=((w.y<0?-.55:.8)*w.y+.27*Math.abs(F.y)+.02-h)/1.03;if(F.y<min){const c=limita(1-Math.hypot(F.x,F.z)*4,0,1);F.x+=.1*c;F.z+=.3*c; // colgando recto no hay lado al que apartarse: elige siempre el mismo
+      const q=Math.sqrt(Math.max(.001,1-min*min)/Math.max(.001,F.x*F.x+F.z*F.z));F.set(F.x*q,min,F.z*q)}
     return w;
   }
   // Empujones al cuerpo según lo que acaba de pasar
@@ -294,7 +295,7 @@ class Actor{
     if(this.mago){m.nRunas=f.runas||0;m.magia+=((atk&&f.t<g.st+g.ac+4?g.esp?1:.6:0)-m.magia)*Math.min(1,dt*12)}if(m.canon)m.cargaV=(f.balas??3)/3;const pu=giro(lp,tw,ro),S=_s.fromArray(v,ESP).applyQuaternion(pu).normalize(),mango=_g;
     for(const s of[-1,1]){
       const M=m.miembros[s],k=s<0?'R':'L',D=m.dedos[k];suma(m.sigue(M.C));suma(m.sigue(M.U));suma(m.sigue(M.F));suma(m.sigue(M.H));
-      if(s<0&&m.sword){const c=m.punto(M.H,D.centro,V(0,0,0)),F=this.filo(S.clone(),dt);aim(m.sword,c,c.clone().add(F),m.mazo?this.cabeza(F,c.y+y,dt):Math.abs(F.x)>.85?V(0,1,.2):V(-1,0,.15));mango.copy(c).addScaledVector(F,-.19)}
+      if(s<0&&m.sword){const c=m.punto(M.H,D.centro,V(0,0,0)),F=this.filo(S.clone(),m.mazo&&f.st==='win'?dt*.22:dt).clone();aim(m.sword,c,c.clone().add(F),m.mazo?this.cabeza(F,c.y+y,dt,f.st==='win'?4:22):m.acero?this.corta(F,dt,'R'):Math.abs(F.x)>.85?V(0,1,.2):V(-1,0,.15));mango.copy(c).addScaledVector(F,-.19)}
       if(s>0&&m.sword2)this.segunda(f,dt,M,D);
       if(s>0&&dos>.01){ // la izquierda se cierra sobre el pomo
         const fin=_v.copy(D.centro).sub(M.H.b).applyQuaternion(M.H.q).negate().add(mango).lerp(M.H.p,1-dos).clone(),polo=_c.copy(M.F.p).sub(M.U.p).clone(),vF=_d.copy(M.H.p).sub(M.F.p).normalize().clone(),vU=polo.clone().normalize();
@@ -317,7 +318,7 @@ class Actor{
     // telas
     m.anim.forEach(g=>g(this.t));
     const suelo=q=>{const w=y+q.y;if(w<.025)q.y+=.025-w},mi=m.miembros;
-    const J=this.jefe,ch=[[C.p,h.Spine1.p,J?.26:vk?.17:.19],[h.Spine1.p,h.Neck.p,J?.28:vk?.17:.18]];for(const s of[-1,1])ch.push([mi[s].T.p,mi[s].N.p,J?.23:vk?.13:.125,1],[mi[s].N.p,mi[s].A.p,J?.17:vk?.08:.1,1]);if(m.mazo)for(const q of ch)q[2]*=.7;
+    const J=this.jefe,ch=[[C.p,h.Spine1.p,J?.26:vk?.17:.19],[h.Spine1.p,h.Neck.p,J?.28:vk?.17:.18]];for(const s of[-1,1])ch.push([mi[s].T.p,mi[s].N.p,J?.23:vk?.13:.125,1],[mi[s].N.p,mi[s].A.p,J?.17:vk?.08:.1,1]);if(m.mazo||m.acero)for(const q of ch)q[2]*=m.mazo?.7:.8;
     for(const T of m.telas)T.paso(dt,this.t,_mv.set(0,dy,mov),_gr,T.t.nombre==='cadena'?[]:ch,suelo);
     if(m.runas){ // espada al rojo
       this.calorV+=((f.rojo?1:0)-this.calorV)*Math.min(1,dt*4);const k=this.calorV,l=.85+Math.sin(this.t*9)*.1;
@@ -337,14 +338,17 @@ class Actor{
     }
     if(m.campana)m.campana.paso(this,f,t,dt,mov,dy,y);
     if(m.aura){ // la luz rosa de Paula: entera en los especiales, un hilo por cada estrella ganada
-      const q=atk&&g.esp?(g.sup?1.5:f.pot||g.ex?1.3:1):f.st==='win'?.45:(f.estrellas||0)*.1;this.calorV+=(q-this.calorV)*Math.min(1,dt*(q>this.calorV?16:5));
-      const k=this.calorV,c=m.colAura;m.aura(k,this.t);m.golpe.value.x+=c.r*k*.8;m.golpe.value.y+=c.g*k*.8;m.golpe.value.z+=c.b*k*.8;
+      const q=atk&&g.esp?(g.sup?1.5:f.pot||g.ex?1.3:1):f.st==='win'?.45:(f.estrellas||f.truenos||0)*.1;this.calorV+=(q-this.calorV)*Math.min(1,dt*(q>this.calorV?16:5));
+      const k=this.calorV,c=m.colAura;m.aura(k,this.t);if(m.raijin)m.raijin(f.truenos||0,k,this.t);m.golpe.value.x+=c.r*k*.8;m.golpe.value.y+=c.g*k*.8;m.golpe.value.z+=c.b*k*.8;
     }
     m.sube();
   }
+  // Las katanas de Maia: el filo mira hacia donde va el corte
+  corta(F,dt,k){const o=this['co'+k]||(this['co'+k]={w:V(0,-.7,.7),A:F.clone()}),va=F.clone().sub(o.A).divideScalar(Math.max(dt,.004)),n=va.length();o.A.copy(F);if(n>4)o.w.lerp(va.divideScalar(n),Math.min(1,dt*22));else o.w.lerp(V(0,-.7,.7),Math.min(1,dt*3));o.w.addScaledVector(F,-o.w.dot(F));if(o.w.lengthSq()<.01)o.w.set(-F.y*.3+.2,F.x,.3).addScaledVector(F,-o.w.dot(F));o.w.normalize();return V(0,0,0).crossVectors(F,o.w)}
   // La segunda espada de Fenric, en la mano izquierda. Las runas de las dos se encienden con cada golpe fuerte
   segunda(f,dt,M,D){
     const m=this.m,W=m.sword2,c=m.punto(M.H,D.centro,V(0,0,0)),E=MOV3D.base.espada,F=this.filo(V(-E[0],E[1],E[2]).applyQuaternion(_q2.copy(this.A[QI.LeftHand]).invert()).applyQuaternion(M.H.q).normalize(),dt,'sd2');
+    if(m.acero){aim(W,c,c.clone().add(F),this.corta(F.clone(),dt,'L'));return}
     aim(W,c,c.clone().add(F),Math.abs(F.x)>.85?V(0,1,.2):V(-1,0,.15));
     const l=.5+.5*Math.sin(this.t*2.4);this.calorV+=((f.dos>0?1:(f.marcas||0)*.2)-this.calorV)*Math.min(1,dt*5);const x=this.calorV;
     for(const w of[m.sword,W]){w.mat.emissiveIntensity=.8+l*.3+x*2.6;w.brillo.forEach(g=>g.material.opacity=x*(.2+.08*l))}m.mat.emissiveIntensity=1.3+l*.4+x*1.4;
@@ -352,7 +356,7 @@ class Actor{
   rastro(f,t,dt,quieto){
     const g=f.mv,tr=f.st==='atk'&&g&&g.tr,on=tr&&t>=g.st-4&&t<=g.st+g.ac+3;
     if(!quieto)for(const E of[this.estela,this.estela2]){E.forEach(e=>e.v-=dt);while(E.length&&E[0].v<=0)E.shift()}
-    if(on&&this.m.sword2){this.G.updateMatrixWorld(true);const w=this.m.sword2,a=w.localToWorld(V(0,-.3,0)),b=w.localToWorld(V(0,-1.04,0)),E=this.estela2,u=E[E.length-1];if(!(quieto&&u&&u.b.distanceTo(b)<.03)){E.push({a,b,v:.19});if(E.length>14)E.shift()}}
+    if(on&&this.m.sword2){this.G.updateMatrixWorld(true);const w=this.m.sword2,q=this.m.filoR||[.3,1.04],a=w.localToWorld(V(0,-q[0],0)),b=w.localToWorld(V(0,-q[1],0)),E=this.estela2,u=E[E.length-1];if(!(quieto&&u&&u.b.distanceTo(b)<.03)){E.push({a,b,v:.19});if(E.length>14)E.shift()}}
     if(on){this.G.updateMatrixWorld(true);const m=this.m,a=V(0,0,0),b=V(0,0,0);
       if(tr==='S'){const w=m.filoR||[.3,f.rojo?1.4:1.15];m.sword.localToWorld(a.set(0,-w[0],0));m.sword.localToWorld(b.set(0,-w[1],0))}
       else{const[q,w]=tr==='R'?m.garra:m.astas;q.getWorldPosition(a);w.getWorldPosition(b)}

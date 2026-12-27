@@ -18,7 +18,7 @@ function crearPeleador(tipo,i,jefe){
 }
 function estadoRonda(d,i){
   return{x:i?1.5:-1.5,y:0,vx:0,vy:0,cara:i?-1:1,st:'idle',t:0,hp:d.vida,gris:0,mv:null,conecto:false,golpes:0,heavy:false,
-    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0,aguante:0,marcas:0,dos:0,egida:0,toques:0,estrellas:0,ultimaE:'',eco:0,tc:0,dx:0,carga:[0,0],listo:[99,99],
+    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0,aguante:0,marcas:0,dos:0,egida:0,toques:0,estrellas:0,ultimaE:'',truenos:0,ultimaK:'',eco:0,tc:0,dx:0,carga:[0,0],listo:[99,99],
     rev:0,blanca:0,tBlanca:0,fBuf:99,fAntes:false,ap:{},armF:0,cancela:false,guion:-1,escU:1,mulU:1,duro:false,tLibre:99};
 }
 
@@ -140,6 +140,7 @@ class Combate{
     if(f.runas>=3&&g.esp&&!g.sup){f.pot=true;f.runas=0;this.emit('potente',{i:f.i})}
     if(f.egida>=3&&g.esp&&!g.sup){f.pot=true;f.egida=0;this.emit('potente',{i:f.i})}
     if(f.estrellas>=3&&g.esp&&!g.sup){f.pot=true;f.estrellas=0;this.emit('potente',{i:f.i})}
+    if(f.truenos>=3&&g.esp&&!g.sup){f.pot=true;f.truenos=0;f.ultimaK='';this.emit('potente',{i:f.i})}
     if(g.bala){f.balas--;f.tBala=0}
     this.emit('ataque',{i:f.i,g});
   }
@@ -251,7 +252,7 @@ class Combate{
       const n=g.golpesEn?g.golpesEn.length:1,ya=f.golpes>=n;
       if(f.guion>=0){f.inv=Math.max(f.inv,2);if(!(g.fin&&ya))this.sujetar(f,o,g)}
       if(ya&&!g.fin&&(f.guion>=0||f.pego)&&t>=g.st+(g.golpesEn?g.ac:Math.min(g.ac,3))+5&&this.seguirUltra(f,o))return}
-    if(g.mueve&&!(g.ultra&&f.conecto))for(const[a,b,v,vh]of g.mueve)if(t>=a&&t<b){if(!((g.id==='embestida'||g.id==='carga'||g.id==='embate'||g.id==='envite')&&f.conecto))f.x+=f.cara*(f.heavy?vh:v)}
+    if(g.mueve&&!(g.ultra&&f.conecto))for(const[a,b,v,vh]of g.mueve)if(t>=a&&t<b){if(!((g.id==='embestida'||g.id==='carga'||g.id==='embate'||g.id==='envite'||g.id==='iai')&&f.conecto))f.x+=f.cara*(f.heavy?vh:v)}
     if(g.lluvia&&t===g.st)this.emit('cayo',{i:f.i,x:f.x+f.cara*f.dx});
     if(g.estela&&t%3===0&&t<18)this.emit('estela',{i:f.i,x:f.x});
     if(g.proy&&t===g.proy.en){
@@ -345,6 +346,8 @@ class Combate{
     if(f.tipo==='isolde'&&heavy&&!g.sup&&!g.foco&&(!g.golpesEn||f.golpes===1)){f.toques++;this.emit('tanido',{i:f.i,n:f.toques});if(f.toques>2){f.toques=0;o.eco=26}}
     // Otra, otra: cada fuerte o especial distinto del anterior gana una estrella. Con tres, el siguiente especial sale enorme
     if(f.tipo==='paula'&&heavy&&!g.sup&&!g.foco&&!pot&&f.estrellas<3&&f.ultimaE!==g.id){f.ultimaE=g.id;f.estrellas++;this.emit('estrella',{i:f.i,n:f.estrellas})}
+    // Tambores de Raijin: carga, giro de palanca y fuerte; cada golpe de clase distinta a la anterior enciende un tambor
+    if(f.tipo==='maia'&&heavy&&!g.sup&&!g.foco&&!pot&&f.truenos<3){const c=!g.esp?'n':/iai|grulla/.test(g.id)?'c':'m';if(c!==f.ultimaK){f.ultimaK=c;f.truenos++;this.emit('trueno',{i:f.i,n:f.truenos})}}
     if(!g.imbloq&&g.ultra!==2&&this.bloquea(o,f,g,proy)){
       const ag=o.ent.y<0,limpio=o.st!=='block'&&o.aprieta<=7&&o.ent.perf!==false&&!g.golpesEn;
       // Vigilia: cada golpe parado enciende una runa del escudo de Lynk; un bloqueo perfecto, dos

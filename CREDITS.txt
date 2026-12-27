@@ -11,8 +11,9 @@ MUSIC
 - The Sunless Wood: 'Nightfall' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 - The Dawnwatch: 'Sentinel' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 - The Storm Belfry: 'Juggernaut' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+- The Star Forge: 'Goliath' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 - Intro and title screen: 'Fate and Fortune' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
-  All eight: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Shortened, looped, volume evened out.
+  All ten: CC-BY 4.0 license (creativecommons.org/licenses/by/4.0). Shortened, looped, volume evened out.
   If you post a video with this music, name it in the description.
 - End of fight: "Cathedral", by Umplix. CC0. opengameart.org/content/cathedral-0
 

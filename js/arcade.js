@@ -54,7 +54,7 @@ const Arcade={
   // La cuenta atrás de siempre: continuar cuesta la mitad de los puntos
   cae(){
     let q=10,r=0;const sub=()=>`Continue? ${q}`,mitad=Math.round(this.puntos/20)*10,ya=f=>()=>{clearInterval(r);f()};
-    abrir('fin',{titulo:'You have fallen',sub:sub(),clase:'bajo cap cuenta',html:`<p class="nota">${this.puntos?`Continuing costs half your score: ${miles(this.puntos)} becomes ${miles(mitad)}.`:'The vow is not done with you.'}</p>`,items:[['Continue',ya(()=>{this.puntos=mitad;this.cont++;this.escalon(this.n)})],['Give Up',ya(()=>this.acaba(false))]]});
+    abrir('fin',{titulo:'You have fallen',sub:sub(),clase:'bajo cap cuenta',html:`<p class="nota">${this.puntos?`Continuing costs half your score: ${miles(this.puntos)} becomes ${miles(mitad)}.`:'Get up and try again.'}</p>`,items:[['Continue',ya(()=>{this.puntos=mitad;this.cont++;this.escalon(this.n)})],['Give Up',ya(()=>this.acaba(false))]]});
     const m=J.menu;r=setInterval(()=>{if(J.menu!==m)return clearInterval(r);if(document.hidden)return;if(--q<0)return ya(()=>this.acaba(false))();$('menu').querySelector('.sub').textContent=sub();Sonido.menu()},1100);
   },
   guarda(fin){

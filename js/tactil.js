@@ -49,10 +49,10 @@ const Tactil={
     if(b==='FOC')return;if(!['ESP','SUP','EX','ULT'].includes(b)){Entrada.pulsos[this.lado].add(b);return}
     const f=J.sim&&J.sim.f[this.lado];if(!f)return;if(b==='SUP'){if(f.medidor>=100)this.pide='super';return}
     if(b==='ULT'){if(f.rev>=VENG)this.pide='ultra';return}if(b==='EX'&&f.medidor<PRECIO_EX)return;this.ex=b==='EX';
-    const[a,atras,abajo,alante]=this.especiales(f.d);this.pide=(this.dir.y<0?abajo:this.dir.x*f.cara<0?atras:this.dir.x&&alante||a).id;
+    const[a,atras,abajo,alante,esquina]=this.especiales(f.d);this.pide=(this.dir.y<0?this.dir.x*f.cara<0&&esquina||abajo:this.dir.x*f.cara<0?atras:this.dir.x&&alante||a).id;
   },
-  // Botón Especial: solo, con atrás y con abajo (y con adelante, para Fenric y para el arco de Lynk)
-  especiales(d){if(d.carga)return['embate','remolino','luna','salto'].map(q=>d.especiales.find(s=>s.id===q));const l=d.especiales.filter(s=>s.id!=='super'),a=l.find(s=>s.mov==='236'),b=l.find(s=>s.mov==='214');return[a,b,l.find(s=>s!==a&&s!==b),...l.filter(s=>s.id==='arco'||s.id==='cielo'||s.id==='gjete')]},
+  // Botón Especial: solo, con atrás y con abajo (y con adelante, para Fenric y para el arco de Lynk; y en diagonal, abajo y atrás, para el paso de Maia)
+  especiales(d){if(d.carga)return(d.golpes.iai?['rayo','iai','grulla','petalos','shunpo']:['embate','remolino','luna','salto']).map(q=>d.especiales.find(s=>s.id===q));const l=d.especiales.filter(s=>s.id!=='super'),a=l.find(s=>s.mov==='236'),b=l.find(s=>s.mov==='214');return[a,b,l.find(s=>s!==a&&s!==b),...l.filter(s=>s.id==='arco'||s.id==='cielo'||s.id==='gjete')]},
   apretado(b){for(const d of this.dedos.values())if(d.b&&d.b.b===b)return true;return false},
   vibra(fuerte){if(this.libre&&navigator.vibrate)navigator.vibrate(fuerte>.5?45:fuerte?22:9)},
   // Una vez por cuadro: qué se ve

@@ -1,6 +1,6 @@
 // Selección de peleadores y de arena, como en los juegos de pelea de siempre: retratos en el centro y los dos peleadores a los lados.
 
-const PARRILLA=['kaelor','vornak','vaelen','astrid','lobo','lynk','isolde','paula','voto','azar'],COLUMNAS=5; // la última casilla elige al azar
+const PARRILLA=['kaelor','vornak','vaelen','astrid','lobo','lynk','isolde','paula','maia','voto','azar'],COLUMNAS=6; // la última casilla elige al azar
 const alAzar=l=>l[Math.random()*l.length|0];
 const imagen=(k,q)=>k==='azar'?'<b class="azar">?</b>':`<img src="${RETRATOS[q+k]}" alt="" draggable="false">`;
 // Con el ratón basta pasar por encima; con el dedo, el primer toque muestra y el segundo elige
@@ -26,7 +26,7 @@ function pintaElige(){
 function entraSel(i){const m=J.man;vitrina(TIPOS[J.sel[0].p],TIPOS[J.sel[1].p]);if(m&&m[1-i].tipo===J.man[1-i].tipo)J.man[1-i]=m[1-i];J.man[i].x=i?3.6:-3.6}
 function ponSel(i,c){const s=J.sel[i];if(s.ok||s.c===c)return;s.c=c;s.azar=PARRILLA[c]==='azar';if(!s.azar){s.p=TIPOS.indexOf(PARRILLA[c]);entraSel(i)}Sonido.menu();pintaElige()}
 function mueveSel(i,q){
-  const n=PARRILLA.length/COLUMNAS,c=J.sel[i].c,x=(c%COLUMNAS+q.has('der')-q.has('izq')+COLUMNAS)%COLUMNAS,y=((c/COLUMNAS|0)+q.has('aba')-q.has('arr')+n)%n;ponSel(i,y*COLUMNAS+x);
+  const n=Math.ceil(PARRILLA.length/COLUMNAS),c=J.sel[i].c,x=(c%COLUMNAS+q.has('der')-q.has('izq')+COLUMNAS)%COLUMNAS,y=((c/COLUMNAS|0)+q.has('aba')-q.has('arr')+n)%n;ponSel(i,Math.min(PARRILLA.length-1,y*COLUMNAS+x));
 }
 function okSel(i){
   const s=J.sel[i];s.ok=!s.ok;if(PARRILLA[s.c]==='azar'){s.azar=!s.ok;if(s.ok){s.p=TIPOS.indexOf(alAzar(TIPOS));entraSel(i)}}

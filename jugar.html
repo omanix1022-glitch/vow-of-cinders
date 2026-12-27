@@ -45,7 +45,7 @@ nav button.on{color:#fff6e2;background:linear-gradient(90deg,transparent,rgba(18
 .ayuda{background:#0d0c0ce6;text-shadow:none!important;overflow-y:auto;justify-content:safe center!important}
 #menu.ayuda h1{font-size:calc(var(--u)*3)}#menu.ayuda nav{margin-top:calc(var(--u)*1)}
 .listas{width:min(94vw,calc(var(--u)*78));min-height:calc(var(--u)*21);text-align:left;margin-top:calc(var(--u)*1)}.listas dl{display:grid;grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*4)}
-#menu.fichas nav{order:-1;display:flex;flex-direction:row;gap:calc(var(--u)*.6)}#menu.fichas h1{order:-2}#menu.fichas nav button{white-space:nowrap;padding-left:calc(var(--u)*2);padding-right:calc(var(--u)*2)}
+#menu.fichas nav{order:-1;display:flex;flex-direction:row;gap:calc(var(--u)*.2)}#menu.fichas h1{order:-2}#menu.fichas nav button{white-space:nowrap;padding-left:calc(var(--u)*.95);padding-right:calc(var(--u)*.95)}
 .listas h2{font-size:calc(var(--u)*2.1);color:var(--c)}
 dl div{display:grid;grid-template-columns:11.5em 1fr;gap:1em;padding:calc(var(--u)*.42) 0;border-top:1px solid #ffffff1f}
 dd b{font-weight:400;color:#fff6e2;white-space:nowrap;letter-spacing:.04em}dd span{display:block;color:#b9ae9a;font-size:.88em}.mec dt{color:var(--c)}
@@ -83,7 +83,7 @@ kbd{min-width:1.6em;height:1.6em;padding:0 .3em;display:grid;place-items:center;
 .relato{flex:1;min-height:0;align-self:flex-end;width:50%;padding-right:calc(var(--u)*3);display:flex;flex-direction:column;overflow-y:auto;touch-action:pan-y;text-align:left;font-size:min(calc(var(--u)*1.65),2.8vh);line-height:1.5}
 *{scrollbar-width:thin;scrollbar-color:#8b744a8c transparent}.relato>*{flex-shrink:0}.relato h1{margin-top:auto;color:var(--c)}.relato h2{font-size:calc(var(--u)*1.9);color:#c9bda6;margin-bottom:calc(var(--u)*1.2)}.relato p{margin-bottom:calc(var(--u)*1)}
 .relato .busca{margin-bottom:auto;padding-top:calc(var(--u)*1);border-top:1px solid #ffffff2e;color:#fff6e2}.busca b{display:block;font:400 calc(var(--u)*1.5)/1.3 Gotica,Georgia,serif;color:var(--c)}
-#menu.historia nav{flex-direction:row;margin-top:calc(var(--u)*1)}#menu.historia nav button{padding-left:calc(var(--u)*1.7);padding-right:calc(var(--u)*1.7);white-space:nowrap}
+#menu.historia nav{flex-direction:row;margin-top:calc(var(--u)*1)}#menu.historia nav button{padding-left:calc(var(--u)*1.3);padding-right:calc(var(--u)*1.3);white-space:nowrap}
 .tactil #menu.historia nav button{padding-left:calc(var(--u)*.9);padding-right:calc(var(--u)*.9)}.tactil .relato{font-size:max(12px,calc(var(--u)*1.25));line-height:1.4}.tactil .relato p{margin-bottom:calc(var(--u)*.7)}.tactil #menu .relato h1{font-size:calc(var(--u)*3.2)}.tactil .relato h2{font-size:calc(var(--u)*1.6);margin-bottom:calc(var(--u)*.7)}.tactil .relato .busca{padding-top:calc(var(--u)*.6)}
 #menu.cap .sub{max-width:min(88vw,calc(var(--u)*62));font-size:calc(var(--u)*1.7);line-height:1.4;color:#e9dfca}#menu.cap nav{margin-top:calc(var(--u)*1.2);flex-direction:row}
 /* selección */
@@ -98,7 +98,7 @@ kbd{min-width:1.6em;height:1.6em;padding:0 .3em;display:grid;place-items:center;
 .guia{display:flex;align-items:center;gap:.5em;height:calc(var(--u)*2.2);margin-top:calc(var(--u)*.5)}#sel1 .guia{justify-content:flex-end}.guia kbd{color:#fff6e2}.guia kbd:not(:first-child){margin-left:.6em}
 .listo .guia{font:calc(var(--u)*2)/1 Gotica,Georgia,serif;color:#ffd58a}
 .quien{position:absolute;bottom:calc(100% + var(--u)*3);left:0;right:0;text-align:center;font:400 calc(var(--u)*20)/1 Gotica,Georgia,serif;color:#e9dfca8c}
-.parrilla{display:grid;grid-template-columns:repeat(5,calc(var(--u)*7));gap:calc(var(--u)*.55);transform:skewX(-7deg)}
+.parrilla{display:grid;grid-template-columns:repeat(6,calc(var(--u)*6.4));gap:calc(var(--u)*.55);transform:skewX(-7deg)}
 .parrilla button{position:relative;aspect-ratio:1}
 .parrilla span,.fila nav span{display:block;width:100%;height:100%;overflow:hidden;background:#17120e;border:1px solid #8b744a}
 .parrilla img{width:118%;margin-left:-9%;display:block;transform:skewX(7deg)}.parrilla span>*,.fila nav span>*{filter:brightness(.62) saturate(.8);transition:filter .15s}
@@ -186,7 +186,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;
 .tactil nav button,.tactil #menu.titulo nav button{padding-top:calc(var(--u)*.8);padding-bottom:calc(var(--u)*.8)}
 .tactil .velo nav,.tactil .titulo nav{display:grid!important;grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*2)}.tactil .bajo nav{flex-direction:row!important}
 .tactil .bajo nav button{padding-left:calc(var(--u)*2.4);padding-right:calc(var(--u)*2.4)}
-.tactil .ayuda{justify-content:flex-start!important;overflow-y:auto;touch-action:pan-y}.tactil #menu.fichas nav button{padding-left:calc(var(--u)*1.8);padding-right:calc(var(--u)*1.8)}.tactil .ayuda{font-size:max(12px,calc(var(--u)*1.3))}.tactil .ayuda>*{flex-shrink:0}
+.tactil .ayuda{justify-content:flex-start!important;overflow-y:auto;touch-action:pan-y}.tactil #menu.fichas nav button{padding-left:calc(var(--u)*.85);padding-right:calc(var(--u)*.85)}.tactil .ayuda{font-size:max(12px,calc(var(--u)*1.3))}.tactil .ayuda>*{flex-shrink:0}
 .tactil .listas{min-height:0}dd em{color:#ffd58a;font-style:normal;white-space:nowrap}
 .tactil .lado{left:calc(max(env(safe-area-inset-left),1vw) + 1vw);width:calc(50% - var(--u)*5 - max(env(safe-area-inset-left),1vw))}.tactil #h1{left:auto;right:calc(max(env(safe-area-inset-right),1vw) + 1vw)}
 .tactil .pie{position:absolute;bottom:auto;top:calc(var(--u)*4.2);left:0}.tactil #h1 .pie{right:0}
@@ -240,6 +240,8 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;
 <script src="js/modelos3d/isolde.js"></script>
 <script src="js/modelos3d/paula.js"></script>
 <script src="js/modelos3d/mazo.js"></script>
+<script src="js/modelos3d/maia.js"></script>
+<script src="js/modelos3d/katana.js"></script>
 <script src="js/modelos3d/campana.js"></script>
 <script src="js/figuras.js"></script>
 <script src="js/campana.js"></script>
@@ -276,6 +278,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;
 <script src="js/escenarios4.js"></script>
 <script src="js/escenarios5.js"></script>
 <script src="js/escenarios6.js"></script>
+<script src="js/escenarios7.js"></script>
 <script src="js/cuervos.js"></script>
 <script src="js/sonidos.js"></script>
 <script src="js/vfxsonidos.js"></script>

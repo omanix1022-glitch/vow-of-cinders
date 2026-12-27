@@ -10,6 +10,7 @@ const COMBOS={
   lobo:[['First Bite','LP LK HP'],['Wolf at the Gate','LP HP embate'],['The Long Hunt','r.HP HK remolino'],['From the Dark','jH LP LK HP'],['Moonrise','cHP ^ jL jH'],['Pack Hunter','cLK cLP cHP luna'],['Over the Treeline','cLK cLP cHP ^ jL jL jH'],['Twin Moons Rising','jH LP LK HP HK embate super']],
   lynk:[['First Watch','LP LK HP'],['Hold the Line','LP HP envite'],['Light of the Ward','r.HP HK disco'],['Over the Wall','jH LP LK HP'],['Raise the Banner','cHP ^ jL jH'],['Morning Bell','cLK cLP cHP alza'],['Beyond the Gate','cLK cLP cHP ^ jL jL jH'],['The Last Watch','jH LP LK HP HK envite super']],
   isolde:[['First Toll','LP LK HP'],['Dead Weight','LP HP tiro'],['Funeral Waltz','r.HP HK ronda'],['Falling Bell','jH LP LK HP'],['Raise the Dead','cHP ^ jL jH'],['Mourning Rite','cLK cLP cHP campanada'],['Over the Steeple','cLK cLP cHP ^ jL jL jH'],['Requiem','jH LP LK HP HK ronda super']],
+  maia:[['First Cut','LP LK HP'],['Falling Petals','LP HP petalos'],['Running Thunder','r.HP HK petalos'],['From the Clouds','jH LP LK HP'],['Crane Takes Flight','cHP ^ jL jH'],['Sweep the Dojo','cLK cLP cHP grulla'],['Drums of War','cLK cLP cHP ^ jL jL jH'],['Thousand Blossoms','jH LP LK HP HK iai super']],
   paula:[['First Position','LP LK HP'],['Plié','LP HP vals'],['Running Start','r.HP HK vals'],['From the Wings','jH LP LK HP'],['Lift','cHP ^ jL jH'],['Watch Your Feet','cLK cLP cHP rosa'],['Pas de Deux','cLK cLP cHP ^ jL jL jH'],['Curtain Call','jH LP LK HP HK vals super']],
 };
 const pasosDe=t=>t.split(' ');
@@ -43,7 +44,7 @@ class Demo{
     let n=e.num||5;const q=e.ya?0:this.mantiene(f);if(q===4)n={5:4,2:1}[n]||n;else if(q===2&&n===5)n=2; // va cargando el especial mientras pega
     const s={x:((n-1)%3-1)*f.cara,y:Math.floor((n-1)/3)-1};if(e.b)s[e.b]=true;return s;
   }
-  mantiene(f){if(!f.d.carga||this.hecho<0&&!this.c.k)return 0;const s=this.c.p.slice(this.c.k).map(p=>f.d.especiales.find(s=>s.id===p)).find(Boolean);return s?+s.mov[1]:0}
+  mantiene(f){if(!f.d.carga||this.hecho<0&&!this.c.k)return 0;const s=this.c.p.slice(this.c.k).map(p=>f.d.especiales.find(s=>s.id===p&&s.mov[0]==='c')).find(Boolean);return s?+s.mov[1]:0}
   piensa(S,f,o,p){
     const c=this.c,d=Math.abs(o.x-f.x),libre=LIBRE.has(f.st);if(!p)return;
     if(p==='^')return{num:8};
@@ -61,7 +62,7 @@ class Demo{
       if(f.st==='run')return d<llega+.15?haz([{num:6,b:id}]):{num:6};
       return libre?(this.cola=[{num:5},{num:5},{num:6},{num:6}],{num:6}):undefined}
     if(libre&&d>(c.k?llega-.15:f.d.ancho+o.d.ancho+.2))return{num:6};
-    const esp=f.d.carga&&f.d.especiales.find(s=>s.id===id);
+    const esp=f.d.carga&&f.d.especiales.find(s=>s.id===id&&s.mov[0]==='c');
     if(esp){const q=esp.mov==='c28'?1:0;if(f.carga[q]<CARGA&&f.listo[q]>50)return; // todavía cargando
       const l=[...esp.mov.slice(2)].map(n=>({num:+n,ya:1})),b=esp.b==='HP'?'HP':'L'+esp.b;return haz([...l.flatMap(p=>l.length>1?[p,p]:[]),{...l[l.length-1],b}])}
     if(MOVS[id]||id==='balaAlta'){const m=MOVS[id==='balaAlta'?'bala':id],b=id==='balaAlta'||m[2]==='HP'?'HP':'L'+m[2];return haz([...m[0].split(' ').map(n=>({num:+n})),{num:m[1],b}])}
@@ -141,7 +142,7 @@ const Reto={
   },
   antes(S){
     if(this.espera){if(--this.espera===0){if(this.demo){this.demo=null;recoloca(0)}else this.pasa()}return}
-    this.c.cuadro(S);if(Entreno.calma[1]>45&&!this.c.k)S.f.forEach(f=>{f.calor=f.rojo=f.runas=f.ven=f.marcas=f.dos=f.egida=f.estrellas=0});this.pinta();
+    this.c.cuadro(S);if(Entreno.calma[1]>45&&!this.c.k)S.f.forEach(f=>{f.calor=f.rojo=f.runas=f.ven=f.marcas=f.dos=f.egida=f.estrellas=f.truenos=0});this.pinta();
   },
   evento(e,S){
     if(this.espera)return;this.c.evento(e,S);
@@ -150,7 +151,7 @@ const Reto={
   pasa(){
     if(this.n<7){this.nivel(this.n+1);recoloca(0);return}
     const t=this.tipo,sig=TIPOS.find(q=>this.de(q)<8);
-    abrir('fin',{titulo:DATOS[t].nombre+' mastered',sub:sig?'All 8 challenges complete':'Every challenge complete. The vow is fulfilled.',clase:'bajo',items:[...(sig?[['Next Fighter: '+DATOS[sig].nombre,()=>this.juega(sig,this.de(sig))]]:[]),['Choose Level',()=>this.niveles(t,Reto.elige)],['Challenges',Reto.elige],['Quit to title',titulo]]});
+    abrir('fin',{titulo:DATOS[t].nombre+' mastered',sub:sig?'All 8 challenges complete':'Every challenge complete',clase:'bajo',items:[...(sig?[['Next Fighter: '+DATOS[sig].nombre,()=>this.juega(sig,this.de(sig))]]:[]),['Choose Level',()=>this.niveles(t,Reto.elige)],['Challenges',Reto.elige],['Quit to title',titulo]]});
   },
   pinta(){
     const cara=J.sim.f[0].cara,v=[this.tipo,this.n,this.c.k,cara,!!this.demo,Entreno.letras().LP].join();if(v===this.visto)return;this.visto=v;

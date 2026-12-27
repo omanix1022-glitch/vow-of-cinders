@@ -53,10 +53,10 @@ class Cuerpo:
         return D
     # Coloca un brazo respecto al pecho. U = brazo, F = antebrazo, S = hoja (x hacia fuera, y arriba, z hacia el rival). k = cuánto, por cuadro
     # firme = cuánto se quedan antebrazo y hoja quietos respecto al rival en vez de moverse con el pecho
-    def brazo(s,D,l,U,F,S,k=1.,lag=3,firme=.5,hombro=0.):
+    def brazo(s,D,l,U,F,S,k=1.,lag=3,firme=.5,hombro=0.,mano=None): # mano = hacia dónde apunta; si no, sigue al antebrazo
         n=len(D['_']['h']);m=np.array([1. if l=='Left' else -1.,1,1]);h0=np.array([0,-m[0],0]);k=np.broadcast_to(np.asarray(k,float),(n,))[:,None,None];B=s.base['brazo'][l]
         T=orto(sv(D['Spine2'],lag));X=orto(T*(1-firme)+np.eye(3)*firme);v=lambda x:un(np.broadcast_to(np.asarray(x,float)*m,(n,3)));r=lambda R,x:np.einsum('nij,nj->ni',R,x)
-        u,f,q=r(T,v(U)),r(X,v(F)),r(X,v(S));nn=un(np.cross(u,f));H=marco(q,un(f+np.array([0,-.3,0])))@marco(s.E0[l],np.array(B['H'])).T
+        u,f,q=r(T,v(U)),r(X,v(F)),r(X,v(S));nn=un(np.cross(u,f));H=marco(q,un(f+np.array([0,-.3,0])) if mano is None else r(X,v(mano)))@marco(s.E0[l],np.array(B['H'])).T
         G={'Shoulder':D['Spine2']@eje([0,0,1],hombro*m[0]),'Arm':marco(u,nn)@marco(np.array(B['U']),h0).T,'ForeArm':marco(f,nn)@marco(np.array(B['F']),h0).T,'Hand':H}
         for b in G:D[l+b]=orto(D[l+b]*(1-k)+G[b]*k)
         return D

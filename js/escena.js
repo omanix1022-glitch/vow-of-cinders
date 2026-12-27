@@ -36,9 +36,9 @@ class Particulas{
     this.P.needsUpdate=this.V.needsUpdate=this.C.needsUpdate=this.S.needsUpdate=true;
   }
 }
-const COL={fuego:[4.2,1.35,.28],fuego2:[2.6,.55,.1],oro:[4,2.5,1],blanco:[3.6,3.3,2.9],hielo:[.7,2.6,3.8],hielo2:[2.4,3.8,4.4],polvo:[.2,.17,.145],ceniza:[.07,.06,.055],nieve:[.4,.5,.56],arena:[.46,.22,.08],musgo:[.1,.115,.06],runa:[1.9,1.05,4.4],runa2:[3.2,2.7,4.8],tinta:[.035,.02,.075],veneno:[.95,3.5,.4],veneno2:[2.6,4.2,1.1],bruma:[.09,.2,.045],luna:[.55,1.5,4.2],pena:[3.4,1.3,2.1],rosa:[4.2,.8,2.3],rosa2:[4,2.5,3.4]};
+const COL={fuego:[4.2,1.35,.28],fuego2:[2.6,.55,.1],oro:[4,2.5,1],blanco:[3.6,3.3,2.9],hielo:[.7,2.6,3.8],hielo2:[2.4,3.8,4.4],polvo:[.2,.17,.145],ceniza:[.07,.06,.055],nieve:[.4,.5,.56],arena:[.46,.22,.08],musgo:[.1,.115,.06],runa:[1.9,1.05,4.4],runa2:[3.2,2.7,4.8],tinta:[.035,.02,.075],veneno:[.95,3.5,.4],veneno2:[2.6,4.2,1.1],bruma:[.09,.2,.045],luna:[.55,1.5,4.2],pena:[3.4,1.3,2.1],rosa:[4.2,.8,2.3],rosa2:[4,2.5,3.4],trueno:[3.4,.5,.6],petalo:[2.4,1.1,1.5]};
 ANILLO_DE=[[COL.pena,8],[COL.luna,9],[COL.fuego,10],[COL.runa,11],[COL.oro,12],[COL.hielo,13],[COL.blanco,14],[COL.veneno,15]];
-const TONO={kaelor:COL.fuego,vornak:COL.hielo,vaelen:COL.runa,astrid:COL.veneno,voto:COL.fuego,lobo:COL.luna,lynk:COL.oro,isolde:COL.pena,paula:COL.rosa},TONO_EL={mazo:COL.rosa,campana:COL.oro,luna:COL.luna,puno:COL.oro,fuego:COL.fuego,hielo:COL.hielo,garra:COL.hielo2,corte:COL.oro,runa:COL.runa,veneno:COL.veneno};
+const TONO={kaelor:COL.fuego,vornak:COL.hielo,vaelen:COL.runa,astrid:COL.veneno,voto:COL.fuego,lobo:COL.luna,lynk:COL.oro,isolde:COL.pena,paula:COL.rosa,maia:COL.trueno},TONO_EL={trueno:COL.trueno,mazo:COL.rosa,campana:COL.oro,luna:COL.luna,puno:COL.oro,fuego:COL.fuego,hielo:COL.hielo,garra:COL.hielo2,corte:COL.oro,runa:COL.runa,veneno:COL.veneno};
 const BOOM_C=[1.15,.29,.04],BROTE_C=[1.5,.38,.05];
 const az=(a,b)=>a+(b-a)*Math.random();
 
@@ -47,6 +47,8 @@ const texEstrella=canvasTex(256,256,g=>{g.translate(128,128);for(let i=0;i<14;i+
 const texAro=canvasTex(256,256,g=>{const q=g.createRadialGradient(128,128,60,128,128,126);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.8,'rgba(255,255,255,.03)');q.addColorStop(.93,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,256,256)});
 
 // Estrella de cinco puntas redondeadas, para Paula
+const texPetalo=canvasTex(128,128,g=>{const q=g.createLinearGradient(0,20,0,116);q.addColorStop(0,'#fff');q.addColorStop(.6,'#ffd9e4');q.addColorStop(1,'#ff9dba');g.fillStyle=q;g.beginPath();g.moveTo(64,116);g.bezierCurveTo(14,88,22,34,50,16);g.lineTo(64,32);g.lineTo(78,16);g.bezierCurveTo(106,34,114,88,64,116);g.fill()}); // pétalo de cerezo
+const texZarpa=canvasTex(256,256,g=>{for(const[b,a]of[[18,.5],[0,1]]){g.shadowColor='#fff';g.shadowBlur=b;g.fillStyle=`rgba(255,255,255,${a})`;g.beginPath();g.arc(88,128,104,-1.25,1.25);g.arc(56,128,116,1.03,-1.03,true);g.fill()}}); // corte en media luna
 const texLucero=canvasTex(256,256,g=>{g.translate(128,128);const pinta=(r,c,w)=>{g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.52:r;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.closePath();g.lineJoin='round';g.lineWidth=w;g.strokeStyle=g.fillStyle=c;g.stroke();g.fill()};
   g.shadowColor='#fff';g.shadowBlur=26;pinta(66,'rgba(255,255,255,.55)',26);g.shadowBlur=0;pinta(48,'#fff',14)});
 
@@ -93,6 +95,7 @@ class Efectos{
     // letras sueltas, columnas de luz, rastros de bala y los proyectiles de cada lado
     const brillo=(map,color=[1,1,1],op=1)=>new THREE.MeshBasicMaterial({map,color:new THREE.Color(...color),opacity:op,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),pl=new THREE.PlaneGeometry(1,1);
     this.letras=[];for(let i=0;i<26;i++){const m=new THREE.Mesh(pl,brillo(RUNAS[i%6]));m.visible=false;m.renderOrder=7;this.g.add(m);this.letras.push({m,v:0})}
+    this.hojas=[];for(let i=0;i<(LIGERO?22:48);i++){const m=new THREE.Mesh(pl,brillo(texPetalo));m.material.blending=THREE.NormalBlending;m.visible=false;m.renderOrder=7;this.g.add(m);this.hojas.push({m,v:0})}
     this.astros=[];for(let i=0;i<24;i++){const m=new THREE.Mesh(pl,brillo(texLucero));m.material.blending=THREE.NormalBlending;m.visible=false;m.renderOrder=7;this.g.add(m);this.astros.push({m,v:0})}
     const gcol=new THREE.CylinderGeometry(.36,.46,1,18,1,true).translate(0,.5,0);
     this.cols=[];for(let i=0;i<6;i++){const m=group(this.g),a=new THREE.Mesh(gcol,brillo(texColumna,COL.runa)),b=new THREE.Mesh(gcol,brillo(texColumna,COL.runa2));b.scale.set(.5,1.1,.5);m.add(a,b);a.renderOrder=b.renderOrder=6;m.visible=false;this.cols.push({m,a,b,v:0})}
@@ -101,6 +104,7 @@ class Efectos{
       const o={},G=()=>{const g=group(this.g);g.visible=false;return g};
       o.glifo=G();const aro=new THREE.Mesh(pl,brillo(texSello,[1.05,.5,2.6]));aro.scale.setScalar(1.05);const L=new THREE.Mesh(pl,brillo(RUNAS[0],[1.5,1.15,2.5]));L.scale.setScalar(.62);L.position.z=.04;const h=new THREE.Mesh(pl,brillo(T.glow,[.7,.3,1.9],.16));h.scale.setScalar(1.7);o.glifo.add(h,aro,L);o.glifo.userData={aro,L};
       o.disco=G();{const a=new THREE.Mesh(pl,brillo(texSello,[2.6,1.5,.45])),b=new THREE.Mesh(pl,brillo(texAro,[3,2,.8],.8)),h=new THREE.Mesh(pl,brillo(T.glow,[1.6,.85,.2],.28));a.scale.setScalar(.95);b.scale.setScalar(1.15);h.scale.setScalar(1.8);o.disco.add(h,a,b);o.disco.userData={a}}
+      o.rayo=G();{for(const s of[1,-1])for(const[k,col,z]of[[1.35,[3.2,.3,.45],0],[1.15,[4,2.6,2.8],.01]]){const a=new THREE.Mesh(pl,brillo(texZarpa,col));a.scale.set(k*.8,k,1);a.rotation.z=s*.62;a.position.z=z;o.rayo.add(a)}const h=new THREE.Mesh(pl,brillo(T.glow,[2.4,.3,.4],.6));h.scale.setScalar(1.8);o.rayo.add(h)}
       o.lucero=G();{const a=new THREE.Mesh(pl,brillo(texLucero,[4,1.1,2.5])),b=new THREE.Mesh(pl,brillo(texLucero,[4,3.2,3.7])),h=new THREE.Mesh(pl,brillo(T.glow,[2.6,.5,1.4],.7));a.scale.setScalar(1.05);b.scale.setScalar(.55);h.scale.setScalar(1.9);b.position.z=.01;o.lucero.add(h,a,b);o.lucero.userData={a,b}}
       o.flecha=G();{const f=flechaLuz();o.flecha.add(f);for(const[w,h,x,k]of[[1.9,.3,-.55,.5],[.7,.22,.36,.9]]){const m=new THREE.Mesh(pl,brillo(T.glow,[2.6,1.6,.55],k));m.scale.set(w,h,1);m.position.x=x;o.flecha.add(m)}f.rotation.y=Math.PI/2}
       o.sello=G();const s=new THREE.Mesh(pl,brillo(texSello,COL.runa));s.rotation.x=-Math.PI/2;o.sello.add(s);o.sello.position.y=.03;o.sello.userData={s};
@@ -148,7 +152,7 @@ class Efectos{
   golpe(e){
     const el=e.el,c=TONO_EL[el]||COL.blanco,f=e.ko?1.6:e.esp?1.35:e.heavy?1:.65;
     const id=e.g?e.g.id:'',ang=(ANGULO[id]??0)+az(-.14,.14),filo=e.g&&e.g.tr==='S',varios=e.g&&e.g.golpesEn;
-    if(el==='corte'||el==='luna'||filo&&el==='fuego')this.marca(e.x,e.y,(e.heavy?1.25:.8)*Math.min(1.3,f),ang,e.dir,1,c,.26,.34);else if(el==='garra'||el==='hielo'&&e.g&&e.g.garra)this.marca(e.x,e.y,(e.heavy?1.05:.68)*Math.min(1.25,f),ang,e.dir,2,COL.hielo2,.28,.32);
+    if(el==='corte'||el==='luna'||el==='trueno'||filo&&el==='fuego')this.marca(e.x,e.y,(e.heavy?1.25:.8)*Math.min(1.3,f),ang,e.dir,1,c,.26,.34);else if(el==='garra'||el==='hielo'&&e.g&&e.g.garra)this.marca(e.x,e.y,(e.heavy?1.05:.68)*Math.min(1.25,f),ang,e.dir,2,COL.hielo2,.28,.32);
     if(el==='runa'){if(filo||e.g&&e.g.tr==='R'&&!e.tipo)this.marca(e.x,e.y,(e.heavy?1.15:.75)*Math.min(1.3,f),ang,e.dir,2,COL.runa,.3,.42);this.glifos(e.x,e.y,e.pot?8:e.esp||e.heavy?4:1,e.esp?1.15:.8,COL.runa2);for(let i=0;i<8*f;i++)this.humo.emite(e.x,e.y+az(-.2,.2),az(-.1,.3),e.dir*az(.2,2.8),az(-.5,1.8),0,COL.tinta,az(.3,.7),az(.04,.1),{f:2,g:3,fin:az(.1,.22),a:.7})}
     if(el==='veneno'){this.miasma(e.x,e.y,varios?3:9,.9,e.dir*.5);if(e.tipo==='frasco')this.vidrio(e.x,e.y,20)}
     if(el==='golpe'||el==='puno'||el==='mazo'||e.heavy&&!varios)this.marca(e.x,e.y,(e.heavy?1.05:.62)*f,el==='golpe'||el==='puno'?ang*.4:0,e.dir,0,c,e.heavy?.2:.14,.24);
@@ -156,7 +160,7 @@ class Efectos{
     if(this.ll){if(el==='fuego'&&!varios)this.ll.boom(e.x+e.dir*.12,e.y,(e.heavy||e.esp?1.25:.8)*Math.min(1.35,f),BOOM_C,.55);if(e.ko||e.contra||e.esp&&!varios)this.ll.placa(e.ko?5:4,e.x,e.y,1.5*f,c.map(v=>v*.3),.26,{z:.38})}
     // el dibujo propio de cada elemento
     if(this.ll&&!varios){const p=(n,t,k,v,o)=>this.ll.placa(n,e.x,e.y,t*f,c.map(q=>q*k),v,{z:.46,crece:.35,...o}),F=e.heavy||e.esp||e.ko;
-      if(el==='luna'){p(16,F?1.7:1,.55,.2);this.arcos(e.x,e.y,F?9:3,1.15)}
+      if(el==='luna'||el==='trueno'){p(16,F?1.7:1,.55,.2);this.arcos(e.x,e.y,F?9:3,1.15,c)}
       else if(el==='runa'&&F)p(21,1.35,.32,.34,{giro:-e.dir*5});
       else if(el==='veneno'&&F)p(15,1.3,.22,.36,{giro:-e.dir*7});
       else if((el==='hielo'||el==='garra')&&F)p(19,1.5,.3,.22);
@@ -180,12 +184,13 @@ class Efectos{
     for(let i=0;i<n*.4;i++)this.humo.emite(x,y+az(-.3,.2),az(-.2,.2),az(-.8,.8)+dir,az(-.1,.5),0,COL.nieve,az(.4,.9),.1,{f:2,fin:.4,a:.22})}
   bloqueo(e){this.marca(e.x,e.y,e.heavy?.75:.5,0,-e.dir,0,COL.oro,.14,.3);this.destello(e.x,e.y,e.heavy?1:.7,COL.blanco.map(v=>v*.5),.1,texAro);this.destello(e.x,e.y,.6,COL.oro.map(v=>v*.6),.1);this.chispas(e.x,e.y,-e.dir*.6,COL.oro,e.heavy?16:9,4.5);this.fogonazo(e.x,e.y,COL.oro,6)}
   // Estrellitas de Paula: salen, giran y se apagan
+  petalo(x,y,n=1,v=1){for(let i=0;i<n;i++){const d=this.hojas.find(d=>d.v<=0);if(!d)return;const a=az(0,6.28),s=v*az(.3,1);Object.assign(d,{v:az(.9,1.7),k:az(.09,.17),vx:Math.cos(a)*s,vy:Math.sin(a)*s*.7+.5,w:az(-4,4),o:az(3,8),fa:az(0,6)});d.t=d.v;d.m.position.set(x,y,az(.15,.6));d.m.rotation.z=a;d.m.material.color.setRGB(...(i%4?[1.25,.62,.8]:[1.35,1,1.08]));d.m.visible=true}}
   astro(x,y,n=1,tam=.3,v=0){for(let i=0;i<n;i++){const d=this.astros.find(d=>d.v<=0);if(!d)return;const a=az(0,6.28),s=v*az(.5,1);Object.assign(d,{v:az(.5,.95),k:tam*az(.7,1.3),vx:Math.cos(a)*s+az(-.2,.2),vy:Math.sin(a)*s+az(.3,.9),w:az(-5,5)});d.t=d.v;d.m.position.set(x,y,az(.15,.5));d.m.rotation.z=a;d.m.material.color.setRGB(...(i%3?[1.5,.42,.95]:[1.6,1.05,1.4]));d.m.visible=true}}
   // Cinta luminosa que sigue la hoja o la garra
   cinta(k,actor,f,e=actor.estela){
     if(k<2)this.cinta(k+2,actor,f,actor.estela2);
     const m=this.cintas[k];m.visible=e.length>2;if(!m.visible)return;
-    const T=actor.tipo,fuego=f.rojo||f.mv&&f.mv.el==='fuego',[c,c2]=T==='vornak'?[COL.hielo,[.05,.35,.6]]:T==='vaelen'?[COL.runa,[.3,.06,.8]]:T==='astrid'?[[.95,1.2,.7],[.1,.36,.08]]:T==='voto'&&!fuego?[[1.7,.62,.2],[.4,.07,.01]]:fuego?[COL.fuego,[1.6,.2,.02]]:T==='lobo'?[f.dos||f.mv&&f.mv.el==='luna'?[.55,1.25,2.6]:[.75,1,1.4],[.06,.2,.7]]:T==='lynk'?[f.pot||f.mv&&f.mv.sup?[2.4,1.6,.6]:[1.35,1.15,.8],[.55,.3,.05]]:T==='isolde'?[[1.5,1,1.2],[.5,.14,.28]]:T==='paula'?[f.mv&&f.mv.esp?[2.6,.9,1.7]:[1.5,.85,1.15],[.75,.08,.4]]:[[1.15,.95,.74],[.35,.22,.12]];
+    const T=actor.tipo,fuego=f.rojo||f.mv&&f.mv.el==='fuego',[c,c2]=T==='vornak'?[COL.hielo,[.05,.35,.6]]:T==='vaelen'?[COL.runa,[.3,.06,.8]]:T==='astrid'?[[.95,1.2,.7],[.1,.36,.08]]:T==='voto'&&!fuego?[[1.7,.62,.2],[.4,.07,.01]]:fuego?[COL.fuego,[1.6,.2,.02]]:T==='lobo'?[f.dos||f.mv&&f.mv.el==='luna'?[.55,1.25,2.6]:[.75,1,1.4],[.06,.2,.7]]:T==='lynk'?[f.pot||f.mv&&f.mv.sup?[2.4,1.6,.6]:[1.35,1.15,.8],[.55,.3,.05]]:T==='isolde'?[[1.5,1,1.2],[.5,.14,.28]]:T==='paula'?[f.mv&&f.mv.esp?[2.6,.9,1.7]:[1.5,.85,1.15],[.75,.08,.4]]:T==='maia'?[f.mv&&f.mv.esp?[2.8,.7,.75]:[1.6,1.05,1.05],[.8,.05,.09]]:[[1.15,.95,.74],[.35,.22,.12]];
     m.material.uniforms.c.value.set(...c);m.material.uniforms.c2.value.set(...c2);m.material.uniforms.garra.value=T!=='astrid'&&T!=='voto'&&f.mv&&f.mv.tr==='R'?1:0;m.material.uniforms.fue.value=fuego&&T==='kaelor'||T==='voto'?1:0;m.material.uniforms.tm.value=actor.t%60;
     const P=m.geometry.attributes.position,U=m.geometry.attributes.uv,sub=4,n=Math.min(54,(e.length-1)*sub+1),cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
     for(let i=0;i<54;i++){const j=Math.min(i,n-1),q=Math.min(j/sub|0,e.length-2),t=j/sub-q,g=x=>e[Math.max(0,Math.min(e.length-1,x))],A=g(q-1),B=g(q),C=g(q+1),D=g(q+2);
@@ -201,8 +206,9 @@ class Efectos{
       if(f.runas>=3)for(let i=n(.3);i--;)this.luz.emite(f.x+az(-.4,.4),f.y+az(.8,1.9),az(0,.4),0,az(.3,.9),0,COL.runa,az(.4,.8),az(.008,.016),{f:.5});
       if(f.egida>=3)for(let i=n(.3);i--;)this.luz.emite(f.x+f.cara*az(.1,.6),f.y+az(.8,1.7),az(0,.4),0,az(.3,.9),0,COL.oro,az(.4,.8),az(.008,.016),{f:.5});
       if(f.estrellas>0)for(let i=n(f.estrellas>2?.3:.04*f.estrellas);i--;)this.luz.emite(f.x+az(-.4,.4),f.y+az(.2,1.5),az(0,.4),0,az(.3,.9),0,COL.rosa,az(.4,.8),az(.008,.016),{f:.5}); // Paula, con sus estrellas
-      if(f.d.carga&&Math.max(...f.carga)>=CARGA)for(let i=n(.6);i--;){const a=az(0,6.3);this.luz.emite(f.x+Math.cos(a)*.5,f.y+.05,Math.sin(a)*.3+.2,0,az(.6,1.5),0,COL.luna,az(.3,.6),az(.007,.014),{f:.5})} // carga lista
-      if(f.d.carga&&f.st!=='down'){const m=f.st==='atk'&&(g.el==='luna'||g.sup)&&t<g.st+g.ac;if(m||f.dos||Math.max(...f.carga)>=CARGA)for(let i=n(m?.75:.13);i--;)this.arcos(f.x+(m?c*.45:0),f.y+1.1,1,m?1.25:.85,m?COL.luna:[.35,.95,2.6],m?.6:.38,.75)} // Fenric, cargado de luna
+      if(f.truenos>0)for(let i=n(f.truenos>2?.3:.04*f.truenos);i--;)this.arcos(f.x,f.y+1.2,1,.7,COL.trueno,.45,.7); // Maia, con sus tambores
+      if(f.d.carga&&Math.max(...f.carga)>=CARGA)for(let i=n(.6);i--;){const a=az(0,6.3);this.luz.emite(f.x+Math.cos(a)*.5,f.y+.05,Math.sin(a)*.3+.2,0,az(.6,1.5),0,f.tipo==='maia'?COL.trueno:COL.luna,az(.3,.6),az(.007,.014),{f:.5})} // carga lista
+      if(f.d.carga&&f.st!=='down'){const m=f.st==='atk'&&(g.el==='luna'||g.el==='trueno'||g.sup)&&t<g.st+g.ac;if(m||f.dos||Math.max(...f.carga)>=CARGA)for(let i=n(m?.75:.13);i--;)this.arcos(f.x+(m?c*.45:0),f.y+1.1,1,m?1.25:.85,f.tipo==='maia'?(m?COL.trueno:[2.2,.3,.4]):m?COL.luna:[.35,.95,2.6],m?.6:.38,.75)} // Fenric, cargado de luna
       // concentración: tinta y ceniza que suben alrededor, más densas cuanto más carga
       if(f.st==='foco'){const q=t>=FOCO3?3:t>=FOCO2?2:1;for(let i=n(1.2+q*.7);i--;){const a=az(0,6.28),r=az(.45,.95);this.humo.emite(f.x+Math.cos(a)*r,az(.05,1.3),Math.sin(a)*.35,-Math.cos(a)*.7,az(.5,1.7),0,[.02,.018,.022],az(.35,.75),az(.05,.13),{f:1.6,fin:az(.12,.26),a:.62})}
         for(let i=n(.7*q);i--;){const a=az(0,6.28),r=az(.6,1.2);this.luz.emite(f.x+Math.cos(a)*r,1.15+Math.sin(a)*r,az(0,.5),-Math.cos(a)*2.4,-Math.sin(a)*2.4,0,q>2?COL.oro:COL.blanco,.32,.013,{e:.05})}}
@@ -210,12 +216,15 @@ class Efectos{
       if(f.tipo==='paula'&&g.esp){const k=g.sup||f.pot?1.7:1; // la luz rosa: cintas que suben en espiral y estrellas que se sueltan
         for(let i=n(2.6*k);i--;){const h=Math.random(),a=t*.3+h*7+(i%2)*3.14,r=.34+h*.22;this.luz.emite(f.x+Math.cos(a)*r,f.y+h*1.6,Math.sin(a)*r,-Math.sin(a)*1.1,az(.5,1.3),Math.cos(a)*1.1,Math.random()<.65?COL.rosa:COL.rosa2,az(.3,.6),az(.009,.022)*Math.sqrt(k),{f:1.4,e:.02})}
         if(n(.13*k))this.astro(f.x+az(-.6,.6),f.y+az(.4,1.6),1,.17*k)}
+      if(f.tipo==='maia'&&g.esp){const k=g.sup||f.pot?1.6:1,mu=g.id==='petalos'||g.sup||g.ultra; // pétalos que arrastra el corte y chispas de trueno
+        if(n((mu?.7:.22)*k))this.petalo(f.x+c*az(-.5,mu?1.5:.6),f.y+az(.3,1.8),1,1.6);
+        if(g.id==='iai'&&t>4&&t<g.st+g.ac)for(let i=n(4*k);i--;)this.luz.emite(f.x-c*az(-.3,.9),f.y+az(.2,1.6),az(-.1,.5),-c*az(1,5),az(-.1,.1),0,COL.trueno,az(.15,.35),az(.008,.018),{e:.12})}
       if(g.ex)for(let i=n(2.4);i--;)this.luz.emite(f.x+c*az(-.4,.7),f.y+az(.2,2),az(0,.5),-c*az(.2,1.6),az(.3,1.6),0,COL.oro,az(.2,.5),az(.01,.022),{f:1,e:.05});
       if(g.foco&&t<g.st+g.ac)for(let i=n(3);i--;)this.humo.emite(f.x+c*az(.1,1),az(.7,1.7),az(-.1,.4),c*az(.5,2.6),az(-.2,.7),0,[.02,.018,.022],az(.3,.6),az(.06,.13),{f:2,fin:az(.14,.26),a:.65});
       if(g.ultra)for(let i=n(3);i--;)this.luz.emite(f.x+c*az(-.6,.6),f.y+az(.2,2.1),az(-.1,.5),-c*az(.6,3),az(-.2,.9),0,TONO[f.tipo],az(.25,.55),az(.012,.026),{f:1,e:.06});
       if(g.id==='tinta'&&t>4&&t<20)for(let i=n(4);i--;){this.humo.emite(f.x+c*az(.3,.9),f.y+az(.4,2.4),az(-.1,.4),c*az(-.3,.8),az(.6,2.6),0,COL.tinta,az(.3,.7),az(.07,.14),{f:2,g:2,fin:az(.16,.3),a:.75});this.luz.emite(f.x+c*az(.3,1),f.y+az(.4,2.3),az(0,.5),c*az(-.4,.8),az(.5,2.4),0,COL.runa,az(.2,.5),az(.01,.026),{f:1,e:.03})}
       if((g.id==='glifo'||g.id==='sello')&&t<g.proy.en)for(let i=n(2);i--;){const a=az(0,6.28),r=az(.3,.7);this.luz.emite(f.x+c*.65+Math.cos(a)*r,f.y+1.15+Math.sin(a)*r,.3,-Math.cos(a)*r*4,-Math.sin(a)*r*4,0,COL.runa,.22,.016,{e:.03})}
-      if(g.tp&&t>3&&t<g.tp-4)for(let i=n(4);i--;)this.humo.emite(f.x+az(-.3,.3),az(.05,1.7),az(-.1,.4),az(-.3,.3),az(.2,.8),0,[.022,.03,.022],az(.3,.6),az(.12,.2),{f:2,fin:az(.25,.42),a:.7});
+      if(g.tp&&f.tipo==='maia'){if(t>3&&t<g.tp&&n(.9))this.petalo(f.x+az(-.3,.3),az(.2,1.7),1,1.2)}else if(g.tp&&t>3&&t<g.tp-4)for(let i=n(4);i--;)this.humo.emite(f.x+az(-.3,.3),az(.05,1.7),az(-.1,.4),az(-.3,.3),az(.2,.8),0,[.022,.03,.022],az(.3,.6),az(.12,.2),{f:2,fin:az(.25,.42),a:.7});
       if(g.id==='colmillo'&&t>5&&t<24)for(let i=n(4);i--;)this.llama(f.x+c*az(.2,.8),f.y+az(.6,2.3),c*az(-.3,.6),az(0,1.2),1.1);
       if(g.id==='paso'&&t>2&&t<18)for(let i=n(4);i--;)this.llama(f.x-c*az(-.1,.5),az(.05,1.4),-c*az(0,1.5),az(.1,.8),.9);
       if(g.id==='ola'&&t>8&&t<20)for(let i=n(3);i--;)this.llama(f.x+c*az(.4,1.2),az(.1,1.2),c*az(.3,2),az(.2,1.4));
@@ -237,11 +246,12 @@ class Efectos{
           else if(f.tipo==='vaelen'){this.aro(f.x+c*1.6,8,COL.runa,.7);this.glifos(f.x+c*1,1.3,12,1.5,COL.runa2,3.4);for(let i=0;i<3;i++)this.suelo(f.x+c*(1+i*1.35),0,1.25,texSello,[2.4,1.2,5],[.12,.05,.3],2.2);if(this.ll)this.ll.placa(23,f.x+c*1.9,0,4.6,COL.runa.map(v=>v*.42),2.3,{piso:true,z:.1,crece:.12,giro:c*.5});this.estalla&&this.estalla(f,COL.runa)}
           else if(f.tipo==='astrid'){this.sombra(f.x);this.aro(f.x,7,COL.veneno,.7);if(this.ll)this.ll.placa(15,f.x,1.05,2.6,COL.veneno.map(v=>v*.28),.6,{z:-.1,op:.35,crece:-.6,giro:c*9});this.miasma(f.x+c*.6,.6,16,1.3);this.estalla&&this.estalla(f,COL.veneno)}
           else if(f.tipo==='voto'){f.fxK=0;this.aro(f.x+c*1,8,COL.fuego,.7);this.estalla&&this.estalla(f,COL.fuego)}
-          else if(f.tipo==='lobo'||f.tipo==='lynk'||f.tipo==='isolde'||f.tipo==='paula'){const C=TONO[f.tipo],P=(n,x,y,t,k,v,o)=>this.ll.placa(n,x,y,t,C.map(q=>q*k),v,o);this.aro(f.x+c*1,8,C,.7);
-            if(this.ll){if(f.tipo==='lobo'){P(22,f.x+c*.8,0,4.2,.6,1.9,{piso:true,z:.1,crece:.1});P(16,f.x+c*.4,1.3,3.2,.4,.28,{z:-.1});this.arcos(f.x+c*.4,1.2,22,1.7,C,1,1)}
+          else if(f.tipo==='lobo'||f.tipo==='lynk'||f.tipo==='isolde'||f.tipo==='paula'||f.tipo==='maia'){const C=TONO[f.tipo],P=(n,x,y,t,k,v,o)=>this.ll.placa(n,x,y,t,C.map(q=>q*k),v,o);this.aro(f.x+c*1,8,C,.7);
+            if(this.ll){if(f.tipo==='lobo'||f.tipo==='maia'){P(22,f.x+c*.8,0,4.2,.6,1.9,{piso:true,z:.1,crece:.1});P(16,f.x+c*.4,1.3,3.2,.4,.28,{z:-.1});this.arcos(f.x+c*.4,1.2,22,1.7,C,1,1)}
               else if(f.tipo==='lynk'){P(12,f.x,1.35,3,.3,.75,{z:-.25,crece:.3,giro:c*1.6});P(18,f.x+c*.2,1.45,2.6,.28,.4,{gira:false,z:-.1})}
               else for(let i=0;i<3;i++)P(8,f.x+c*.3,1.5,2.2+i*1.1,.3,.6,{z:-.15,crece:.6,espera:i*.12})}
             if(f.tipo==='paula')this.astro(f.x+c*.3,1.1,12,.36,4.5);
+            if(f.tipo==='maia')this.petalo(f.x+c*.4,1.2,26,3.6);
             this.estalla&&this.estalla(f,C)}
           else{for(let i=0;i<14;i++){const u=i/14;this.cristal(f.x+c*(.75+u*2.9)+az(-.15,.15),i%2?az(.25,.7):az(-.75,-.3),az(.7,1.25)*(1.25-u*.45),u*.16,az(.7,1))}for(let i=0;i<4;i++)this.escarcha(f.x+c*(.3+i*1.05),1.5,5.5,az(-.2,.2));this.aro(f.x,9,COL.hielo,.7);this.estalla&&this.estalla(f,COL.hielo)}}
         if(f.tipo==='kaelor'){if(t<12)for(let i=n(6);i--;){const a=az(0,6.3),r=az(.5,1.3);this.luz.emite(f.x+Math.cos(a)*r,f.y+1.6+Math.sin(a)*r,az(-.3,.4),-Math.cos(a)*2.5,-Math.sin(a)*2.5+.6,0,COL.fuego,.35,.02,{e:.03})}
@@ -250,7 +260,7 @@ class Efectos{
           else if(t<44){const k=g.golpesEn.filter(v=>t>=v-1).length;if(k>(f.fxCol&&f.fxCol[0]===f.fxN?f.fxCol[1]:0)){f.fxCol=[f.fxN,k];this.columna(f.x+c*(.55+k*.95),1.15+k*.14)}}else f.fxN=(f.fxN||0)+1}
         else if(f.tipo==='voto'){if(t<12)for(let i=n(7);i--;){const a=az(0,6.3),r=az(.6,1.9);this.luz.emite(f.x+Math.cos(a)*r,1.7+Math.sin(a)*r,az(-.3,.4),-Math.cos(a)*3,-Math.sin(a)*3,0,COL.fuego,.4,.022,{e:.04})}
           else{const k=g.golpesEn.filter(v=>t>=v).length;if(k>f.fxK){f.fxK=k;this.quema(f.x+c*(.4+k*.95),1+k*.2);esc.sacudir(.05+k*.025);esc.onda(f.x+c*k,.6,.7,.4)}if(t<44)for(let i=n(9);i--;)this.llama(f.x+c*az(-.6,.6+k*1.2),az(0,.3),c*az(-.5,1),az(1.2,4.4),1.6)}}
-        else if(f.tipo==='lobo'||f.tipo==='lynk'||f.tipo==='isolde'||f.tipo==='paula'){const C=TONO[f.tipo];if(t<12)for(let i=n(6);i--;){const a=az(0,6.3),r=az(.5,1.6);this.luz.emite(f.x+Math.cos(a)*r,f.y+1.5+Math.sin(a)*r,az(-.3,.4),-Math.cos(a)*3,-Math.sin(a)*3,0,C,.38,.018,{e:.05})}else if(t<g.st+g.ac)for(let i=n(3);i--;)this.luz.emite(f.x+c*az(.2,1.8),f.y+az(.3,2),az(-.1,.5),c*az(.5,4),az(-.6,1.6),0,C,az(.2,.5),az(.01,.02),{f:2,e:.05})}
+        else if(f.tipo==='lobo'||f.tipo==='lynk'||f.tipo==='isolde'||f.tipo==='paula'||f.tipo==='maia'){const C=TONO[f.tipo];if(t<12)for(let i=n(6);i--;){const a=az(0,6.3),r=az(.5,1.6);this.luz.emite(f.x+Math.cos(a)*r,f.y+1.5+Math.sin(a)*r,az(-.3,.4),-Math.cos(a)*3,-Math.sin(a)*3,0,C,.38,.018,{e:.05})}else if(t<g.st+g.ac)for(let i=n(3);i--;)this.luz.emite(f.x+c*az(.2,1.8),f.y+az(.3,2),az(-.1,.5),c*az(.5,4),az(-.6,1.6),0,C,az(.2,.5),az(.01,.02),{f:2,e:.05})}
         else if(f.tipo==='astrid'){if(t<12)for(let i=n(4);i--;)this.miasma(f.x+az(-.7,.7),az(.1,1.8),1,.9)}
         else if(t<12)for(let i=n(5);i--;){const a=az(0,6.3),r=az(.6,1.8);this.luz.emite(f.x+Math.cos(a)*r,1.6+Math.sin(a)*r,az(-.3,.4),-Math.cos(a)*3,-Math.sin(a)*3,0,COL.hielo,.4,.018,{e:.04})}
         else if(t<30)for(let i=n(10);i--;){const a=az(-.5,.9);this.luz.emite(f.x+c*az(.1,.6),1.7,az(-.3,.4),c*Math.cos(a)*az(3,8),Math.sin(a)*4-1,az(-1,1),Math.random()<.5?COL.hielo:COL.hielo2,az(.3,.6),az(.015,.04),{f:1,e:.05})}
@@ -258,12 +268,14 @@ class Efectos{
     this.ola.intensity=0;for(const o of this.tiros)for(const k in o)o[k].visible=false;this.nubes.forEach(l=>l.intensity*=Math.exp(-dt*6));
     for(const p of sim.proy){const c=p.cara,q=this.tiros[p.de][p.tipo],s=p.g.proy;
       if(p.ex)for(let i=n(2.2);i--;)this.luz.emite(p.x+az(-.3,.3),(p.tipo==='sello'?.3:p.y||.7)+az(-.4,.4),az(0,.4),-c*az(.3,2),az(-.2,1),0,COL.oro,az(.2,.5),az(.01,.022),{e:.05});
-      if(q){q.visible=true;q.position.x=p.x;if(p.tipo!=='sello')q.position.y=p.y;if(p.tipo!=='bala'){this.ola.color.set(p.tipo==='frasco'?0x7dff4a:p.tipo==='disco'||p.tipo==='flecha'?0xffb84a:p.tipo==='lucero'?0xff6fc0:0x9a78ff);this.ola.position.set(p.x,p.tipo==='sello'?.5:p.y,.7);this.ola.intensity=p.tipo==='sello'?3+p.t/s.mecha*5:5}}
+      if(q){q.visible=true;q.position.x=p.x;if(p.tipo!=='sello')q.position.y=p.y;if(p.tipo!=='bala'){this.ola.color.set(p.tipo==='frasco'?0x7dff4a:p.tipo==='disco'||p.tipo==='flecha'?0xffb84a:p.tipo==='lucero'?0xff6fc0:p.tipo==='rayo'?0xff3348:0x9a78ff);this.ola.position.set(p.x,p.tipo==='sello'?.5:p.y,.7);this.ola.intensity=p.tipo==='sello'?3+p.t/s.mecha*5:5}}
       if(p.tipo==='glifo'){const u=q.userData,k=(p.pot?1.55:1)*Math.min(1,.4+p.t/10);q.scale.setScalar(k);u.aro.rotation.z=-c*p.t*.11;u.L.material.map=RUNAS[(p.t/14|0)%6];u.L.scale.setScalar(.6+.05*Math.sin(p.t*.4));
         for(let i=n(p.pot?3:1.6);i--;)this.luz.emite(p.x-c*az(0,.3),p.y+az(-.35,.35)*k,az(-.1,.3),-c*az(.2,1.4),az(-.3,.5),0,COL.runa,az(.25,.6),az(.01,.024),{f:1});for(let i=n(1);i--;)this.humo.emite(p.x-c*.2,p.y+az(-.3,.3),az(-.2,.1),-c*az(.1,.8),az(-.2,.4),0,COL.tinta,az(.3,.7),az(.08,.14),{f:1,fin:.24,a:.5});continue}
       if(p.tipo==='disco'){const k=(p.pot?1.5:1)*Math.min(1,.4+p.t/8);q.scale.set(k*.62,k,k);q.userData.a.rotation.z=-c*p.t*.16;for(let i=n(p.pot?3.5:2);i--;)this.luz.emite(p.x-c*az(0,.3),p.y+az(-.45,.45)*k,az(-.1,.3),-c*az(.3,1.8),az(-.3,.5),0,COL.oro,az(.2,.5),az(.008,.02),{f:1});continue}
       if(p.tipo==='lucero'){const k=(p.pot?1.6:1)*Math.min(1,.4+p.t/8);q.scale.setScalar(k*(1+.07*Math.sin(p.t*.35)));q.userData.a.rotation.z=q.userData.b.rotation.z=-c*p.t*.15;
         for(let i=n(p.pot?4:2.4);i--;)this.luz.emite(p.x-c*az(.1,.4),p.y+az(-.35,.35)*k,az(-.1,.3),-c*az(.3,1.8),az(-.4,.6),0,Math.random()<.7?COL.rosa:COL.rosa2,az(.3,.7),az(.009,.024),{f:1.2});if(n(.16))this.astro(p.x-c*.25,p.y+az(-.25,.25)*k,1,.2);continue}
+      if(p.tipo==='rayo'){const k=(p.pot?1.6:1)*Math.min(1,.4+p.t/8);q.scale.set(c*k*(1+.06*Math.sin(p.t*1.3)),k,k);
+        for(let i=n(p.pot?4:2.4);i--;)this.luz.emite(p.x-c*az(0,.4),p.y+az(-.5,.5)*k,az(-.1,.3),-c*az(.5,3),az(-.3,.3),0,COL.trueno,az(.15,.4),az(.008,.02),{e:.08});for(let i=n(.3);i--;)this.arcos(p.x-c*.1,p.y,1,.9*k,COL.trueno,.3,.4);if(n(.12))this.petalo(p.x-c*.3,p.y+az(-.3,.3),1,.8);continue}
       if(p.tipo==='flecha'){const k=p.pot?1.5:1;q.rotation.y=c<0?Math.PI:0;q.scale.set(k,k*1.15,k*1.15);for(let i=n(p.pot?5:3);i--;)this.luz.emite(p.x-c*az(.2,1),p.y+az(-.05,.05)*k,az(-.06,.06),-c*az(.2,1.4),az(-.35,.35),0,Math.random()<.7?COL.oro:COL.blanco,az(.15,.45),az(.006,.016),{f:2});continue}
       if(p.tipo==='toque'){const k=p.pot?1.5:1;this.ola.color.set(0xff9dbc);this.ola.position.set(p.x,.5,.7);this.ola.intensity=5; // el tañido corre por el suelo en anillos
         if((p.t/7|0)!==((p.t-dt*60)/7|0)||p.t<2)this.destello(p.x,.42,1.25*k,COL.pena.map(v=>v*.4),.3,texAro);
@@ -286,6 +298,7 @@ class Efectos{
     for(const d of this.crist)if(d.v>0){if(d.r>0){d.r-=dt;continue}d.v-=dt;const u=1-d.v/d.t,k=Math.min(1,u*7),s=k*(1+.18*Math.sin(k*3.14));d.m.scale.set(d.h*(.6+.4*k),d.h*s,d.h*(.6+.4*k));d.m.visible=d.v>0;if(d.v<=0)this.esquirlas(d.m.position.x,d.h*.5,9)}
     for(const a of this.aros)if(a.v>0){a.v-=dt;const u=Math.max(0,a.v/a.t);a.m.scale.setScalar(a.k*(1-u*u*.9));a.m.material.opacity=u;a.m.visible=a.v>0}
     for(const d of this.letras)if(d.v>0){d.v-=dt;const u=Math.max(0,d.v/d.t),f=Math.exp(-dt*1.8);d.vx*=f;d.vy*=f;d.m.position.x+=d.vx*dt;d.m.position.y+=d.vy*dt;d.m.rotation.z+=d.w*dt*.4;d.m.scale.setScalar(d.k*Math.min(1,(1-u)*7+.3)*(.7+.3*u));d.m.material.opacity=Math.min(1,u*1.8);d.m.visible=d.v>0}
+    for(const d of this.hojas)if(d.v>0){d.v-=dt;const f=Math.exp(-dt*2.4);d.fa+=dt*d.o;d.vx*=f;d.vy=d.vy*f-dt*1.5;d.m.position.x+=(d.vx+Math.sin(d.fa*.6)*.35)*dt;d.m.position.y=Math.max(.03,d.m.position.y+d.vy*dt);d.m.rotation.z+=d.w*dt;d.m.scale.set(d.k,d.k*(.25+.75*Math.abs(Math.cos(d.fa))),1);d.m.material.opacity=Math.min(1,d.v*3);d.m.visible=d.v>0}
     for(const d of this.astros)if(d.v>0){d.v-=dt;const u=Math.max(0,d.v/d.t),f=Math.exp(-dt*2.2);d.vx*=f;d.vy*=f;d.m.position.x+=d.vx*dt;d.m.position.y+=d.vy*dt;d.m.rotation.z+=d.w*dt;d.m.scale.setScalar(d.k*Math.min(1,(1-u)*8+.3)*(.35+.65*u));d.m.material.opacity=Math.min(1,u*2);d.m.visible=d.v>0}
     for(const d of this.cols)if(d.v>0){d.v-=dt;const u=Math.max(0,d.v/d.t),k=Math.min(1,(1-u)*6);d.m.scale.set(d.k*(.35+.65*Math.sqrt(u)),d.k*2.7*k,d.k*(.35+.65*Math.sqrt(u)));d.m.rotation.y+=dt*7;d.a.material.opacity=u*.26;d.b.material.opacity=u*u*.3;d.m.visible=d.v>0}
     for(const d of this.trazas)if(d.v>0){d.v-=dt;d.m.material.opacity=Math.max(0,d.v/d.t);d.m.visible=d.v>0}

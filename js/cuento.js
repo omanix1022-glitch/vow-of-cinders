@@ -3,50 +3,55 @@
 // Cada capítulo: [rival, lo que se lee antes, lo que se lee al ganar]
 const CAPITULOS={
   kaelor:[
-    ['vornak','The ice broke on the night the kingdom burned. Something walked out of it, and it has followed his fire ever since.','The beast was only cold. The chains on its wrists carry the crest of Kaelor’s own order.'],
-    ['vaelen','The words were changed. Whoever first wrote them will know by whom.','Vaelen never touched the page. But the false line smells of medicine and gunpowder.'],
-    ['astrid','A doctor in a dead city, with old ink on her gloves.','“Yes,” she said. “It was me.”'],
-    ['voto','He has the name now, and the fire has not gone out. It has climbed down from the altar, and it stands taller than any knight.']],
+    ['vornak','The ice broke on the night the kingdom burned, and a beast came out of it. It has been following Kaelor’s fire since.','The beast has chains on its wrists, stamped with the crest of Kaelor’s own order. Nobody ever told him about this.'],
+    ['vaelen','If the words were changed, the scribe who wrote them should be able to tell who did it.','Vaelen never touched the page, but knows which line is false. The paper smells of medicine and gunpowder there.'],
+    ['astrid','There is one doctor left in the dead city. She has old ink on her gloves.','“Yes, it was me,” she said. “I was trying to cure them.”'],
+    ['voto','He knows who did it now, and the fire is still burning. When he gets back to the cathedral it has climbed off the altar. It is much taller than he is.']],
   vornak:[
-    ['astrid','She smells of the old sickness, the one that slept beside him under the ice.','The fever in her blood is as old as his chains. She lowered the gun and let him pass.'],
-    ['vaelen','The hand that wrote his chains is still alive. It lives in the dark, among books.','“I wrote the chains,” said Vaelen. “I never saw who wore them.”'],
-    ['kaelor','One warm thing is left in the world. It wears a crown of swords, and it is not running away.','The knight fell, and still the fire burned. It had never belonged to him.'],
-    ['voto','Something moves behind the altar. For the first time in three hundred years, Vornak has to look up.']],
+    ['astrid','She smells of the sickness. It was frozen into the ice next to him for three hundred years, so he knows it well.','When she saw the chains on his wrists she worked out where the fever had come from. She lowered the gun and let him pass.'],
+    ['vaelen','The scribe who wrote the order for his chains is still alive, in an archive with no windows.','“I wrote the chains,” said Vaelen. “I never saw who wore them.”'],
+    ['kaelor','Vornak has followed the smell of smoke to a knight with a crown of swords. The knight has seen him and is not running.','The knight went down, and Vornak could still smell the fire. It was coming from the cathedral.'],
+    ['voto','There is somebody behind the altar, and Vornak has to look up to see its face. That has never happened to him before.']],
   vaelen:[
-    ['kaelor','Twelve knights were the price. The last of them is still paying it.','The knight asked who had changed the vow. For once, the scribe had no answer.'],
-    ['vornak','A guardian beneath the ice. When Vaelen wrote it, it was only a line of ink.','It was never a line of ink. It had a heart, frozen and still beating.'],
-    ['astrid','The false line was copied beautifully. A steady hand would have been easier to hate.','Her hands shook as she reloaded. The letters had shaken in the same way.'],
-    ['voto','Vaelen gave it words. Three centuries of fire gave it hands.']],
+    ['kaelor','The vow cost twelve knights at a time. One of them is still alive, and still paying for it.','The knight asked who had changed the vow. Vaelen had been hoping that he would know.'],
+    ['vornak','The vow needed a guardian under the ice. Vaelen wrote that part in an afternoon, and never asked who it would be.','Vaelen put a hand on the beast’s chest. The heart was frozen solid, and it was beating.'],
+    ['astrid','The false line is a very good copy. It took Vaelen a whole night to notice that the letters shake.','Her hands shook while she reloaded, and Vaelen knew whose letters they were.'],
+    ['voto','Vaelen wrote the vow as a page of instructions. It has arms and legs now, and it is still following them.']],
   astrid:[
-    ['vornak','The first bullet is for the beast. The plague slept in the same ice that held him.','He looked at her as if he knew the fever by name.'],
-    ['kaelor','The second is for the knight. He is looking for someone, and she knows who.','He asked her who had changed the vow. She told him to save his strength.'],
-    ['vaelen','The last is for the scribe, the only one who could recognize the hand.','“It is a good copy,” said Vaelen. “I would have let you sign it.”'],
-    ['voto','Three bullets spent, and the fire still burns. Now it is breathing.']],
+    ['vornak','The first bullet is for the beast. The sickness came out of the same ice that he did.','The bullet did not kill him. He sniffed at her, recognized the fever, and walked back into the trees.'],
+    ['kaelor','The second bullet is for the knight. He is looking for the person who changed the vow, and she would rather find him first.','He asked her if she knew who had changed the vow. She told him to lie still and save his strength.'],
+    ['vaelen','The third bullet is for the scribe, the only person who could recognize the forgery.','“It is a good copy,” said Vaelen. “If you had knocked, I would have helped you with it.”'],
+    ['voto','She is out of bullets and the fire is still burning. When she gets close enough, she can hear it breathe.']],
   lobo:[
-    ['kaelor','The crest on his armor is the crest of the men who took the keeper. But he smells of smoke, and not of ice.','“Nobody told us what was under the ice,” said the knight. A wolf can smell a lie. There was none.'],
-    ['vaelen','Before anyone forged the chains, somebody wrote them. Old ink has a scent too.','“I wrote them,” said Vaelen, “and they are broken. Why are you still hunting?”'],
-    ['vornak','He knows the scent. He does not know the face, and the beast does not know him.','The beast stopped, and held out one hand, low to the ground. He used to call the pack that way.'],
-    ['voto','The chains are broken, but the words that made them are still burning. The last time, the pack came too late.']],
+    ['kaelor','The crest on his armor is the one the knights wore when they took Vornak. He is the first of them that Fenric has met in three hundred years.','“They never told us what was under the ice,” said the knight. Fenric can smell a lie, and this was the truth.'],
+    ['vaelen','Somebody had to write the order for the chains. Fenric has followed the smell of the ink to an archive.','“I wrote them,” said Vaelen, “but they broke when the kingdom burned. He went home. Have you looked in the forest?”'],
+    ['vornak','The scent is right. The face is wrong, because hunger has changed it, and the beast does not recognize him either.','The beast stopped fighting and held one hand out, low to the ground. Vornak used to call the pack like that.'],
+    ['voto','The chains are broken, but the vow that ordered them is still burning. As long as it burns, somebody could make new ones.']],
   lynk:[
-    ['vornak','From the wall he counted everything that moved. The year the kingdom burned, one shape came down out of the ice, and it gave no watchword.','It was never trying to get in. It was only going home.'],
-    ['astrid','She knows how the fire started. She has stopped telling people that she does not.','“Nobody is coming,” she said. “I saw to that. But one of the twelve is still walking.”'],
-    ['kaelor','His orders bore a crest: twelve swords around a flame. The last man who wears it is standing in the road.','“The gate at dawn,” said the knight. He had gone very still. “That was my watch. I was your relief.”'],
-    ['voto','The knight cannot take the watch while the fire still holds him. So the last night of it will be spent here, in front of an altar.']],
+    ['vornak','From the wall, Lynk wrote down everything that passed. In the year of the fire, a large animal came down off the ice and did not give the watchword.','It had been on its way home, and the gate was on the road. Lynk crossed it off his list.'],
+    ['astrid','People on the road say that this doctor knows how the fire started.','“I started it,” she said. “I am sorry about your relief. But one of the twelve is still walking around, if you want to ask him.”'],
+    ['kaelor','His orders are stamped with twelve swords around a flame. The man standing in the road has the same crest on his chest.','“The gate at dawn,” said the knight, and it took him a while to go on. “That was my watch. I was your relief.”'],
+    ['voto','Kaelor cannot take the watch while the fire still holds him to the vow. Lynk has waited seven years for him, so he goes to put it out himself.']],
   isolde:[
-    ['lynk','Every dawn for seven winters she heard one bell answer hers from far away. She took it for an echo.','“I thought you were the echo,” said the sentry. “I never saw twelve knights. I only saw eleven graves, from the wall.”'],
-    ['vornak','He lay under the cathedral for three hundred years. Nobody has listened to those bells for longer.','He struck the ice eleven times, slowly. Then he pointed at the smoke, where something was still walking.'],
-    ['kaelor','The twelfth knight is standing in the ashes with a crown of swords on his head. It is not a face she knows.','“I buried eleven,” said the knight. “I can take you to him.” He touched one of the swords in his crown. “This one was his.”'],
-    ['voto','Kaelor cannot leave the ashes while the fire holds him. And there is one thing left in that cathedral that her bell has never rung for.']],
+    ['lynk','Every morning for seven years she has heard a bell from the mountains at dawn. She rings hers back at it.','“I thought you were an echo,” said the sentry. He can see the hill from his wall, and he has counted the graves. There are eleven.'],
+    ['vornak','Vornak was chained close to the cathedral for three hundred years, and he heard every bell she rang. He may know which knight is missing.','He knocked on the ice eleven times and stopped. Then he pointed to the smoke over the ruins.'],
+    ['kaelor','The twelfth knight is standing in the ashes with a crown of swords on his head. He is not her husband.','“I buried the others,” said the knight. “I can show you where he is.” He touched one of the swords in his crown. “This one was his.”'],
+    ['voto','Kaelor has promised to take her to the grave, but he cannot leave the cathedral while the fire holds him. She picks up the bell and goes in.']],
   paula:[
-    ['lynk','Nobody goes through the gate without the watchword. She is almost sure it was something about stars.','“A cart came through here that night,” said the sentry. “There was a hammer on it, and a very small pair of boots.” He held the gate open.'],
-    ['isolde','Somebody is ringing a bell in the storm. It is the wrong bell for a feast, but it is almost music.','“My husband used to come home limping,” said Isolde. “I asked him who had done it. He said it was a lady, and that he would not give her name.”'],
-    ['kaelor','He is not as tall as she remembers, and he is on fire. But he still keeps his left foot back, where she cannot reach it.','“Crusher of Toes,” said the knight, and for a moment the crown looked lighter. “I have not forgotten. But I cannot dance while I am burning.”'],
-    ['voto','Then the fire will have to stop. It is the biggest thing she has ever seen, and it has very big feet.']],
+    ['lynk','Nobody gets through the gate without the watchword. Paula heard it once, when she was little. She thinks it was about stars.','“A cart came through that night,” said the sentry. “There was a hammer on it, and a girl in very small boots.” He opened the gate for her.'],
+    ['isolde','Someone is ringing a bell in the storm. It is much too slow, but Paula can dance to it.','“My husband used to come home limping,” said Isolde. “He told me that a lady had stepped on him, and that he had promised not to say who.”'],
+    ['kaelor','He is shorter than she remembers, and he is on fire. He keeps his left foot well back, out of her reach.','“Crusher of Toes,” said the knight. “I remember the dance. But I would burn you.”'],
+    ['voto','So the fire has to go out first. It is the biggest thing she has ever seen. She takes a look at its feet.']],
+  maia:[
+    ['paula','The smith at the forge is very small, and she knows her steel. Maia puts her teacher’s sword on the anvil and waits.','“My father fixed this one,” said Paula. “A lady paid him with a branch of pink flowers. She asked which way the thunder went.” She pointed at the ice.'],
+    ['vornak','There is a rumble under the ice, and Maia starts to count. It is too regular for thunder. Somebody is breathing down there.','“She stood on my ice and beat a drum,” said the guardian. “It sounded like spring. Then the bells rang, and she ran toward the fire.”'],
+    ['kaelor','The road ends at a burned gate. The knight on guard looks at her two swords for a while, and lowers his own.','“She was not one of us,” said Kaelor. “She held this door open until the last child was out. I put her sword there myself.”'],
+    ['voto','Lightning strikes inside the cathedral, and the thunder comes at the same moment. It has been shut in there with the fire for seven years.']],
   voto:[
-    ['astrid','One line in it burns the wrong way. The hand that wrote it smells of medicine, and it has not stopped shaking.','“I asked you to burn the sickness,” said Astrid. “You did. You did exactly what I asked.”'],
-    ['vornak','Every word of it was written to keep one thing outside the walls. Now the winter has antlers, and it is standing at the door.','The winter was not angry. It was only tired, and it looked at the fire the way one prisoner looks at another.'],
-    ['kaelor','Twelve by twelve, they promised to stand in front of the flame. One of them is still standing.','“I kept my word,” said the knight. “So did you. Look at what we kept.”'],
-    ['vaelen','Behind the last door sits the hand that wrote it. There is one page left on the table, and nothing on it.']],
+    ['astrid','Somebody else wrote one line of the page. The ink smells of medicine, and the vow has followed the smell to her city.','“I told you to burn the sickness,” said Astrid. “You did what I wrote. I wrote it badly.”'],
+    ['vornak','The vow was written to keep the winter outside the walls. The winter has antlers, and it is standing at the door.','Vornak sat down in the snow. He held up his wrists, so that the vow could see what the chains had done.'],
+    ['kaelor','Twelve knights at a time promised to stand in front of the fire. This one is still doing it.','“I kept my promise,” said the knight. “You kept yours. Everyone we made them for is dead.”'],
+    ['vaelen','Behind the last door is the scribe who wrote the vow, sitting at a table with one empty page.']],
 };
 // Qué tan duro pelea el rival en cada capítulo: 0 fácil, 1 normal, 2 difícil. El último piensa menos porque ya pega y aguanta más
 const SUBIDA={facil:[0,.2,.4,.05],normal:[.35,.7,1,.6],dificil:[1.2,1.5,1.8,1.35]};
@@ -91,14 +96,14 @@ const Cuento={
 
   fin(g){
     const t=this.tipo,n=this.n;
-    if(g)return abrir('fin',{titulo:'You have fallen',sub:t==='voto'?'A vow cannot be killed. Get up.':n===3?'The vow remembers every word. Get up.':'The vow is not done with you.',clase:'bajo cap',items:[['Try Again',pelea],['Difficulty: '+NIVELES[J.nivel].nombre,()=>{otroNivel();this.fin(g);marcar(1,true)}],['Quit to title',titulo]]});
+    if(g)return abrir('fin',{titulo:'You have fallen',sub:n===3&&t!=='voto'?'The vow is still burning. Get up and try again.':'Get up and try again.',clase:'bajo cap',items:[['Try Again',pelea],['Difficulty: '+NIVELES[J.nivel].nombre,()=>{otroNivel();this.fin(g);marcar(1,true)}],['Quit to title',titulo]]});
     if(n===3){this.guarda(0,true);return Relato.ver(this.video(t)+'_fin',{musica:'final',al:()=>this.final()})}
     this.guarda(n+1);
     abrir('fin',{titulo:DATOS[this.rival].nombre+' has fallen',sub:CAPITULOS[t][n][2],clase:'bajo cap',items:[['Continue',()=>n===2&&t!=='voto'?Relato.ver('voto',{quien:t,musica:'final',al:()=>this.capitulo(3)}):this.capitulo(n+1)],['Quit to title',titulo]]});
   },
   final(){
     this.sale();const t=this.tipo,faltan=CUENTAN.filter(q=>!this.de(q).fin),sig=faltan[0];J.arena=CASA[t];vitrina(t,sig||HEROES.find(q=>q!==t));cortina();
-    abrir('finhistoria',{titulo:'The End',sub:sig?`${DATOS[t].nombre}’s story is told. ${faltan.length===1?'One more remains.':'Others remain.'}`:'Every story is told. The vow is at rest.',clase:'bajo cap',atras:titulo,
+    abrir('finhistoria',{titulo:'The End',sub:sig?`${DATOS[t].nombre}’s story is finished. ${faltan.length} left to play.`:'You have finished every story. Thank you for playing.',clase:'bajo cap',atras:titulo,
       items:[...(sig?[['Next Story: '+DATOS[sig].nombre,()=>this.elige(sig)]]:[]),['Credits',()=>creditos(()=>this.final())],['Quit to title',titulo]]});
   },
 };
