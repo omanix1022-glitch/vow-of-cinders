@@ -55,6 +55,8 @@ def karate(ruta):
     for s,L in(('R','Right'),('L','Left')):
         d[L]=dict(H=g(s+'FEP'),K=g(s+'FEO'),A=g(s+'TIO'),pie0=np.stack([ej(s+'FO','L'),ej(s+'FO','A'),-ej(s+'FO','P')],-1),polo=ej(s+'FE','A'),S=g(s+'CLO'),E=g(s+'HUO'),W=g(s+'RAO'))
     return d
+def delante(p,z): # una rodilla no apunta hacia atrás de la cadera: si la captura lo dice (pierna casi recta), se le da la vuelta. De ella sale también el giro del pie
+    d=(p*z).sum(-1,keepdims=True);return un(np.where(d<0,p-2*d*z,p)+z*np.clip(.3-np.abs(d),0,1)*(d<0))
 def bvh(ruta):
     T=open(ruta,encoding='latin1').read().split();i=0;J=[];pila=[]
     while T[i]!='MOTION':
@@ -83,7 +85,7 @@ def bvh(ruta):
     d=dict(fps=1/dt,pel=pel,tor=tor,cabR=w('Head'))
     for L in('Right','Left'):
         H,K,A=x(L+'UpLeg'),x(L+'Leg'),x(L+'Foot');b=K-(H+A)/2;lk=np.linalg.norm(b,axis=1,keepdims=True)/np.linalg.norm(H-A,axis=1,keepdims=True);u=np.clip(lk*12,0,1)
-        d[L]=dict(H=H,K=K,A=A,pieR=w(L+'Foot'),polo=un(un(b)*u+pel[...,2]*(1-u)),S=x(L+'Arm'),E=x(L+'ForeArm'),W=x(L+'Hand'))
+        d[L]=dict(H=H,K=K,A=A,pieR=w(L+'Foot'),polo=delante(un(un(b)*u+pel[...,2]*(1-u)),pel[...,2]),S=x(L+'Arm'),E=x(L+'ForeArm'),W=x(L+'Hand'))
     return d
 def espejo(c): # la captura vista en un espejo: lo que hacía la izquierda lo hace la derecha
     m=np.array([-1.,1,1]);M=np.diag(m);d=dict(c)

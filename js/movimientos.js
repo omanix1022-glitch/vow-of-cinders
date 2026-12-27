@@ -194,6 +194,30 @@ lobo:{ // siempre con una espada en cada mano
     super:[{c:'f_equis',k:[[0,10],[4,16],[5,30],[9,44],[12,58],[15,70]],pausa:[16,30],hy:-.1,lp:.1},{desde:14,c:'f_patada',k:[[14,28.4],[18,54.4],[22,72.4]]},{desde:21,c:'f_giro',k:[[21,33.4],[23,47.4],[32,76.4]],hy:-.12,lp:.1},{desde:31,c:'f_sube',k:[[31,24.4],[36,48.4],[46,68.4],[68,138]],hy:-.1,lp:.1}],
   },
 },
+isolde:{ // la campana y su cadena: nada de puños ni patadas
+  estados:{
+    idle:{c:'i_idle',ciclo:1},crouch:{c:'i_rodilla',ciclo:1},adelante:{c:'i_anda',amp:1},atras:{c:'i_atras',amp:1},
+    prejump:{c:'i_salta',k:[[0,30],[4,60]]},air:{c:'i_aire',vuelo:[0,78],aire:1},land:{c:'i_salta',rec:[94,114]},
+    run:{c:'i_corre',amp:1},back:{c:'i_salta',k:[[0,58],[6,70],[14,90],[22,112]]},
+    block:{c:'i_tapa',rec:[0,34]},blockc:{c:'i_tapab',rec:[0,34]},
+    hit:{c:'i_sufre',rec:[6,26,60]},hitm:{c:'i_dobla',rec:[6,26,60]},hitc:{c:'i_dobla',rec:[6,26,60],piernas:'i_rodilla'},hit2:{c:'e_golpeI',rec:[6,26,84]},hitm2:{c:'e_golpeD',rec:[6,28,84]},
+    thrown:{c:'f_vuela',k:[[0,2],[10,20]]},launch:{c:'f_vuela',vuelo:[2,38],aire:.6},down:[{c:'f_vuela',k:[[0,38],[6,50.6]]},{desde:5,c:'u_vuela',k:[[5,28],[12,36],[22,50]]}],
+    getup:{c:'u_levanta',k:[[0,6],[10,42],[20,78]]},
+    win:{c:'i_despide',k:[[0,0],[170,170]]},
+  },
+  golpes:{
+    LP:{c:'i_toca',k:[[0,16],[5,43.2],[8,50],[18,100]]},cLP:{c:'i_toca',k:[[0,16],[5,43.2],[8,50],[19,100]],piernas:'i_rodilla'},
+    LK:{c:'i_pendulo',k:[[0,14],[7,44.4],[11,53],[23,110]]},cLK:{c:'i_pendulo',k:[[0,14],[6,44.4],[9,53],[20,110]],piernas:'i_rodilla'},
+    HP:{c:'i_lena',k:[[0,6],[10,46],[15,62.4],[19,72],[44,134]]},HK:{c:'i_martillo',k:[[0,20],[5,32],[14,64],[18,76],[40,104]]},
+    cHP:{c:'i_recoge',k:[[0,20],[10,61.2],[15,74],[39,160]]},cHK:{c:'i_friega',k:[[0,6],[13,50.4],[17,62],[44,108]]},
+    jL:{c:'i_tambor',k:[[0,14],[5,44.4],[14,60],[24,94]],aire:1},jH:{c:'i_dobla2',k:[[0,14],[9,60],[15,74],[24,116]],aire:1},
+    TH:{c:'i_empuja',k:[[0,14],[5,30],[10,40],[29,110]]},TH_g:{c:'i_empuja',k:[[0,20],[14,30],[24,46.8],[30,60],[46,112]]},
+    tiro:{c:'i_molino',k:[[0,14],[17,96],[25,112],[31,120],[60,204]]},ronda:[{c:'i_martillo',k:[[0,20],[5,32],[14,64],[34,136]]},{desde:34,c:'i_martillo',k:[[34,65],[54,136],[60,150],[81,154]]}],
+    campanada:{c:'i_vuelo',k:[[0,30],[6,74.4],[14,92],[20,110],[38,156]]},doblar:{c:'i_tanido',k:[[0,60],[14,118],[22,150],[30,158],[48,264]]},
+    cielo:{c:'i_invoca',k:[[0,6],[14,50],[28,84],[33,94],[53,210]]},
+    super:[{c:'i_invoca',k:[[0,20],[4,40],[5,84],[8,90]],pausa:[40,84]},{desde:7,c:'i_martillo',k:[[7,36],[12,64],[22,136]]},{desde:22,c:'i_martillo',k:[[22,65],[32,136],[38,150]]},{desde:38,c:'i_tanido',k:[[38,110],[50,150],[58,165],[86,264]]}],
+  },
+},
 lynk:{ // espada y escudo
   estados:{
     idle:{c:'s_cubre',ciclo:1},crouch:{c:'y_bajo',ciclo:1},adelante:{c:'s_anda',amp:1},atras:{c:'s_anda',amp:1},
@@ -238,6 +262,7 @@ for(const[t,foco,suelta,cae]of[
   ['voto',{c:'v_directo',k:[[0,142],[14,156],[62,166]]},{c:'v_directo',k:[[0,162],[9,178],[13,188],[18,194],[34,222]]},{c:'w_cede',k:[[0,2],[38,80],[56,106],[74,116]]}],
   ['lobo',{c:'u_pesado',k:[[0,6],[14,22],[62,26]]},{c:'u_pesado',k:[[0,25],[9,31],[13,42],[17,47],[34,60]]},{c:'f_muere',k:[[0,2],[20,22.4],[54,56],[72,144]]}],
   ['lynk',{c:'s_doble',k:[[0,8],[14,21],[62,26]]},{c:'s_doble',k:[[0,26],[9,31],[13,34],[20,42],[34,70]]},{c:'y_vence',k:[[0,2],[38,104],[56,130],[74,140]]}],
+  ['isolde',{c:'i_lena',k:[[0,6],[14,34],[62,44]]},{c:'i_lena',k:[[0,42],[9,62.4],[13,72],[34,134]]},{c:'i_cede',k:[[0,2],[20,60],[54,140],[72,200]]}],
 ]){
   const E=MOVER[t].estados,G=MOVER[t].golpes,s=[].concat(G.super).map(x=>({...x})),b=[].concat(G[DATOS[t].golpes.ultra.base]).map(x=>({...x}));
   E.foco=foco;G.foco=suelta;E.derrumbe=cae;E.dash={...E.run};

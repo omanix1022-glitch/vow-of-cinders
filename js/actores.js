@@ -255,6 +255,12 @@ class Actor{
     this.hielo.visible=hielo;if(hielo){this.hielo.position.set(x,0,0);this.hielo.scale.setScalar(Math.min(1,.4+f.t*.12))}
     this.rastro(f,t,dt,quieto);
   }
+  // La rodilla nunca se dobla al revés: si la captura duda (pierna casi recta), apunta hacia donde miran el pie y la cadera
+  rodilla(polo,T,fin,pie,cadera){
+    const eje=_v.subVectors(fin,T).normalize(),ca=_d.set(0,0,1).applyQuaternion(cadera),fr=_g.set(0,0,1).applyQuaternion(pie);fr.multiplyScalar(limita(fr.dot(ca)*1.5,0,1)).addScaledVector(ca,.6); // un pie que mira hacia atrás no manda
+    fr.addScaledVector(eje,-fr.dot(eje));polo.addScaledVector(eje,-polo.dot(eje)).normalize();if(fr.length()<.25)return polo;
+    const d=polo.dot(fr.normalize());if(d<.3)polo.addScaledVector(fr,(.3-d)*1.3).normalize();return polo;
+  }
   // Escribe la pose final en los huesos: inercia, pies en el piso, manos en el mango, telas
   montar(f,t,dt,mov,dy,y){
     const m=this.m,r=this.res,h=m.id,vk=this.vk,v=this.z.v,Q=n=>this.z.q[QI[n]],N=MOV3D.base.q,C=h.Hips;
@@ -270,9 +276,11 @@ class Actor{
     this.baja+=(Math.min(falta,.2)-this.baja)*Math.min(1,dt*30);C.p.y-=this.baja;
     for(const n of['Spine','Spine1','Spine2','Neck'])suma(m.sigue(h[n]));
     suma(m.sigue(h.Head)).premultiply(giro(r.hp.x,r.hd.x*.6,0,_q2));
+    // el cuello no da la vuelta: pasados 70°, la cabeza va volviendo con el pecho mientras el cuerpo gira
+    const pq=h.Spine2.q,tor=pq.angleTo(h.Head.q);if(tor>1.22){const cq=_q2.copy(pq).slerp(h.Head.q,1.22*(Math.PI-tor)/1.92/tor);h.Neck.q.copy(pq).slerp(cq,.5);m.sigue(h.Head).q.copy(cq)}
     if(m.jaw)m.sigue(m.jaw).q.multiply(giro(limita(v[JAW]*.5-.12,-.15,.55),0,0,_q));
     // brazos
-    const g=f.mv,atk=f.st==='atk'||f.st==='grab',dos=m.sword&&!m.sword2?limita(v[DOS],0,1):0,cierra=this.jefe?(f.st==='grab'||atk&&g.agarre?-.25:.62):this.mago?.22+(atk?-.12:0):vk?(atk&&g.tr==='R'?-.1:f.st==='grab'||atk&&g.agarre?.55:.2):Math.max(m.sword2||m.escudo?1.25:dos*1.25,atk&&/^c?LP$/.test(g.id)?1.1:.32);
+    const g=f.mv,atk=f.st==='atk'||f.st==='grab',dos=m.sword&&!m.sword2?limita(v[DOS],0,1):0,cierra=this.jefe?(f.st==='grab'||atk&&g.agarre?-.25:.62):this.mago?.22+(atk?-.12:0):vk?(atk&&g.tr==='R'?-.1:f.st==='grab'||atk&&g.agarre?.55:.2):Math.max(m.sword2||m.escudo||m.campana?1.25:dos*1.25,atk&&/^c?LP$/.test(g.id)?1.1:.32);
     this.puno.L+=(cierra-this.puno.L)*Math.min(1,dt*18);if(this.jefe)m.furia=f.furia||0;if(vk||this.mago||this.jefe)this.puno.R=this.puno.L;
     if(this.mago){m.nRunas=f.runas||0;m.magia+=((atk&&f.t<g.st+g.ac+4?g.esp?1:.6:0)-m.magia)*Math.min(1,dt*12)}if(m.canon)m.cargaV=(f.balas??3)/3;const pu=giro(lp,tw,ro),S=_s.fromArray(v,ESP).applyQuaternion(pu).normalize(),mango=_g;
     for(const s of[-1,1]){
@@ -291,7 +299,7 @@ class Actor{
     }
     // piernas
     for(const s of[-1,1]){
-      const{M,ft,fin,up,alza}=pies[s];m.sigue(M.T);const T=M.T.p,polo=_c.fromArray(v,ROD[s]).normalize(),kn=doblar(T,fin,M.P1,M.P2,polo,V(0,0,0)),n=_b.clone().cross(_a),df=fin.clone().sub(kn);if(n.x<0&&de>.5)n.negate();
+      const{M,ft,fin,up,alza}=pies[s];m.sigue(M.T);const T=M.T.p,polo=this.rodilla(_c.fromArray(v,ROD[s]).normalize(),T,fin,Q(M.A.n),Q('Hips')),kn=doblar(T,fin,M.P1,M.P2,polo,V(0,0,0)),n=_b.clone().cross(_a),df=fin.clone().sub(kn);if(n.x<0&&de>.5)n.negate();
       M.T.q.copy(marco(_d.subVectors(kn,T),n,_q)).multiply(M.t);M.N.p.copy(kn);M.N.q.copy(marco(df,n,_q)).multiply(M.s);M.A.p.copy(fin);
       if(vk){ft.copy(fin).addScaledVector(up,-M.P3);const q=_d.subVectors(ft,fin).normalize();M.A.q.copy(marco(q,n,_q)).multiply(M.c);M.X.p.copy(ft);giro(-Math.atan2(q.z,-q.y)*alza*.8,s*.1,0,M.X.q)}
       else{M.A.q.copy(Q(M.A.n));m.sigue(M.X);M.X.q.copy(Q(M.X.n))}
@@ -318,6 +326,7 @@ class Actor{
       const n=f.egida||0,lleno=n>=3||f.pot&&atk;this.calorV+=((lleno?1:n*.24)-this.calorV)*Math.min(1,dt*6);const x=this.calorV,l=.5+.5*Math.sin(this.t*(lleno?7:2.2));
       m.disco.emissiveIntensity=.45+l*.15+x*3.2;m.gema.emissiveIntensity=.8+l*.3+(lleno?2.4:0);m.brilloE.material.opacity=x*(.3+.1*l);
     }
+    if(m.campana)m.campana.paso(this,f,t,dt,mov,dy,y);
     m.sube();
   }
   // La segunda espada de Fenric, en la mano izquierda. Las runas de las dos se encienden con cada golpe fuerte

@@ -6,7 +6,7 @@ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),cargas=[],filas=[0,0,
 function textura(src,srgb){const t=new THREE.Texture(),i=new Image();i.src=src;t.image=i;t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;cargas.push(filas[cargas.length%4]=filas[cargas.length%4].then(()=>i.decode()).catch(()=>i.complete||new Promise(r=>{i.onload=i.onerror=r})).then(()=>{t.needsUpdate=true}));return t}
 const PIEZA={};
 for(const[n,d]of Object.entries(MODELOS3D)){
-  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65,lobo:2.4,filo1:1.28,filo2:1.28,lynk:2,tajo:1.2,egida:.78}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
+  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65,lobo:2.4,filo1:1.28,filo2:1.28,lynk:2,tajo:1.2,egida:.78,isolde:1.95,campana:.88}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
   for(let i=0;i<p.length;i++)P[i]=(d.min[i%3]+p[i]/65535*d.tam[i%3])*esc;for(let i=0;i<u.length;i++)U[i]=d.umin[i%2]+u[i]/65535*d.utam[i%2];
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(bytes(d.N).buffer),3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
   const I=bytes(d.I);g.setIndex(new THREE.BufferAttribute(d.n<65536?new Uint16Array(I.buffer):new Uint32Array(I.buffer),1));
@@ -25,7 +25,7 @@ const letra=(n,color,tam,op=1)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(
 
 // Pule solo el metal: tela, piel y hueso se quedan mates. El desgaste del mapa se estira para que el acero limpio y el sucio se distingan
 function pulir(s){s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n{float mt=smoothstep(.3,.75,metalnessFactor);roughnessFactor=mix(roughnessFactor,clamp((roughnessFactor-.17)*.95,.25,1.),mt);diffuseColor.rgb*=1.+.45*mt;metalnessFactor=mix(metalnessFactor,1.,mt*.7);}')}
-const ejeY=V(0,1,0),_o=V(0,0,0),_m=new THREE.Matrix4(),_x=V(0,0,0),_y=V(0,0,0),_z=V(0,0,0),_q=new THREE.Quaternion(),_e=new THREE.Euler(),UNO=V(1,1,1);
+const _U=V(0,0,0),ejeY=V(0,1,0),_o=V(0,0,0),_m=new THREE.Matrix4(),_x=V(0,0,0),_y=V(0,0,0),_z=V(0,0,0),_q=new THREE.Quaternion(),_e=new THREE.Euler(),UNO=V(1,1,1);
 // Orientación con un eje fijo (dir) y otro aproximado (lado)
 function marco(dir,lado,out){_y.copy(dir).normalize();_z.crossVectors(lado,_y).normalize();_x.crossVectors(_y,_z);return out.setFromRotationMatrix(_m.makeBasis(_x,_y,_z))}
 const giro=(x,y,z,out=new THREE.Quaternion())=>out.setFromEuler(_e.set(x,y,z,'YXZ'));
@@ -76,7 +76,8 @@ class Figura{
       astrid:'float k=smoothstep(1.1,1.7,c.b/(c.r+.004));diffuseColor.rgb=mix(c*vec3(.8,.84,.95),vec3(c.b*2.,c.r*.7,c.r*.8),k);',
       voto:'diffuseColor.rgb=mix(vec3(dot(c,vec3(.33))),c.bgr,.35)*vec3(1.05,1.12,1.25);',
       lobo:'float k=smoothstep(1.05,1.5,c.b/(c.r+.004));diffuseColor.rgb=mix(c*vec3(1.1,.9,.8),vec3(c.b*1.4,c.r*.45,c.r*.4),k);',
-      lynk:'float k=smoothstep(1.7,2.6,c.r/(c.g+.004))*(1.-smoothstep(.25,.4,c.r));diffuseColor.rgb=mix(c*vec3(1.05,1.08,1.14),vec3(c.r*.3+c.g*.3,c.r*.75+c.g*.4,c.r*.42),k);'}[tipo]+'}')};
+      lynk:'float k=smoothstep(1.7,2.6,c.r/(c.g+.004))*(1.-smoothstep(.25,.4,c.r));diffuseColor.rgb=mix(c*vec3(1.05,1.08,1.14),vec3(c.r*.3+c.g*.3,c.r*.75+c.g*.4,c.r*.42),k);',
+      isolde:'float g=dot(c,vec3(.3,.59,.11));diffuseColor.rgb=mix(c,vec3(g*1.55+.012,g*.62,g*.5),.85);'}[tipo]+'}')};
     // destello del cuerpo al recibir un golpe, más fuerte en el contorno
     // la piel que se estira bajo los brazos del jefe queda con las normales del revés: ahí manda la cara
     if(tipo==='voto'){const color=this.mat.onBeforeCompile;this.mat.onBeforeCompile=s=>{color.call(this.mat,s);if(alt)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=totalEmissiveRadiance.bgr*vec3(1.,1.2,1.)+totalEmissiveRadiance.g*vec3(0.,.5,.3);');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','{vec3 c=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal=normalize(mix(c,normal,smoothstep(-.1,.45,dot(c,normal))));}\n#include <normal_fragment_maps>')}};
@@ -217,19 +218,20 @@ class Tela{
   paso(dt,t,mov,g,choques,suelo){
     const N=this.n,F=this.t.filas-1;for(const n of N)n.r.copy(n.b).sub(this.h.b).applyQuaternion(this.h.q).add(this.h.p);
     if(this.nuevo){this.nuevo=false;for(const n of N){n.p.copy(n.r);n.a.copy(n.r)}}
-    if(dt>0){const pasos=2,s=Math.min(dt,.034)/pasos;
+    if(dt>0){const pasos=2,s=Math.min(dt,.034)/pasos,ri=s*120,fre=Math.pow(.965,ri),cie=this.t.cierra,U=_U.copy(ejeY).applyQuaternion(this.h.q); // ri: el freno y la forma van por tiempo, no por cuadro; si no, a 144 Hz la tela no pesa
       for(let k=0;k<pasos;k++){
         for(const n of N){if(!n.f){n.p.copy(n.r);n.a.copy(n.r);continue}
-          const v=n.f/F,w=v*s*s*2.2;_a.subVectors(n.p,n.a).multiplyScalar(.965);if(_a.lengthSq()>.01)_a.setLength(.1);
+          const v=n.f/F,w=v*s*s*2.2;_a.subVectors(n.p,n.a).multiplyScalar(fre);if(_a.lengthSq()>.01*ri*ri)_a.setLength(.1*ri);
           n.p.addScaledVector(mov,-.85/pasos);n.a.copy(n.p);n.p.add(_a).addScaledVector(g,s*s);
           n.p.z+=(Math.sin(t*1.9+n.c*.7+n.f*.5)-.5)*w;n.p.x+=Math.sin(t*1.3+n.f*.8)*w*.6;
-          n.p.lerp(n.r,this.forma*(1-v)*(1-v))}
+          n.p.lerp(n.r,1-Math.pow(1-this.forma*(1-v)*(1-v),ri))}
         for(let it=0;it<5;it++){
           for(const[a,b,L,q]of this.l){_a.subVectors(b.p,a.p);const d=_a.length()||1e-4;if(q<1&&d<L&&d>L*.75)continue;const x=(d-L)/d*q;if(!a.f)b.p.addScaledVector(_a,-x);else{a.p.addScaledVector(_a,x*.5);b.p.addScaledVector(_a,-x*.5)}}
           for(const n of N)if(n.f){if(this.t.cierra)_o.copy(n.o).applyQuaternion(this.h.q);for(const[A,B,r,pierna]of choques){_b.subVectors(B,A);const u=limita(_a.subVectors(n.p,A).dot(_b)/(_b.lengthSq()||1),0,1);_c.copy(A).addScaledVector(_b,u);_a.subVectors(n.p,_c);
             if(pierna&&this.t.cierra){const s=_a.dot(_o),q=r*r-_a.lengthSq()+s*s;if(q>0&&s<Math.sqrt(q))n.p.addScaledVector(_o,Math.min(.3,Math.sqrt(q)-s)*.9);continue} // la falda siempre queda por fuera de la pierna
             const d=_a.length();if(d<r&&d>1e-4)n.p.addScaledVector(_a,(r-d)/d*.8)}suelo(n.p);
-            if(this.frente){_a.copy(n.o).applyQuaternion(this.h.q);const d=_b.subVectors(n.p,n.r).dot(_a)+.03+.09*n.f/F;if(d<0)n.p.addScaledVector(_a,-d)}} // no se cuela entre las piernas hacia atrás
+            if(this.frente){_a.copy(n.o).applyQuaternion(this.h.q);const d=_b.subVectors(n.p,n.r).dot(_a)+.03+.09*n.f/F;if(d<0)n.p.addScaledVector(_a,-d)} // no se cuela entre las piernas hacia atrás
+            if(cie){const T=N[n.c],d=_a.subVectors(n.p,T.p).dot(U)+.12*n.b.distanceTo(T.b);if(d>0){n.p.addScaledVector(U,-d);n.a.addScaledVector(U,-d)}}} // ni se queda vuelta hacia arriba después de una caída
         }}}
     N.forEach((n,i)=>{n.q.multiplyQuaternions(this.base(n,i,'p',_q),this.rest[i])});
   }

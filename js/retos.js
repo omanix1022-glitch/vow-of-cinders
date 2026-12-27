@@ -9,6 +9,7 @@ const COMBOS={
   voto:[['First Vow','LP LK HP'],['Broken Ground','LP HP puno'],['Unstoppable','r.HP HK carga'],['Falling Mountain','jH LP LK HP'],['Raise the Altar','cHP ^ jL jH'],['Hammer and Anvil','LP LP LK HP HK carga'],['Burning Sky','cLK cLP cHP ^ jL jL jH'],['The Debt Is Paid','jH LP LK HP HK carga super']],
   lobo:[['First Bite','LP LK HP'],['Wolf at the Gate','LP HP embate'],['The Long Hunt','r.HP HK remolino'],['From the Dark','jH LP LK HP'],['Moonrise','cHP ^ jL jH'],['Pack Hunter','cLK cLP cHP luna'],['Over the Treeline','cLK cLP cHP ^ jL jL jH'],['Twin Moons Rising','jH LP LK HP HK embate super']],
   lynk:[['First Watch','LP LK HP'],['Hold the Line','LP HP envite'],['Light of the Ward','r.HP HK disco'],['Over the Wall','jH LP LK HP'],['Raise the Banner','cHP ^ jL jH'],['Morning Bell','cLK cLP cHP alza'],['Beyond the Gate','cLK cLP cHP ^ jL jL jH'],['The Last Watch','jH LP LK HP HK envite super']],
+  isolde:[['First Toll','LP LK HP'],['Dead Weight','LP HP tiro'],['Funeral Waltz','r.HP HK ronda'],['Falling Bell','jH LP LK HP'],['Raise the Dead','cHP ^ jL jH'],['Mourning Rite','cLK cLP cHP campanada'],['Over the Steeple','cLK cLP cHP ^ jL jL jH'],['Requiem','jH LP LK HP HK ronda super']],
 };
 const pasosDe=t=>t.split(' ');
 

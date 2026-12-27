@@ -25,10 +25,12 @@ const ESTILO={
     ['avanza',1.5,9,3.2],['corre',2.4,9,1.6],['atras',0,2.5,1],['escapa',0,1.5,.5],['brinca',1.8,3.7,1.3],['cubre',0,2.5,1.4],['quieto',2.2,9,.6]],
   lynk:[['disco',2,9,1.6],['discoH',2.8,9,1],['envite',1.6,2.7,1.5],['enviteH',2,3.3,1.3],['caida',1.8,3.2,.9],['arco',3,9,1],['arcoH',3.6,9,.8],['HP',1.1,2.2,3],['cHK',1,2,2],['HK',.9,1.6,1.3],['LP',0,1.35,2],['cLP',0,1.3,1.3],['cLK',0,1.35,2],['LK',0,1.35,1],['TH',0,1,1.4],
     ['avanza',1.5,9,3],['corre',2.4,9,1.2],['atras',0,2.5,1],['escapa',0,1.5,.4],['brinca',1.8,3.7,1.2],['cubre',0,2.6,2.2],['quieto',2.2,9,.7]],
+  isolde:[['tiro',2,3.1,2],['tiroH',2.8,4.3,1.8],['ronda',1.2,2,1.1],['rondaH',1.4,2.3,.9],['doblar',3,9,1.4],['doblarH',3.4,9,1],['cielo',1.4,2.1,.8],['cieloH',2.9,3.6,.9],['HP',1.1,2.1,2.4],['cHK',1.2,2.4,1.9],['HK',1.2,2.4,1.5],['LP',0,1.7,2],['cLP',0,1.7,1.2],['cLK',0,1.6,1.9],['LK',0,1.8,1.2],['TH',0,1,1.3],
+    ['avanza',2.2,9,2.4],['corre',3.4,9,.8],['atras',0,2.5,1.6],['escapa',0,1.6,.8],['brinca',1.8,3.7,.8],['cubre',0,2.6,1.8],['quieto',2.2,9,1]],
 };
-const MOVS={arco:['2 2 1 1',4,'P'],ola:['2 2 3 3',6,'P'],colmillo:['6 6 2 2',3,'P'],paso:['2 2 1 1',4,'K'],zarpa:['2 2 3 3',6,'P'],embestida:['2 2 1 1',4,'K'],abrazo:['4 4 1 2 2 3',6,'P'],super:['2 2 3 3 6 6 2 2 3 3',6,'HP'],glifo:['2 2 3 3',6,'P'],tinta:['6 6 2 2',3,'P'],sello:['2 2 1 1',4,'P'],bala:['2 2 3 3',6,'P'],frasco:['2 2 1 1',4,'P'],sombra:['2 2 1 1',4,'K'],puno:['2 2 3 3',6,'P'],carga:['2 2 1 1',4,'K'],condena:['4 4 1 2 2 3',6,'P'],embate:['4 4 4',6,'P',1],luna:['2 2 2',8,'P',1],remolino:['4 4 4',6,'K',1],salto:['2 2 2',8,'K',1],disco:['2 2 3 3',6,'P'],alza:['6 6 2 2',3,'P'],envite:['2 2 3 3',6,'K'],caida:['2 2 1 1',4,'K']};
+const MOVS={arco:['2 2 1 1',4,'P'],ola:['2 2 3 3',6,'P'],colmillo:['6 6 2 2',3,'P'],paso:['2 2 1 1',4,'K'],zarpa:['2 2 3 3',6,'P'],embestida:['2 2 1 1',4,'K'],abrazo:['4 4 1 2 2 3',6,'P'],super:['2 2 3 3 6 6 2 2 3 3',6,'HP'],glifo:['2 2 3 3',6,'P'],tinta:['6 6 2 2',3,'P'],sello:['2 2 1 1',4,'P'],bala:['2 2 3 3',6,'P'],frasco:['2 2 1 1',4,'P'],sombra:['2 2 1 1',4,'K'],puno:['2 2 3 3',6,'P'],carga:['2 2 1 1',4,'K'],condena:['4 4 1 2 2 3',6,'P'],embate:['4 4 4',6,'P',1],luna:['2 2 2',8,'P',1],remolino:['4 4 4',6,'K',1],salto:['2 2 2',8,'K',1],disco:['2 2 3 3',6,'P'],alza:['6 6 2 2',3,'P'],envite:['2 2 3 3',6,'K'],caida:['2 2 1 1',4,'K'],tiro:['2 2 3 3',6,'P'],ronda:['2 2 1 1',4,'P'],campanada:['6 6 2 2',3,'P'],doblar:['2 2 3 3',6,'K'],cielo:['2 2 1 1',4,'K']};
 // Con qué se levanta, con qué baja a quien salta (y en cuántos cuadros sale) y hasta dónde se acerca
-const DESPIERTA={kaelor:'colmillo',vaelen:'tinta',lobo:'luna',lynk:'alza'},ANTIAEREO={kaelor:[['colmillo',10],['cHP',9]],vornak:[['cHP',10]],vaelen:[['tinta',11],['cHP',10]],astrid:[['cHP',9]],voto:[['cHP',12]],lobo:[['luna',10],['cHP',9]],lynk:[['alza',10],['cHP',9]]},CERCA={kaelor:1.7,vornak:1,vaelen:2.1,astrid:1.5,voto:1.2,lobo:1.6,lynk:1.5};
+const DESPIERTA={kaelor:'colmillo',vaelen:'tinta',lobo:'luna',lynk:'alza',isolde:'campanada'},ANTIAEREO={kaelor:[['colmillo',10],['cHP',9]],vornak:[['cHP',10]],vaelen:[['tinta',11],['cHP',10]],astrid:[['cHP',9]],voto:[['cHP',12]],lobo:[['luna',10],['cHP',9]],lynk:[['alza',10],['cHP',9]],isolde:[['campanada',10],['cHP',11]]},CERCA={kaelor:1.7,vornak:1,vaelen:2.1,astrid:1.5,voto:1.2,lobo:1.6,lynk:1.5,isolde:2.2};
 const PASEOS=new Set(['avanza','corre','atras','escapa','brinca','cubre','quieto']),CAIDO=new Set(['launch','down','getup']);
 const suerte=p=>Math.random()<p,entre=(a,b)=>a+Math.random()*(b-a);
 const sortea=l=>{let r=Math.random()*l.reduce((s,q)=>s+q[1],0);for(const q of l)if((r-=q[1])<=0)return q[0];return''};
@@ -58,7 +60,7 @@ class Rival{
     this.pf={mv:f.mv,t:f.t};this.vis.unshift({st:o.st,t:o.t,mv:o.mv,nA:this.nA,nS:this.nS});if(this.vis.length>40)this.vis.pop();
   }
   // Distancia entre los dos a la que el golpe todavía llega
-  alcance(g,o){return g.agarre?g.alc:g.proy?9:!g.box?0:g.box[1]+o.d.ancho*.95+(g.mueve?(g.mueve[0][1]-g.mueve[0][0])*g.mueve[0][2]:0)+(g.salta?(g.salta.vx||.1)*14:0)}
+  alcance(g,o){return g.agarre?g.alc:g.proy?9:g.lanza?g.lanza.L+.5:g.lluvia?g.lluvia.H+.6:!g.box?0:g.box[1]+o.d.ancho*.95+(g.mueve?(g.mueve[0][1]-g.mueve[0][0])*g.mueve[0][2]:0)+(g.salta?(g.salta.vx||.1)*14:0)}
 
   /* --- hacer un golpe --- */
   lanza(f,id,ex=this.n.sup*(f.medidor>=PRECIO_FOCO?.28:.12)){
@@ -210,9 +212,9 @@ class Rival{
     if(o.st!=='block'){
       if(g.rango===1){pon('LP',1.2);pon('LK',.8);pon('HP',3);pon('cHK',1.5);if(d<1.2)pon('cHP',2)}
       else pon('super',n.sup*9);
-      if(g.rango===2){const[alza,sigue]={kaelor:[[['colmilloH',6]],[['colmilloH',2.5],['ola',2.5],['paso',.8]]],vornak:[[],[['zarpa',2.5],['embestida',2]]],vaelen:[[['tintaH',5]],[['tinta',2],['glifoH',2.5],['sello',1]]],astrid:[[['balaH',4]],[['bala',3],['frasco',1]]],voto:[[],[['puno',2],['carga',2]]],lobo:[[['lunaH',5]],[['embate',2.5],['lunaH',1.5],['remolino',2]]],lynk:[[['alzaH',5]],[['envite',2.5],['alzaH',1.5],['disco',1.5]]]}[T];for(const[id,p]of g.launch?alza:sigue)pon(id,p)}
+      if(g.rango===2){const[alza,sigue]={kaelor:[[['colmilloH',6]],[['colmilloH',2.5],['ola',2.5],['paso',.8]]],vornak:[[],[['zarpa',2.5],['embestida',2]]],vaelen:[[['tintaH',5]],[['tinta',2],['glifoH',2.5],['sello',1]]],astrid:[[['balaH',4]],[['bala',3],['frasco',1]]],voto:[[],[['puno',2],['carga',2]]],lobo:[[['lunaH',5]],[['embate',2.5],['lunaH',1.5],['remolino',2]]],lynk:[[['alzaH',5]],[['envite',2.5],['alzaH',1.5],['disco',1.5]]],isolde:[[['campanadaH',5]],[['ronda',2],['tiroH',2],['campanadaH',1]]]}[T];for(const[id,p]of g.launch?alza:sigue)pon(id,p)}
     }else{ // bloqueado: más presión, o parar para no regalar un castigo
-      if(g.rango===1){pon('cHK',1);pon('HP',1)}else if(g.rango===2)for(const[id,p]of{kaelor:[['ola',1.6]],vornak:[['embestida',.5]],vaelen:[['glifo',1.3],['sello',1]],astrid:[['bala',1],['frasco',.9],['sombra',.4]],voto:[['puno',.9],['carga',.4]],lobo:[['embate',1.1],['remolino',.7]],lynk:[['disco',1.3],['envite',.7]]}[T])pon(id,p);
+      if(g.rango===1){pon('cHK',1);pon('HP',1)}else if(g.rango===2)for(const[id,p]of{kaelor:[['ola',1.6]],vornak:[['embestida',.5]],vaelen:[['glifo',1.3],['sello',1]],astrid:[['bala',1],['frasco',.9],['sombra',.4]],voto:[['puno',.9],['carga',.4]],lobo:[['embate',1.1],['remolino',.7]],lynk:[['disco',1.3],['envite',.7]],isolde:[['tiro',1.2],['doblar',.8],['cielo',.6]]}[T])pon(id,p);
       L.push(['',1.6]);
     }
     const id=L.length&&sortea(L);return id?this.lanza(f,id):{};

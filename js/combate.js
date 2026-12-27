@@ -18,7 +18,7 @@ function crearPeleador(tipo,i,jefe){
 }
 function estadoRonda(d,i){
   return{x:i?1.5:-1.5,y:0,vx:0,vy:0,cara:i?-1:1,st:'idle',t:0,hp:d.vida,gris:0,mv:null,conecto:false,golpes:0,heavy:false,
-    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0,aguante:0,marcas:0,dos:0,egida:0,carga:[0,0],listo:[99,99],
+    aturd:0,emp:0,combo:0,comboD:0,aereo:0,inv:0,hist:[],agB:{},buf:{LP:99,HP:99,LK:99,HK:99,TH:99},hambre:0,bajo:false,dir:5,pide:null,tap:[0,0],quiere:0,luz:0,pego:false,deCorrer:false,sigueA:false,impulso:false,armadura:0,muerto:false,cong:0,paso:0,runas:0,pot:false,balas:3,tBala:0,ven:0,furia:0,aguante:0,marcas:0,dos:0,egida:0,toques:0,eco:0,tc:0,dx:0,carga:[0,0],listo:[99,99],
     rev:0,blanca:0,tBlanca:0,fBuf:99,fAntes:false,ap:{},armF:0,cancela:false,guion:-1,escU:1,mulU:1,duro:false,tLibre:99};
 }
 
@@ -80,10 +80,20 @@ class Combate{
       if(!ok)return false}
     return true;
   }
+  // → ↓ ↘ con manga ancha: vale pasarse hasta →, saltarse una de las dos flechas de abajo o apretar en ↓.
+  // En esos casos el primer → tiene que ser un toque corto: si venía caminando, lo que quería era ↓ ↘ → o un golpe agachado
+  dragon(f){
+    const d=this.numpad(f,0);if(d!==6&&this.motion(f,'623',34)||d===3&&this.motion(f,'323',16))return true;
+    if(d!==6&&d!==2&&d!==3)return false;
+    const T=[];for(let k=0;k<34&&k<f.hist.length;k++){const q=this.numpad(f,k),u=T[T.length-1];if(u&&u.d===q)u.n++;else T.push({d:q,n:1,k})}
+    const i=T.findIndex((q,j)=>j&&q.d===6),a=T[i];if(!a||a.n>9)return false;
+    if(d===6)return T[0].n<=6&&a.k<=24&&T.slice(1,i).some(q=>q.d===3||q.d===2);
+    return a.k<=(d===2?10:6);
+  }
   tieneMov(f,m){
     if(m==='236')return this.motion(f,'236',26);
     if(m==='214')return this.motion(f,'214',26);
-    if(m==='623'){const d=this.numpad(f,0);return d!==6&&this.motion(f,'623',26)||this.motion(f,'6236',14)&&d!==6}
+    if(m==='623')return this.dragon(f);
     if(m==='41236')return this.motion(f,'41236',36)||this.motion(f,'4236',32)||this.motion(f,'4126',32);
     // De carga: mantener una dirección y luego la contraria con el botón
     if(m==='c46')return f.listo[0]<=16&&f.hist.slice(0,30).some(h=>h[0]*f.cara>0);
@@ -121,7 +131,8 @@ class Combate{
   atacar(f,[g,heavy],o){
     const de=f.st==='atk'&&f.mv,corria=f.st==='run',lejos=Math.abs(o.x-f.x);
     f.luz=g.rango===1?de&&de.rango===1?f.luz+1:1:0;f.deCorrer=corria;f.pego=false;
-    this.poner(f,'atk',{mv:g,heavy,pot:false,conecto:false,golpes:0,tocado:false,armadura:g.arm?g.armN||1:f.jefe&&g.armJ?1:0,guion:-1,aguante:f.jefe?99:1,bajo:/^c[LH]/.test(g.id)});
+    this.poner(f,'atk',{mv:g,heavy,pot:false,conecto:false,golpes:0,tocado:false,armadura:g.arm?g.armN||1:f.jefe&&g.armJ?1:0,guion:-1,tc:0,aguante:f.jefe?99:1,bajo:/^c[LH]/.test(g.id)});
+    f.dx=!g.lluvia?0:g.ex?limitaV(Math.abs(o.x-f.x),[.9,4.4]):heavy?g.lluvia.H:g.lluvia.L; // dónde cae la campana
     if(f.y<=0){f.vx=0;f.cara=o.x>=f.x?1:-1;
       if(corria)f.emp=f.cara*.085;else if(de&&o.st==='hit'&&!g.tp)f.emp=f.cara*Math.max(0,Math.min(.15,(lejos+Math.abs(o.emp)*6-1)*.16))} // en una cadena da un paso hacia donde el rival va a quedar
     if((g.esp||g.foco)&&!de&&f.tLibre<=2&&g.id!=='furia')this.emit('reversal',{i:f.i});
@@ -134,6 +145,9 @@ class Combate{
   actuar(f,o){
     f.t++;if(f.inv>0)f.inv--;if(f.rojo>0&&--f.rojo===0){f.calor=0;this.emit('enfria',{i:f.i})}if(f.dos>0&&--f.dos===0)this.emit('envaina',{i:f.i});if(f.tipo==='lobo'&&f.st==='atk'&&f.mv.sup&&!f.mv.ultra&&f.t===f.mv.pausaEn+1){f.dos=600;f.marcas=0}
     if(f.tipo==='astrid'&&f.balas<3&&++f.tBala>=240){f.balas++;f.tBala=0;this.emit('recarga',{i:f.i})}
+    if(f.eco>0&&--f.eco===0&&this.fase==='fight'&&!f.muerto){ // el tercer toque de Isolde vuelve a pegar solo
+      f.combo++;const n=Math.min(4,f.hp-1);this.dano(f,n);f.comboD+=n;this.emit('eco',{i:f.i,x:f.x,y:f.y+1.1});
+      if(f.y<=0&&f.inv<=0&&!['launch','down','thrown','grab','getup','derrumbe','frozen'].includes(f.st)&&!(f.mv&&(f.mv.sup||f.mv.ultra)))this.poner(f,'hit',{aturd:18,emp:0,bajo:false})}
     if(f.ven>0){f.ven--;if(this.fase==='fight'&&f.hp>1)this.dano(f,Math.min(.026,f.hp-1))} // el veneno nunca remata
     // la vida que aguantó un Focus vuelve poco a poco si no le vuelven a pegar
     if(f.blanca>0&&++f.tBlanca>50&&!f.muerto){const n=Math.min(.09,f.blanca,f.d.vida-f.hp);f.blanca=n>0?f.blanca-n:0;f.hp+=n;f.gris=Math.min(f.gris,f.d.vida-f.hp)}
@@ -160,7 +174,7 @@ class Combate{
       case'prejump':{const g=!f.sigueA&&this.elegir(f,null,true);if(g){this.atacar(f,g,o);break}} // abajo, arriba y ataque: el especial gana al salto
         if(f.t>=(f.sigueA?3:f.d.carga&&f.listo[1]<10?7:4)){
         if(f.sigueA)this.poner(f,'air',{vy:.128,vx:f.cara*Math.max(.012,Math.min(.06,(Math.abs(o.x-f.x)-.55)*.05+Math.abs(o.vx))),y:.01,bajo:false});
-        else this.poner(f,'air',{vy:d.salto,vx:f.sx*d.saltoX*(f.impulso?1.35:1),y:.01,bajo:false});
+        else this.poner(f,'air',{vy:d.salto,vx:f.sx*d.saltoX*(f.impulso?1.35:f.sx===-f.cara?1.2:1),y:.01,bajo:false});
         this.emit('salto',{i:f.i})}break;
       case'air':{this.volar(f);if(f.y>0){const g=this.elegir(f);if(g)this.atacar(f,g,o)}break}
       case'run':{ // corre mientras siga apretado hacia delante
@@ -178,7 +192,7 @@ class Combate{
         break}
       case'dash':{const v=.135*Math.max(0,1-f.t/17);if(!this.pegado(f,o)){f.x+=f.cara*v;f.paso+=v}f.y=Math.max(0,f.y-.07);if(f.t>=14)this.poner(f,'idle',{y:0});break}
       case'derrumbe':f.y=Math.max(0,f.y-.08);if(f.t===54)this.emit('cae',{i:f.i,x:f.x});if(f.t>=48)f.inv=2;if(f.t>=74)this.poner(f,'getup',{inv:26});break; // se dobla y cae despacio: hay tiempo para seguir pegando
-      case'back':f.x-=f.cara*.095*Math.max(0,1-f.t/18);if(f.t<8)f.inv=1;if(f.t>=22)this.poner(f,'idle');break;
+      case'back':f.x-=f.cara*.135*Math.max(0,1-f.t/18);if(f.t<8)f.inv=1;if(f.t>=22)this.poner(f,'idle');break;
       case'land':f.vx=0;if(f.t>=f.rec)this.poner(f,'idle');break;
       case'atk':this.pasoAtaque(f,o);break;
       case'grab':this.pasoAgarre(f,o);break;
@@ -228,12 +242,16 @@ class Combate{
     if(t<=4&&!f.conecto&&f.y<=0){
       const id=g.id.replace('Alta',''),s=g.rango===3&&!g.ex&&f.d.especiales.find(s=>s.id===id),x=s&&f.d.golpes[id+'_ex'],p=s&&f.ap['L'+s.b],q=s&&f.ap['H'+s.b];
       if(x&&f.medidor>=PRECIO_EX&&Math.min(p,q)<=1&&Math.abs(p-q)<=4){const pot=f.pot;if(g.bala)f.balas++;BOTONES.forEach(b=>f.buf[b]=99);this.atacar(f,[x,id!=='sombra'],o);f.pot=pot||f.pot;return}
+      // apretó un pelín antes de terminar el movimiento: el golpe normal se vuelve el especial
+      if(g.rango<3&&!g.agarre&&!g.cmd&&!f.pide){const T=g.id.slice(-1),b=g.id.slice(-2),s=f.ap[b]===t&&f.d.especiales.find(s=>s.b===T&&s.id!=='super'&&this.tieneMov(f,s.mov));
+        if(s){f.buf[b]=0;const n=this.elegir(f,null,true);if(n){this.atacar(f,n,o);return}}}
       if(g.rango===2&&f.fBuf<=2){this.enfocar(f,o);return}}
     if(g.ultra){
       const n=g.golpesEn?g.golpesEn.length:1,ya=f.golpes>=n;
       if(f.guion>=0){f.inv=Math.max(f.inv,2);if(!(g.fin&&ya))this.sujetar(f,o,g)}
       if(ya&&!g.fin&&(f.guion>=0||f.pego)&&t>=g.st+(g.golpesEn?g.ac:Math.min(g.ac,3))+5&&this.seguirUltra(f,o))return}
     if(g.mueve&&!(g.ultra&&f.conecto))for(const[a,b,v,vh]of g.mueve)if(t>=a&&t<b){if(!((g.id==='embestida'||g.id==='carga'||g.id==='embate'||g.id==='envite')&&f.conecto))f.x+=f.cara*(f.heavy?vh:v)}
+    if(g.lluvia&&t===g.st)this.emit('cayo',{i:f.i,x:f.x+f.cara*f.dx});
     if(g.estela&&t%3===0&&t<18)this.emit('estela',{i:f.i,x:f.x});
     if(g.proy&&t===g.proy.en){
       const q=g.proy,tipo=q.tipo||'onda',y=q.alta?q.yH:q.y||0,dx=tipo==='sello'?(g.ex?limitaV(Math.abs(o.x-f.x),[.6,4.5]):f.heavy?q.H:q.L):{onda:g.suelo?1.5:.9,bala:.6,frasco:.45}[tipo]||.8;
@@ -282,11 +300,13 @@ class Combate{
         if(Math.abs(o.x-f.x)<=g.alc&&o.y<=0&&!['hit','block','launch','getup','frozen','prejump','derrumbe'].includes(o.st))lista.push([f,o,g,null]);
         continue}
       let box=g.box;if(f.rojo&&g.tr==='S')box=[box[0],box[1]+.25,box[2],box[3]];if(f.pot)box=[box[0]*1.3,box[1]*1.35,box[2],box[3]+.3];
+      if(g.lanza){const p=vueloCampana(g,f.t,f.heavy,0);box=[p-.5,p+.35,box[2],box[3]]} // la caja va con la campana
+      if(g.lluvia)box=[f.dx-.55,f.dx+.55,box[2],box[3]];
       const p=this.toca(f,box,o);if(p&&!(o.st==='launch'&&o.aereo>=TOPE&&!g.sup))lista.push([f,o,g,p]);
     }
     for(const[f,o,g,p]of lista){
       if(g.agarre){if(lista.length>1&&lista.some(l=>!l[2].agarre))continue;if(f.st==='atk'&&o.st!=='grab')this.agarrar(f,o,g);continue}
-      f.conecto=true;f.golpes++;this.impacto(f,o,g,p,false)}
+      f.conecto=true;f.golpes++;if(g.lanza)f.tc=f.t;this.impacto(f,o,g,p,false)}
   }
   moverProyectiles(){
     for(const p of[...this.proy]){p.x+=p.vx;p.y+=p.vy;p.vida--;p.t++;
@@ -299,7 +319,7 @@ class Combate{
       if(q&&!(o.st==='launch'&&o.aereo>=TOPE&&!p.g.sup)){if(p.tipo==='sello')p.dado=true;else p.vida=0;this.impacto(f,o,p.g,q,p);if(p.tipo==='frasco')this.nube(p,p.x)}
       if(Math.abs(p.x)>LIMITE+1.5||p.y>4)p.vida=0}
     // dos proyectiles que se cruzan se anulan; el reforzado sobrevive al primero
-    const S=this.proy.filter(p=>p.tipo!=='nube'&&p.tipo!=='sello'&&p.vida>0),alto=p=>p.tipo==='onda'?.55:p.y;
+    const S=this.proy.filter(p=>p.tipo!=='nube'&&p.tipo!=='sello'&&p.vida>0),alto=p=>p.tipo==='onda'||p.tipo==='toque'?.55:p.y;
     for(const a of S)for(const b of S)if(a.de<b.de&&a.vida>0&&b.vida>0&&Math.abs(a.x-b.x)<.5&&Math.abs(alto(a)-alto(b))<.75){for(const p of[a,b])if(--p.fuerza<=0)p.vida=0;this.emit('choque',{x:(a.x+b.x)/2,y:(alto(a)+alto(b))/2,tipos:[a.tipo,b.tipo]})}
     for(const p of this.proy)if(p.vida<=0)this.emit('finProyectil',{x:p.x,y:p.y,tipo:p.tipo,pot:p.pot,i:p.de});
     this.proy=this.proy.filter(p=>p.vida>0);
@@ -320,6 +340,8 @@ class Combate{
     if(this.fase!=='fight')return;
     // Escritura: cada especial que llega al rival escribe una letra
     if(f.tipo==='vaelen'&&g.esp&&!g.sup&&!pot&&f.runas<3){f.runas++;this.emit('runa',{i:f.i,n:f.runas})}
+    // Toque de Difuntos: cada golpe fuerte o especial suena una vez, aunque lo bloqueen
+    if(f.tipo==='isolde'&&heavy&&!g.sup&&!g.foco&&(!g.golpesEn||f.golpes===1)){f.toques++;this.emit('tanido',{i:f.i,n:f.toques});if(f.toques>2){f.toques=0;o.eco=26}}
     if(!g.imbloq&&g.ultra!==2&&this.bloquea(o,f,g,proy)){
       const ag=o.ent.y<0,limpio=o.st!=='block'&&o.aprieta<=7&&o.ent.perf!==false&&!g.golpesEn;
       // Vigilia: cada golpe parado enciende una runa del escudo de Lynk; un bloqueo perfecto, dos
@@ -362,7 +384,7 @@ class Combate{
     else if(g.ultra&&!g.fin){this.poner(o,'hit',{aturd:60,bajo:false,emp:0,vx:0,vy:0,alto:y>1});o.cara=-dir}
     else if((g.derrumba||g.foco&&contra)&&!enAire){this.poner(o,'derrumbe',{emp:dir*g.kb,bajo:false,vx:0,vy:0});o.cara=-dir;this.emit('derrumbe',{i:o.i})}
     else if(g.congela&&!enAire){this.poner(o,'frozen',{cong:g.congela,emp:dir*g.kb});this.emit('congela',{i:o.i})}
-    else if(g.fin?ultimo:enAire||g.launch||((g.cae||pot)&&ultimo)){o.duro=!!g.sup;
+    else if(g.fin?ultimo:enAire||g.launch||((g.cae||g.caeH&&f.heavy||pot)&&ultimo)){o.duro=!!g.sup;
       const pico=enAire&&g.id==='jH',junto=enAire&&g.id==='jL';o.aereo+=pico?TOPE:enAire||g.launch?g.esp&&!g.sup?2:1:TOPE;
       if(junto){f.vy=Math.max(f.vy,.052);f.vx=dir*.02} // en el aire los dos suben juntos; el golpe fuerte lo estrella
       this.poner(o,'launch',{vy:pico?.02:junto?.058:g.launch||(enAire?.07:.06),vx:dir*(pico?.055:g.launch||junto?.018:.04),y:Math.max(o.y,.01),emp:0,bajo:false});o.cara=-dir}

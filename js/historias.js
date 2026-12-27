@@ -32,7 +32,7 @@ const HISTORIAS={
     'Lynk stayed. Every morning for seven winters he rang the bell, and the first light found him at the wall, until some of it stayed in his sword. A sentry may leave his post for only one reason: to find whoever was meant to take it.'],
     busca:'The relief that never came.'},
 };
-const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'alba'}; // el lugar de cada uno
+const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'alba',isolde:'runa'}; // el lugar de cada uno
 
 // Sin acciones: elegir guerrero. Con acciones: el menú de la historia de t0 (las pone Cuento)
 function historias(t0,acciones,volver=titulo){
