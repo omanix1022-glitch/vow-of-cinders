@@ -22,7 +22,9 @@ GUION={
 'astrid_fin':['duerme','marcha','agua','lampara','fila'],
 'lobo':['hondura','manada','rastro','erguido','olfato'],
 'lobo_fin':['sin_presa','mano_baja','baja','a_sus_pies','juntos'],
-'voto':['sigue','voto_kaelor voto_vornak voto_vaelen voto_astrid voto_lobo'], # del final entra solo el guerrero que juega
+'lynk':['puerta','guardia','senal','se_van campana@1','parte'],
+'lynk_fin':['vuelve','espera','sube','relevo','descansa'],
+'voto':['sigue','voto_kaelor voto_vornak voto_vaelen voto_astrid voto_lobo voto_lynk'], # del final entra solo el guerrero que juega
 }
 
 FOTOS=sys.argv[1];os.makedirs(FOTOS,exist_ok=True);ws=None

@@ -70,6 +70,16 @@ Vornak looked for a long time at the knight with the face of a wolf. | Then he h
 Fenric had carried two swords for three hundred years. | It took him a moment to remember how to put them down.
 He left them at the feet of the old stone wolf. | The rain and the moss did the rest.
 On misty mornings, they say, the keeper still walks the wood. | And something walks beside him.""",
+'lynk':"""Above the clouds, where the road leaves the kingdom, there is one last gate. | And at the gate, there was a sentry.
+Lynk swore to keep the watch until the relief came. | The relief was due at dawn.
+That night, the sky turned red behind the mountains. | He lit the beacon, as he had been told. | No other fire answered.
+One by one, the others went down the road to look for their families. | Lynk rang the bell every morning, and counted the winters.
+After the seventh, there was nobody left to give him an order. | So he gave himself one. | Find the relief.""",
+'lynk_fin':"""The fire went out, and the road was quiet. | Lynk climbed back to the gate, because nobody had told him to stop.
+He lit the beacon again. | This time, he did not expect an answer.
+At dawn, somebody came up the road, slowly, | the way a man walks when he has only just remembered how to be tired.
+I am late, said the knight. | Yes, said the sentry. And he gave him the watchword.
+Then Lynk put down his shield, and sat with his back against the wall. | For the first time in seven winters, he slept through the dawn.""",
 'voto':"""Three have fallen, and still the fire burns.
 A vow cannot be killed. But it can be answered. | So it rose from the altar, | with a body made of every promise it was ever fed.""",
 }

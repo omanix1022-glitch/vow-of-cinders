@@ -109,8 +109,8 @@ const Reto={
   /* --- menús --- */
   elige(){
     Reto.activo=false;J.sim=null;const total=TIPOS.length*8,van=TIPOS.reduce((s,t)=>s+Reto.de(t),0);
-    abrir('retos',{titulo:'Challenges',sub:`Land the combo to unlock the next one. ${van} of ${total} complete`,clase:'bajo',atras:titulo,items:TIPOS.map(t=>[`${DATOS[t].nombre} ${Reto.de(t)}/8`,()=>Reto.de(t)<8?Reto.juega(t,Reto.de(t)):Reto.niveles(t,Reto.elige),()=>{Reto.tipo=t;J.arena=CASA[t];vitrina(t,Reto.muneco(t))}])});
-    marcar(TIPOS.indexOf(Reto.tipo),true);
+    abrir('retos',{titulo:'Challenges',sub:`Land the combo to unlock the next one. ${van} of ${total} complete`,clase:'fila',atras:titulo,items:TIPOS.map(t=>[`${DATOS[t].nombre} ${Reto.de(t)}/8`,()=>Reto.de(t)<8?Reto.juega(t,Reto.de(t)):Reto.niveles(t,Reto.elige),()=>{Reto.tipo=t;J.arena=CASA[t];vitrina(t,Reto.muneco(t))}])});
+    enFila(TIPOS,'cara_',TIPOS.map(t=>`${DATOS[t].nombre}<small>${Reto.de(t)} of 8</small>`));marcar(TIPOS.indexOf(Reto.tipo),true);
   },
   niveles(t,volver){
     const n=Math.min(8,this.de(t)+1);

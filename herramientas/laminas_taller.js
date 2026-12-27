@@ -17,7 +17,7 @@ function actor(o){
   a.G.position.set(0,0,0);a.G.rotation.set(0,0,0);a.fresco=true;for(let i=0;i<70;i++){m.t=o.tt??i;a.actualizar(m,.016)}
   a.G.position.x+=o.x||0;a.G.position.y+=o.y||0;a.G.position.z+=o.z||0;a.G.rotation.y=o.ry||0;if(o.rz)a.G.rotation.z=o.rz;a.G.scale.setScalar(o.s||1);
   if(o.neg)a.G.traverse(e=>{if(!e.userData.mo)return;if(e.isLight){e.visible=false;return}const q=e.material;if(e.isSprite||q&&q.transparent&&q.blending===THREE.AdditiveBlending){if(o.neg!==2)e.visible=false;return}if(!q)return;
-    if(o.neg>2){const c=q.clone();if(c.emissive)c.emissive.set(0);if(o.tono){c.color.set(o.tono);c.onBeforeCompile=()=>{}}e.material=c;return}
+    if(o.neg>2){const f=q=>{const c=q.clone();if(c.emissive)c.emissive.set(0);if(o.tono){c.color.set(o.tono);c.onBeforeCompile=()=>{}}return c};e.material=Array.isArray(q)?q.map(f):f(q);return}
     if(o.neg===2&&q.emissive&&(q.emissiveMap||q.emissive.getHex()&&q.emissiveIntensity>.3)){const c=q.clone();c.color.multiplyScalar(.12);e.material=c;return}
     if(!q.alphaTest&&!q.alphaMap)e.material=oscuro;else{const c=q.clone();c.color.set(0x0b0a0a);if(c.emissive)c.emissive.set(0);e.material=c}});
   if(o.sinArma)a.G.traverse(e=>{if(e.userData.arma)e.visible=false}),[a.m.sword,a.m.sword2].forEach(h=>{if(h)h.visible=false});

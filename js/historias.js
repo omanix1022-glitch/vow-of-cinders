@@ -1,5 +1,5 @@
-// Las historias: quién es cada guerrero y qué busca. Las cinco cuentan partes del mismo juramento.
-// Orden de los hechos: Vaelen escribe el juramento y entierran a Vornak, y Fenric sale a buscarlo → 300 años → la peste sale del hielo → Astrid cambia una línea → arde el reino de Kaelor
+// Las historias: quién es cada guerrero y qué busca. Las seis cuentan partes del mismo juramento.
+// Orden de los hechos: Vaelen escribe el juramento y entierran a Vornak, y Fenric sale a buscarlo → 300 años → la peste sale del hielo → Astrid cambia una línea → arde el reino de Kaelor y a Lynk nadie llega a relevarlo
 const HISTORIAS={
   kaelor:{texto:[
     'For three hundred years, twelve knights at a time swore the Vow of Cinders. As long as one of them stood, the cathedral fire would never die, and the long winter would stay outside the kingdom. Kaelor was the last to take it.',
@@ -26,8 +26,13 @@ const HISTORIAS={
     'When the king’s knights came with their chains, the pack followed the keeper’s scent into the snow. One wolf came back. He took the armor off a dead knight, and the two swords that had killed his brothers, and learned to stand the way they stood.',
     'The Sunless Wood does not let its own grow old. For three hundred years Fenric searched it for a trail that the ice had swallowed. Then a kingdom burned, the ice let go, and one morning the wind carried a scent he knew.'],
     busca:'The keeper he lost, and whoever forged the chains.'},
+  lynk:{texto:[
+    'Above the clouds, where the road leaves the kingdom, there is one last gate. Lynk was its sentry. He swore to keep the watch until the relief came, and the relief was due at dawn.',
+    'That night the sky turned red behind the mountains. He lit the beacon, as his orders said, and no other fire answered. One by one, the rest of the guard went down the road to look for their families.',
+    'Lynk stayed. Every morning for seven winters he rang the bell, and the first light found him at the wall, until some of it stayed in his sword. A sentry may leave his post for only one reason: to find whoever was meant to take it.'],
+    busca:'The relief that never came.'},
 };
-const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'sol'}; // el lugar de cada uno
+const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'alba'}; // el lugar de cada uno
 
 // Sin acciones: elegir guerrero. Con acciones: el menú de la historia de t0 (las pone Cuento)
 function historias(t0,acciones,volver=titulo){

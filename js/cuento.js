@@ -26,6 +26,11 @@ const CAPITULOS={
     ['vaelen','Before anyone forged the chains, somebody wrote them. Old ink has a scent too.','“I wrote them,” said Vaelen, “and they are broken. Why are you still hunting?”'],
     ['vornak','He knows the scent. He does not know the face, and the beast does not know him.','The beast stopped, and held out one hand, low to the ground. He used to call the pack that way.'],
     ['voto','The chains are broken, but the words that made them are still burning. The last time, the pack came too late.']],
+  lynk:[
+    ['vornak','From the wall he counted everything that moved. The year the kingdom burned, one shape came down out of the ice, and it gave no watchword.','It was never trying to get in. It was only going home.'],
+    ['astrid','She knows how the fire started. She has stopped telling people that she does not.','“Nobody is coming,” she said. “I saw to that. But one of the twelve is still walking.”'],
+    ['kaelor','His orders bore a crest: twelve swords around a flame. The last man who wears it is standing in the road.','“The gate at dawn,” said the knight. He had gone very still. “That was my watch. I was your relief.”'],
+    ['voto','The knight cannot take the watch while the fire still holds him. So the last night of it will be spent here, in front of an altar.']],
 };
 // Qué tan duro pelea el rival en cada capítulo: 0 fácil, 1 normal, 2 difícil. El último piensa menos porque ya pega y aguanta más
 const SUBIDA={facil:[0,.2,.4,.05],normal:[.35,.7,1,.6],dificil:[1.2,1.5,1.8,1.35]};
@@ -53,7 +58,7 @@ const Cuento={
   capitulo(n){
     this.activo=true;this.n=n;Entreno.activo=false;J.cpu=true;const t=this.tipo,r=this.rival;
     J.sel[0].p=TIPOS.indexOf(t);if(n<3)J.sel[1].p=TIPOS.indexOf(r);J.arena=n===3?'fuego':CASA[r];vitrina(t,r);cortina();
-    abrir('capitulo',{titulo:n===3?'Final Chapter':'Chapter '+(n+1),sub:CAPITULOS[t][n][1],clase:'bajo cap',atras:()=>this.elige(t),items:[['Fight '+(n===3?'the Vow':DATOS[r].nombre),pelea],['Quit to title',titulo]]});
+    abrir('capitulo',{titulo:n===3?'Final Chapter':'Chapter '+(n+1),sub:CAPITULOS[t][n][1],clase:'bajo cap',atras:()=>this.elige(t),items:[['Fight '+(n===3?'the Vow':DATOS[r].nombre),versus],['Quit to title',titulo]]});
     if(n===2)Relato.carga('voto');if(n===3)Relato.carga(t+'_fin');
   },
 
