@@ -378,8 +378,8 @@ maia:{
     cLP:{st:4,ac:3,rc:10,dmg:3,box:[.2,1.25,.3,1],hs:16,bs:11,kb:.045,el:'corte',tr:'S'},
     cHP:{st:7,ac:5,rc:22,dmg:9,box:[0,1.35,.6,2.7],hs:24,bs:15,kb:.05,launch:.118,aire:1,el:'corte',tr:'S'},
     cLK:{st:5,ac:3,rc:10,dmg:3,box:[.2,1.15,0,.4],lvl:'l',hs:16,bs:11,kb:.045,el:'puno',tr:0},
-    cHK:{st:9,ac:4,rc:23,dmg:7,box:[.2,1.8,0,.5],lvl:'l',cae:1,hs:22,bs:15,kb:.08,el:'corte',tr:'S'},
-    jL:{st:4,ac:9,rc:5,dmg:4,box:[0,1.15,.2,1.1],lvl:'h',hs:17,bs:12,kb:.05,el:'corte',tr:'S'},
+    cHK:{st:9,ac:4,rc:23,dmg:7,box:[.2,1.8,0,.5],lvl:'l',cae:1,hs:22,bs:15,kb:.08,el:'puno',tr:0},
+    jL:{st:4,ac:9,rc:5,dmg:4,box:[0,1.15,.2,1.1],lvl:'h',hs:17,bs:12,kb:.05,el:'puno',tr:0},
     jH:{st:8,ac:6,rc:7,dmg:9,box:[0,1.7,0,1.6],lvl:'h',hs:22,bs:15,kb:.08,el:'corte',tr:'S'},
     TH:{agarre:1,st:5,ac:2,rc:22,dmg:12,alc:1,gt:46,gr:24,sep:.75,el:'corte'},
     iai:{esp:1,st:12,ac:5,rc:25,dmg:10,box:[.1,1.9,.4,1.7],hs:24,bs:12,kb:.1,mueve:[[5,17,.14,.19]],el:'trueno',tr:'S'},
@@ -393,11 +393,42 @@ maia:{
     {mov:'236236',b:'HP',id:'super',nombre:'Thousand Thunder Bloom',ver:'↓ ↘ → ↓ ↘ → + Y',nota:'Super. Needs a full meter.'},
     {mov:'c46',b:'P',id:'iai',nombre:'Thunderclap Draw',ver:'Hold ←, then → + X / Y',nota:'A flash of steel that crosses the arena. Y travels farther.'},
     {mov:'c28',b:'K',id:'grulla',nombre:'Rising Crane',ver:'Hold ↓, then ↑ + A / B',nota:'Beats jump-ins. Cannot be hit at the start.'},
-    {mov:'236',b:'P',id:'rayo',nombre:'Raijin\'s Fang',ver:'↓ ↘ → + X / Y',nota:'Crossed lightning. Y is faster.'},
-    {mov:'214',b:'P',id:'petalos',nombre:'Petal Storm',ver:'↓ ↙ ← + X / Y',nota:'Four cuts, moving forward. Y travels farther.'},
+    {mov:'236',b:'P',id:'rayo',nombre:'Raijin\'s Fang',ver:'↓ ↘ → + X / Y',nota:'A rising cut that throws lightning. Y is faster.'},
+    {mov:'214',b:'P',id:'petalos',nombre:'Petal Storm',ver:'↓ ↙ ← + X / Y',nota:'Four thrusts, moving forward. Y travels farther.'},
     {mov:'214',b:'K',id:'shunpo',nombre:'Flash Step',ver:'↓ ↙ ← + A / B',nota:'Vanishes in petals. A cuts from behind, B reappears far away.'},
   ],
   mecanica:['Raijin\'s Drums','Heavy normals, charge specials and motion specials each beat a drum when they connect, as long as it is not the same kind as last time. With three drums, the next special is a thunderbolt and hits much harder.'],
+},
+emma:{
+  nombre:'Emma',titulo:'The Stray of Light',color:'#ffe2a0',luz:0xffe9b8,vida:97,ancho:.28,alto:1.5,altoAg:1.03,cam:.045,corre:.095,atras:.044,salto:.142,saltoX:.058,
+  golpes:{ // báculo de cristal y alas: molesta de lejos y en el aire, y de cerca vive de apartarse a tiempo
+    LP:{st:5,ac:3,rc:9,dmg:4,box:[.1,1.25,.7,1.5],hs:16,bs:11,kb:.045,el:'puno',tr:0},
+    HP:{st:12,ac:4,rc:21,dmg:9,box:[.1,2,.4,2.1],hs:23,bs:15,kb:.1,el:'luz',tr:'S'},
+    LK:{st:5,ac:4,rc:11,dmg:4,box:[.1,1.2,.3,1.1],hs:16,bs:11,kb:.05,el:'puno',tr:0},
+    HK:{st:11,ac:4,rc:20,dmg:8,box:[.1,1.8,.5,1.7],hs:22,bs:16,kb:.12,el:'luz',tr:'S'},
+    cLP:{st:5,ac:3,rc:10,dmg:3,box:[.1,1.3,.3,1],hs:16,bs:11,kb:.045,el:'puno',tr:0},
+    cHP:{st:8,ac:5,rc:22,dmg:9,box:[0,1.35,.6,2.7],hs:24,bs:15,kb:.05,launch:.118,aire:1,el:'luz',tr:'S'},
+    cLK:{st:5,ac:4,rc:11,dmg:3,box:[.1,1.2,0,.42],lvl:'l',hs:16,bs:11,kb:.045,el:'puno',tr:0},
+    cHK:{st:10,ac:4,rc:22,dmg:7,box:[.1,1.9,0,.5],lvl:'l',cae:1,hs:22,bs:15,kb:.08,el:'luz',tr:'S'},
+    jL:{st:5,ac:9,rc:5,dmg:4,box:[0,1.05,.1,1.1],lvl:'h',hs:17,bs:12,kb:.05,el:'puno',tr:0},
+    jH:{st:9,ac:6,rc:7,dmg:9,box:[0,1.65,-.1,1.6],lvl:'h',hs:22,bs:15,kb:.08,el:'luz',tr:'S'},
+    TH:{agarre:1,st:5,ac:2,rc:22,dmg:12,alc:1,gt:46,gr:24,sep:.75,el:'luz'},
+    destello:{esp:1,st:14,ac:2,rc:24,dmg:8,sinCaja:1,proy:{tipo:'luz',en:14,vL:.05,vH:.09,y:1.05,box:[-.35,.35,-.42,.42],vida:190},hs:21,bs:15,kb:.07,el:'luz',tr:'S'},
+    alba:{esp:1,st:5,ac:14,rc:0,cae:1,dmg:11,box:[-.3,1.3,.4,2.7],hs:24,bs:17,kb:.06,launch:.112,aire:1,inv:[0,8],salta:{t:5,vy:.115,vyH:.142,vx:.022},rcSuelo:20,el:'luz',tr:'S'},
+    flor:{esp:1,st:17,ac:2,rc:17,dmg:10,sinCaja:1,proy:{tipo:'sello',en:17,L:1.2,H:2.7,mecha:30,brota:6,box:[-.5,.5,0,2.1],vida:44},hs:24,bs:18,kb:.03,launch:.09,aire:1,cae:1,el:'luz',tr:'S'},
+    picada:{esp:1,st:22,ac:22,rc:0,dmg:11,box:[-.2,1.3,-.3,1.1],lvl:'h',cae:1,hs:25,bs:16,kb:.08,salta:{t:6,vy:.118,vyH:.125,vx:.035,vxH:.062},rcSuelo:13,el:'luz',tr:'S'},
+    velo:{esp:1,st:9,ac:12,rc:22,dmg:9,golpesEn:[9,15],borra:1,box:[-1.1,1.3,0,2.1],hs:22,bs:15,kb:.09,el:'luz',tr:'S'},
+    super:{esp:1,sup:1,st:12,ac:44,rc:34,dmg:31,golpesEn:[12,20,28,36,50],box:[-1.2,3.2,0,2.6],hs:32,bs:22,kb:.02,cae:1,aire:1,inv:[0,16],pausa:52,pausaEn:4,el:'luz',tr:'S'},
+  },
+  especiales:[
+    {mov:'236236',b:'HP',id:'super',nombre:'Break of Day',ver:'↓ ↘ → ↓ ↘ → + Y',nota:'Super. Needs a full meter.'},
+    {mov:'623',b:'P',id:'alba',nombre:'First Light',ver:'→ ↓ ↘ + X / Y',nota:'Beats jump-ins. Cannot be hit at the start.'},
+    {mov:'236',b:'P',id:'destello',nombre:'Lantern Moth',ver:'↓ ↘ → + X / Y',nota:'A moth of light. X drifts slowly, Y is faster.'},
+    {mov:'214',b:'P',id:'flor',nombre:'Dawn Garden',ver:'↓ ↙ ← + X / Y',nota:'Plants a seed that blooms after a moment. Y plants it farther away.'},
+    {mov:'236',b:'K',id:'picada',nombre:'Falling Star',ver:'↓ ↘ → + A / B',nota:'Flies up and dives staff first. Must be blocked standing. B travels farther.'},
+    {mov:'214',b:'K',id:'velo',nombre:'Veil of Wings',ver:'↓ ↙ ← + A / B',nota:'Hits on both sides and erases projectiles.'},
+  ],
+  mecanica:['Three Moths','Every special that touches the rival, even a blocked one, brings a moth of light to her side. With three of them, the next special is bigger, hits harder and heals recent damage.'],
 },
 };
 // The Vow parte de las posturas de Vornak, con la cadera más alta, los brazos más abiertos y las plantas en el suelo
@@ -405,7 +436,7 @@ maia:{
 for(const[n,p]of Object.entries(DATOS.vornak.poses)){const q=P[n]={...p,j:0};if(q.hy)q.hy*=1.25;if(q.R)q.R=an(q.R,-1);if(q.L)q.L=an(q.L,1);for(const k of['FR','FL'])if(q[k])q[k]=pie(q[k])}
 Object.assign(P.stand,{lp:.08,hp:.1,R:[-.62,.05,.4],L:[.6,.05,.42]})}
 // Vaelen y Astrid parten de las posturas de Kaelor: casi todo su movimiento viene de las capturas
-for(const[t,d]of[['vaelen',{stand:{hy:.96,R:[-.3,.1,.2]},air:{R:[-.4,.4,.2],L:[.4,.4,.2]}}],['astrid',{stand:{hy:.97},air:{R:[-.35,.3,.15],L:[.3,.4,.2]}}],['lobo',{stand:{hy:1.05,R:[-.38,.12,.3],L:[.36,.05,.3]},air:{R:[-.4,.35,.2],L:[.36,.45,.2]}}],['lynk',{stand:{hy:.96,R:[-.36,.1,.1],L:[.3,.1,.36]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}],['isolde',{stand:{hy:.96,R:[-.3,.05,.25],L:[.26,.05,.3]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}],['paula',{stand:{hy:.98,R:[-.3,.1,.2],L:[.26,.1,.3]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}],['maia',{stand:{hy:.96,R:[-.3,.1,.2],L:[.26,.1,.3]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}]]){
+for(const[t,d]of[['vaelen',{stand:{hy:.96,R:[-.3,.1,.2]},air:{R:[-.4,.4,.2],L:[.4,.4,.2]}}],['astrid',{stand:{hy:.97},air:{R:[-.35,.3,.15],L:[.3,.4,.2]}}],['lobo',{stand:{hy:1.05,R:[-.38,.12,.3],L:[.36,.05,.3]},air:{R:[-.4,.35,.2],L:[.36,.45,.2]}}],['lynk',{stand:{hy:.96,R:[-.36,.1,.1],L:[.3,.1,.36]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}],['isolde',{stand:{hy:.96,R:[-.3,.05,.25],L:[.26,.05,.3]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}],['paula',{stand:{hy:.98,R:[-.3,.1,.2],L:[.26,.1,.3]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}],['maia',{stand:{hy:.96,R:[-.3,.1,.2],L:[.26,.1,.3]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}],['emma',{stand:{hy:.96,R:[-.3,.1,.2],L:[.26,.1,.3]},air:{R:[-.4,.35,.2],L:[.32,.3,.3]}}]]){
   const K=DATOS.kaelor.poses,P=DATOS[t].poses={};for(const n in K)P[n]={...K[n],...d[n]};
 }
 {const K=DATOS.kaelor.golpes,G=DATOS.lobo.golpes,de={embate:'ola',luna:'colmillo',remolino:'paso',salto:'jH'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
@@ -413,6 +444,7 @@ for(const[t,d]of[['vaelen',{stand:{hy:.96,R:[-.3,.1,.2]},air:{R:[-.4,.4,.2],L:[.
 {const K=DATOS.kaelor.golpes,G=DATOS.isolde.golpes,de={tiro:'ola',ronda:'paso',campanada:'colmillo',doblar:'ola',cielo:'jH'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
 {const K=DATOS.kaelor.golpes,G=DATOS.paula.golpes,de={vals:'paso',rosa:'colmillo',dedos:'ola',lucero:'ola',gjete:'jH'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
 {const K=DATOS.kaelor.golpes,G=DATOS.maia.golpes,de={iai:'paso',grulla:'colmillo',rayo:'ola',petalos:'paso',shunpo:'ola'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
+{const K=DATOS.kaelor.golpes,G=DATOS.emma.golpes,de={destello:'ola',alba:'colmillo',flor:'ola',picada:'jH',velo:'paso'};for(const n in G){const k=K[de[n]||n];G[n].k=k.k;if(k.gk)G[n].gk=k.gk}}
 {const G=DATOS.astrid.golpes;G.balaAlta={...G.bala,k:G.balaAlta.k,proy:{...G.bala.proy,alta:1}}}
 /* ---------- Focus, especiales EX y Ultras ---------- */
 // EX = versión reforzada de cada especial. Cuesta un cuarto de barra y usa los mismos dibujos que la normal, pero encendida.
@@ -427,6 +459,7 @@ const EX={
   isolde:{tiro:{dmg:15,cae:1,lanza:{de:.6,L:4.9,H:4.9}},ronda:{dmg:17,inv:[0,12],mueve:[[10,54,.045,.045]]},campanada:{dmg:14,inv:[0,16]},doblar:{dmg:11,cae:1,fuerza:2,proy:{vL:.14,vH:.14}},cielo:{dmg:15,inv:[0,12]}},
   paula:{vals:{dmg:16,inv:[0,12],mueve:[[8,48,.06,.06]]},rosa:{dmg:14,inv:[0,16]},dedos:{dmg:13,cae:1,mueve:[[4,14,.1,.1]]},lucero:{dmg:12,cae:1,fuerza:2,proy:{vL:.13,vH:.13}},gjete:{dmg:15,inv:[0,14],mueve:[[5,22,.095,.095]]}},
   maia:{iai:{dmg:14,cae:1,inv:[0,12],mueve:[[5,17,.2,.2]]},grulla:{dmg:14,inv:[0,16]},rayo:{dmg:12,cae:1,fuerza:2,proy:{vL:.15,vH:.15}},petalos:{dmg:16,inv:[0,12]},shunpo:{dmg:11,inv:[1,17]}},
+  emma:{destello:{dmg:12,cae:1,fuerza:2,proy:{vL:.1,vH:.1}},alba:{dmg:14,inv:[0,16]},flor:{dmg:13,cae:1,proy:{mecha:19,box:[-.7,.7,0,2.3]}},picada:{dmg:14,inv:[0,14]},velo:{dmg:13,inv:[0,14],cae:1}},
 };
 // Ultra: una entrada que, si toca, sigue sola con golpes del personaje (pasos) y remata con una versión mayor del súper. [golpe, daño]
 const ULTRAS={
@@ -440,9 +473,10 @@ const ULTRAS={
   isolde:{nombre:'Requiem for the Unforsworn',de:'ronda',g:{st:14,ac:8,golpesEn:0,box:[.1,2,0,2.2],mueve:[[3,14,.16,.16]]},pasos:[['LP',3],['HK',5],['HP',6],['super',19]]},
   paula:{nombre:'The Grand Finale',de:'vals',g:{st:14,ac:8,golpesEn:0,box:[.1,2,0,2.2],mueve:[[3,14,.16,.16]]},pasos:[['LP',3],['HK',5],['HP',6],['super',19]]},
   maia:{nombre:'Night of a Thousand Storms',de:'iai',g:{st:14,ac:8,box:[.1,2,0,2.2],mueve:[[3,14,.16,.16]]},pasos:[['LP',3],['HK',5],['HP',6],['super',19]]},
+  emma:{nombre:'The Longest Morning',de:'velo',g:{st:14,ac:8,golpesEn:0,borra:0,box:[.1,2,0,2.2],mueve:[[3,14,.16,.16]]},pasos:[['LP',3],['HK',5],['HP',6],['super',19]]},
 };
 // Golpes que rompen un Focus o una armadura
-const ROMPE={kaelor:['paso'],vornak:['embestida'],vaelen:['sello'],astrid:['frasco'],voto:['carga'],lobo:['salto'],lynk:['envite'],isolde:['cielo'],paula:['gjete'],maia:['iai']};
+const ROMPE={kaelor:['paso'],vornak:['embestida'],vaelen:['sello'],astrid:['frasco'],voto:['carga'],lobo:['salto'],lynk:['envite'],isolde:['cielo'],paula:['gjete'],maia:['iai'],emma:['picada']};
 for(const[t,d]of Object.entries(DATOS)){
   const G=d.golpes,U=ULTRAS[t];
   for(const id of ROMPE[t])G[id].romp=1;

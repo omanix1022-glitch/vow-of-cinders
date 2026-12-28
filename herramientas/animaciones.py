@@ -3,7 +3,7 @@
 # Guarda, a 30 cuadros por segundo, cuánto gira cada hueso respecto a la pose en T; actores.js lo pasa a cada personaje.
 import os,base64,json
 import numpy as np
-import fbx,glb,ue,captura,fenric,kaelor,vornak,vaelen,astrid,voto,centinela,isolde,paula,maia
+import fbx,glb,ue,captura,fenric,kaelor,vornak,vaelen,astrid,voto,centinela,isolde,paula,maia,emma
 from lugares import busca
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));K=busca('kaelor-animations')+'/';V=busca('vorna-animations')+'/';G=K+'great sword '
 E=busca('Vaelen, el Escriba sin Rostro animations')+'/';A_=busca('Astrid, la Sombra de la Plaga animations')+'/pistol '
@@ -53,6 +53,9 @@ CLIPS={
 KM=KG.replace('Large','Medium');KC=KM+'CombatMelee.glb#Melee_'
 CLIPS.update({n:(a,0,9999,'q') for n,a in dict(y_idle=U2+'Idle_Shield_Loop',y_rota=U2+'Idle_Shield_Break',y_carga=U2+'Shield_Dash',y_escudo=U2+'Shield_OneShot',y_rueda=U1+'Roll',y_tajo=U1+'Sword_Attack',
  y_desA=U2+'Slide_Start',y_desB=U2+'Slide_Exit',y_punza=KC+'1H_Attack_Stab',y_hacha=KC+'1H_Attack_Jump_Chop',y_golpea=KC+'Block_Attack',y_cae=KM+'General.glb#Death_A',y_sube=KM+'Simulation.glb#Lie_StandUp',y_cede=E+'Standing React Death Forward').items()})
+# Emma: las que eligió el jugador y no usaba nadie (Mixamo, Quaternius y KayKit)
+CLIPS.update({'xk_anda2':(G+'walk (2)',0,9999,'l'),'xk_alto':(G+'high spin attack',0,9999,'s'),'x_cubrefin':(E+'Standing Block End',0,9999,'q'),'x_conjura1':(U1+'Spell_Simple_Enter',0,9999,'q'),
+ 'x_deslizaini':(U2+'Slide_Start',0,9999,'s'),'x_corta2':(KC+'1H_Attack_Jump_Chop',0,9999,'s'),'x_aire':(KM+'MovementBasic.glb#Jump_Idle',0,9999,'q'),'x_invoca':(KM+'CombatRanged.glb#Ranged_Magic_Summon',0,9999,'q')})
 # Espada y escudo de Lynk (paquete de DOGUN en Fab). CC-BY 4.0, con crédito en CREDITS.txt. Van en un archivo aparte; sin él, movimientos.js usa las libres
 S_='ue:AS_SWS_'
 try:busca('AS_SWS_Idle_Combat.fbx');CLIPS.update({'s_idle':(S_+'Idle_Combat',0,9999,'q'),'s_cubre':(S_+'Guard_Loop',0,9999,'q'),'s_anda':(S_+'Walk_F_Loop_RM',0,9999,'l'),'s_trota':(S_+'Jog_F_Loop_RM',0,9999,'l'),
@@ -97,7 +100,7 @@ for n,c in CLIPS.items():
     for l in('Right','Left'):S+=[P[:,m(l+'Foot')]*es,P[:,m(l+'ToeBase')]*es]
     pol=[D(l+'UpLeg')[:,:,2] for l in('Right','Left')]
     ma=lambda l:P[:,ix(l+'Hand')]*.05+P[:,ix(l+'HandMiddle1')]*.95
-    dos=np.clip((.46-np.linalg.norm(ma('Right')-ma('Left'),axis=1))/.14,0,1) if n.startswith('k_') else np.zeros(len(fr))
+    dos=np.clip((.46-np.linalg.norm(ma('Right')-ma('Left'),axis=1))/.14,0,1) if n.startswith(('k_','xk_')) else np.zeros(len(fr))
     A=np.concatenate([np.concatenate(S,1)*8000,np.concatenate(pol,1)*32000,dos[:,None]*32000]+[cuat(D(b))*32000 for b in Q],1)
     A=np.clip(np.round(A),-32767,32767).astype('<i2');tot+=A.nbytes
     sal[n]={'i':c[1],'n':len(fr),'a':round(float(avance),4),'d':base64.b64encode(A.tobytes()).decode()};print(n,A.shape,'avance %.2f'%avance,'manos %.1f-%.1f'%(dos.min(),dos.max()),'cadera y %.2f-%.2f z %.2f-%.2f'%(S[0][:,1].min(),S[0][:,1].max(),S[0][:,2].min(),S[0][:,2].max()))
@@ -109,6 +112,7 @@ sal.update(centinela.crea(ref,base,Q,cuat,D_,{n:sal.pop(n) for n in list(sal) if
 sal.update(isolde.crea(ref,base,Q,cuat,D_,None,sal['e_muere'] if 'e_muere' in sal else sal['v_muere']))
 sal.update(paula.crea(ref,base,Q,cuat,D_,sal['e_muere'] if 'e_muere' in sal else sal['v_muere']))
 sal.update(maia.crea(ref,base,Q,cuat,D_,sal['e_muere'] if 'e_muere' in sal else sal['v_muere']))
+sal.update(emma.crea(ref,base,Q,cuat,D_,sal['e_muere'] if 'e_muere' in sal else sal['v_muere']))
 fab={n:sal.pop(n) for n in list(sal) if n.startswith('s_')}
 if fab:open(R+'/js/movimientoslynk.js','w',encoding='utf8',newline='\n').write('// Generado por herramientas/animaciones.py. Animaciones de DOGUN (CC-BY 4.0), adaptadas\nObject.assign(MOV3D.clips,'+json.dumps(fab,separators=(',',':'))+');\n')
 open(R+'/js/movimientos3d.js','w',encoding='utf8').write('// Generado por herramientas/animaciones.py a partir de Mixamo, Quaternius (CC0), KayKit (CC0), karate Kyokushin (CC0), ACCAD (CC-BY 3.0) y CMU. No editar a mano.\nconst MOV3D='+json.dumps({'base':base,'clips':sal},separators=(',',':'))+';\n');print('KB',tot//1024)

@@ -11,6 +11,7 @@ const COMBOS={
   lynk:[['First Watch','LP LK HP'],['Hold the Line','LP HP envite'],['Light of the Ward','r.HP HK disco'],['Over the Wall','jH LP LK HP'],['Raise the Banner','cHP ^ jL jH'],['Morning Bell','cLK cLP cHP alza'],['Beyond the Gate','cLK cLP cHP ^ jL jL jH'],['The Last Watch','jH LP LK HP HK envite super']],
   isolde:[['First Toll','LP LK HP'],['Dead Weight','LP HP tiro'],['Funeral Waltz','r.HP HK ronda'],['Falling Bell','jH LP LK HP'],['Raise the Dead','cHP ^ jL jH'],['Mourning Rite','cLK cLP cHP campanada'],['Over the Steeple','cLK cLP cHP ^ jL jL jH'],['Requiem','jH LP LK HP HK ronda super']],
   maia:[['First Cut','LP LK HP'],['Falling Petals','LP HP petalos'],['Running Thunder','r.HP HK petalos'],['From the Clouds','jH LP LK HP'],['Crane Takes Flight','cHP ^ jL jH'],['Sweep the Dojo','cLK cLP cHP grulla'],['Drums of War','cLK cLP cHP ^ jL jL jH'],['Thousand Blossoms','jH LP LK HP HK iai super']],
+  emma:[['Little Lights','LP LK HP'],['Wingbeat','LP HP velo'],['Running Barefoot','r.HP HK velo'],['Out of the Sky','jH LP LK HP'],['Take Wing','cHP ^ jL jH'],['Crack of Dawn','cLK cLP cHP alba'],['Above the Clouds','cLK cLP cHP ^ jL jL jH'],['Good Morning','jH LP LK HP HK velo super']],
   paula:[['First Position','LP LK HP'],['Plié','LP HP vals'],['Running Start','r.HP HK vals'],['From the Wings','jH LP LK HP'],['Lift','cHP ^ jL jH'],['Watch Your Feet','cLK cLP cHP rosa'],['Pas de Deux','cLK cLP cHP ^ jL jL jH'],['Curtain Call','jH LP LK HP HK vals super']],
 };
 const pasosDe=t=>t.split(' ');
@@ -84,7 +85,7 @@ function pasoHTML(tipo,p,cara,clase=''){
   if(p==='^'){v=flecha(8);n='Jump'}
   else if(s){
     n=s.nombre;const k=L===LETRAS.tactil?Tactil.especiales(d).indexOf(s):-1;
-    if(L===LETRAS.tactil&&id!=='balaAlta')v=id==='super'?tecla('SUP'):['',flecha(4,cara),flecha(2),flecha(6,cara)][k]+tecla('ESP');
+    if(L===LETRAS.tactil&&id!=='balaAlta')v=id==='super'?tecla('SUP'):['',flecha(4,cara),flecha(2),flecha(6,cara),flecha(1,cara)][k]+tecla('ESP');
     else v=[...s.mov].map(q=>q==='c'?'<u>hold</u>':flecha(+q,cara)).join('')+tecla(id==='balaAlta'||s.b==='HP'?'HP':'L'+s.b);
   }else{
     const b=id==='jL'?'LP':id==='jH'?'HP':id.replace('c','');n=(p!==id?'Run, then ':'')+(p!==id?NOMBRES[id].toLowerCase():NOMBRES[id].replace('Crouching heavy punch','Rising heavy punch').replace(' attack',''));
@@ -117,7 +118,7 @@ const Reto={
   },
   niveles(t,volver){
     const n=Math.min(8,this.de(t)+1);
-    abrir('pausa',{titulo:DATOS[t].nombre,sub:n<8?'Complete a challenge to unlock the next one':'',clase:'velo',atras:volver,items:[...COMBOS[t].slice(0,n).map(([m],i)=>[`${i+1}. ${m}${i<this.de(t)?' ✓︎':''}`,()=>this.juega(t,i)]),['Back',volver]]});marcar(Math.min(n-1,this.n),true);
+    abrir('pausa',{titulo:DATOS[t].nombre,sub:n<8?'Complete a challenge to unlock the next one':'',clase:'velo',atras:volver,items:[...COMBOS[t].slice(0,n).map(([m],i)=>[`${i+1}. ${m}`,()=>this.juega(t,i),,{hecho:i<this.de(t)}]),['Back',volver]]});marcar(Math.min(n-1,this.n),true);
   },
   pausa(i=0){
     const c=COMBOS[this.tipo][this.n];
@@ -142,7 +143,7 @@ const Reto={
   },
   antes(S){
     if(this.espera){if(--this.espera===0){if(this.demo){this.demo=null;recoloca(0)}else this.pasa()}return}
-    this.c.cuadro(S);if(Entreno.calma[1]>45&&!this.c.k)S.f.forEach(f=>{f.calor=f.rojo=f.runas=f.ven=f.marcas=f.dos=f.egida=f.estrellas=f.truenos=0});this.pinta();
+    this.c.cuadro(S);if(Entreno.calma[1]>45&&!this.c.k)S.f.forEach(f=>{f.calor=f.rojo=f.runas=f.ven=f.marcas=f.dos=f.egida=f.estrellas=f.truenos=f.luces=0});this.pinta();
   },
   evento(e,S){
     if(this.espera)return;this.c.evento(e,S);

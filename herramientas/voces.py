@@ -110,6 +110,16 @@ Then it thundered.
 It rained on the ashes all night. | She stood out in it, and got soaked. | Her teacher used to do the same.
 In the morning, she put her teacher's sword back where she had found it. | She bowed, | and told her about the thunder.
 She stayed, and built a ring of drums on the hill. | She planted cherry trees, too, | and a few springs later, they flowered.""",
+'emma':"""The light people live up in the mountains, with the moths. | They go to whatever is brightest, | and for three hundred years, that was the fire in the cathedral.
+Every midwinter, they flew down and danced on the roof. | Emma was the smallest. Her grandmother gave her a staff, | and asked her to hold it for a minute.
+On the way down, she saw a beacon on the mountain road. | She had never seen it lit before, so she went to look at that first.
+By the time she looked at the cathedral, it was on fire, | and everybody she knew had been on the roof.
+That was seven years ago. | She looks behind every light she finds, in case they are there. | So far, it has mostly been kitchens.""",
+'emma_fin':"""The fire went out, and it got very dark. | Emma had never been in the dark before. | She did not think much of it.
+So she climbed up to what was left of the roof, | and held up the staff.
+It was the only light in the kingdom. | They could see it from the sea.
+The first one arrived a little before dawn. | Then there were three, | and then the whole sky was full of them.
+Her grandmother came last, and asked for her staff back. | That was a long minute, said Emma.""",
 'juramento':"""A king asked for a fire that would never go out, | and his scribe wrote down how it should behave.
 It could not see, and it could not move. | It had one page of instructions, and it followed them.
 It kept the winter out for three hundred years. | Nobody ever came to the altar to thank it.

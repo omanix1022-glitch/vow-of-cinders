@@ -6,7 +6,7 @@ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),cargas=[],filas=[0,0,
 function textura(src,srgb){const t=new THREE.Texture(),i=new Image();i.src=src;t.image=i;t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;cargas.push(filas[cargas.length%4]=filas[cargas.length%4].then(()=>i.decode()).catch(()=>i.complete||new Promise(r=>{i.onload=i.onerror=r})).then(()=>{t.needsUpdate=true}));return t}
 const PIEZA={};
 for(const[n,d]of Object.entries(MODELOS3D)){
-  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65,lobo:2.4,filo1:1.28,filo2:1.28,lynk:2,tajo:1.2,egida:.78,isolde:1.95,campana:.88,paula:1.48,mazo:1.75,maia:1.66,katana:1.3}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
+  const esc={kaelor:2.05,vornak:2.6,espada:1.45,vaelen:2.05,astrid:1.92,voto:2.65,lobo:2.4,filo1:1.28,filo2:1.28,lynk:2,tajo:1.2,egida:.78,isolde:1.95,campana:.88,paula:1.48,mazo:1.75,maia:1.66,katana:1.3,emma:1.7,alas:1.7,baston:1.36}[n],g=new THREE.BufferGeometry(),p=new Uint16Array(bytes(d.P).buffer),u=new Uint16Array(bytes(d.U).buffer),P=new Float32Array(p.length),U=new Float32Array(u.length);
   for(let i=0;i<p.length;i++)P[i]=(d.min[i%3]+p[i]/65535*d.tam[i%3])*esc;for(let i=0;i<u.length;i++)U[i]=d.umin[i%2]+u[i]/65535*d.utam[i%2];
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(bytes(d.N).buffer),3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
   const I=bytes(d.I);g.setIndex(new THREE.BufferAttribute(d.n<65536?new Uint16Array(I.buffer):new Uint32Array(I.buffer),1));
@@ -79,7 +79,8 @@ class Figura{
       lynk:'float k=smoothstep(1.7,2.6,c.r/(c.g+.004))*(1.-smoothstep(.25,.4,c.r));diffuseColor.rgb=mix(c*vec3(1.05,1.08,1.14),vec3(c.r*.3+c.g*.3,c.r*.75+c.g*.4,c.r*.42),k);',
       isolde:'float g=dot(c,vec3(.3,.59,.11));diffuseColor.rgb=mix(c,vec3(g*1.55+.012,g*.62,g*.5),.85);',
       paula:'float k=smoothstep(1.5,2.4,c.r/(c.g+.004));diffuseColor.rgb=mix(c*vec3(.94,1.,1.12),vec3(c.r*.4,c.g+c.r*.12,c.r*.95),k);',
-      maia:'float k=smoothstep(1.7,2.6,c.r/(c.g+.004));diffuseColor.rgb=mix(c*vec3(.94,1.,1.12),vec3(c.r*.28,c.g+c.r*.2,c.r*.95),k);'}[tipo]+'}')};
+      maia:'float k=smoothstep(1.7,2.6,c.r/(c.g+.004))*(1.-smoothstep(.1,.16,c.g))*step(vMapUv.y,.8);diffuseColor.rgb=mix(c*vec3(.94,1.,1.12),vec3(c.r*.28,c.g+c.r*.2,c.r*.95),k);',
+      emma:'float h=max(c.r,max(c.g,c.b)),k=smoothstep(.3,.6,h)*(1.-smoothstep(.14,.3,(h-min(c.r,min(c.g,c.b)))/(h+.004)));diffuseColor.rgb=mix(c,c*vec3(.34,.4,.86),k);'}[tipo]+'}')};
     // destello del cuerpo al recibir un golpe, más fuerte en el contorno
     // la piel que se estira bajo los brazos del jefe queda con las normales del revés: ahí manda la cara
     if(tipo==='voto'){const color=this.mat.onBeforeCompile;this.mat.onBeforeCompile=s=>{color.call(this.mat,s);if(alt)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=totalEmissiveRadiance.bgr*vec3(1.,1.2,1.)+totalEmissiveRadiance.g*vec3(0.,.5,.3);');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','{vec3 c=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal=normalize(mix(c,normal,smoothstep(-.1,.45,dot(c,normal))));}\n#include <normal_fragment_maps>')}};
@@ -144,6 +145,30 @@ class Figura{
       R=this.pega(group(),'Spine2',0,.8,-.2);this.tambores=[-1,0,1].map(i=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({map:tex,color:rojo,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.set(0,.34-Math.abs(i)*.12,i*.36);m.rotation.y=Math.PI/2;R.add(m);return m}); // de cara a la cámara
     this.raijin=(n,k,t)=>this.tambores.forEach((m,i)=>{const on=i<n||k>.9?1:0;m.material.opacity+=((on?.85+.15*Math.sin(t*9+i):.1)-m.material.opacity)*.15;m.rotation.z=t*(on?2.2:.3)});
     this.aura=(k,t)=>{const v=THREE.MathUtils.smoothstep(k,.5,.9),l=.86+Math.sin(t*1.7)*.05*(1-v)+(Math.sin(t*11)*.09+Math.sin(t*23)*.05)*v;halo.material.opacity=Math.min(.42,k*.28)*l;halo.scale.setScalar(2+k*.45+Math.sin(t*6)*.08);alma.material.opacity=Math.min(.12,k*.07)*l;luz.intensity=k*2*l;mat.emissiveIntensity=k*1.5*l};
+  }
+  // Emma: un báculo de cristal, alas que baten solas y tres mariposas de luz que se le van juntando alrededor
+  emma(alt){
+    const S=PIEZA.baston,A=PIEZA.alas,e=A.esc,luz=alt?0x9db4ff:0xffe9b8,claro=alt?0xdfe6ff:0xfff8e8,irisa=alt?0xb89cff:0xffc2ec,hazte=k=>{const m=new THREE.MeshStandardMaterial({map:S.tex,roughnessMap:S.orm,metalnessMap:S.orm,roughness:1,metalness:.6,envMapIntensity:1.4,side:THREE.DoubleSide,...k});m.onBeforeCompile=pulir;m.customProgramCacheKey=()=>'acero';return m};
+    this.cristal=hazte({emissive:luz,emissiveIntensity:.35});this.sword=group(this.B);this.sword.scale.setScalar(.68);mesh(S.g,[hazte(),this.cristal],this.sword,0,.27*S.esc,0,0,0,Math.PI).frustumCulled=false;this.filoR=[.5,1.02];this.baculo=true;
+    const punta=glow(this.sword,luz,.8,0,-.92,0,.3),nucleo=glow(this.sword,claro,.3,0,-.92,0,.5);this.farol=group(this.sword,0,-.92,0);
+    // las alas: el aleteo va en la tarjeta gráfica; cada lado gira sobre la espalda y la punta llega más tarde
+    const u=this.uAla={uA:{value:.5},uV:{value:0},uT:{value:0},uK:{value:0},uC:{value:new THREE.Color(irisa)},uD:{value:new THREE.Color(luz)}},mat=new THREE.MeshStandardMaterial({map:A.tex,roughness:.35,metalness:.1,envMapIntensity:1.3,side:THREE.DoubleSide,transparent:true,opacity:.86,depthWrite:false});
+    mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
+      s.vertexShader='uniform float uA,uV,uT;varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>',`vP=position;float l=position.x<0.?-1.:1.,r=abs(position.x)/${e.toFixed(2)},baja=1.-smoothstep(.3,.62,position.y/${e.toFixed(2)}),q=(uA+uV*sin(uT-r*2.6-baja*.9)*(.55+r))*smoothstep(0.,.12,r)*(1.-.45*baja),zz=position.z-.02;vec3 transformed=vec3(l*(abs(position.x)*cos(q)+zz*sin(q)),position.y,.02+zz*cos(q)-abs(position.x)*sin(q));`);
+      s.fragmentShader='uniform float uK;uniform vec3 uC,uD;varying vec3 vP;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`float f=1.-abs(dot(normal,normalize(vViewPosition))),o=vP.x*vP.x*3.+vP.y*2.6+f*2.4;vec3 n=.5+.5*cos(6.283*(o+vec3(0.,.33,.67)));outgoingLight=outgoingLight*mix(vec3(1.),.62+.6*n,.5)+uC*pow(f,2.)*.35+(uD*.55+n*.3)*uK;diffuseColor.a*=mix(.74,1.,smoothstep(0.,.8,f));\n#include <opaque_fragment>`)};
+    mat.customProgramCacheKey=()=>'alas';this.matAla=mat;
+    const W=this.pega(group(),'Spine2',0,.68,.02),w=mesh(A.g,mat,W,0,-.68*e,-.02*e);w.frustumCulled=false;w.renderOrder=2;
+    const halo=this.pega(glow(this.B,luz,2.3,0,0,0,0),'Spine2',0,.62,0),alma=this.pega(glow(this.B,claro,1.15,0,0,0,0),'Spine2',0,.62,0),foco=this.pega(new THREE.PointLight(luz,0,3.4,1.7),'Spine2',0,.8,.9),brillo=new THREE.PointLight(luz,.6,1.6,1.8);this.farol.add(brillo);
+    this.colAura=new THREE.Color(luz);this.mat.roughness=1.25;this.mat.envMapIntensity=1.05;
+    // mariposas de luz: dos medias alas que se pliegan
+    const tex=canvasTex(64,128,g=>{g.translate(0,64);for(const[r,a]of[[16,.35],[5,1]]){g.shadowBlur=r;g.shadowColor='#fff';g.globalAlpha=a;g.fillStyle='#fff';g.beginPath();g.moveTo(2,2);g.bezierCurveTo(14,-42,52,-50,54,-28);g.bezierCurveTo(54,-8,26,2,4,4);g.bezierCurveTo(34,6,42,24,32,36);g.bezierCurveTo(20,46,6,22,2,6);g.fill()}}),
+      mm=new THREE.MeshBasicMaterial({map:tex,color:luz,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),pl=new THREE.PlaneGeometry(.1,.2).translate(.05,0,0),R=this.pega(group(),'Spine1',0,.7,0),
+      marip=[0,1,2].map(()=>{const g=group(R),alas=[0,1].map(()=>{const p=new THREE.Mesh(pl,mm);g.add(p);return p});g.add(glow(g,luz,.3,0,0,0,.4));g.scale.setScalar(.001);return{g,alas}});
+    this.mariposas=(n,t)=>marip.forEach(({g,alas},i)=>{const a=t*1.1+i*2.094,q=g.scale.x+((i<n?1:.001)-g.scale.x)*.12;g.position.set(Math.cos(a)*.5,.2+Math.sin(t*2.3+i*2)*.1,Math.sin(a)*.5);g.scale.setScalar(q);g.visible=q>.02;g.rotation.set(-.5,-a,0);const v=.5+.75*Math.sin(t*15+i*2);alas[0].rotation.y=-v;alas[1].rotation.y=Math.PI+v});
+    this.vuelo=0;let v=0,ant=0;
+    this.anim.push(t=>{const dt=Math.min(.05,Math.max(0,t-ant));ant=t;v+=(this.vuelo-v)*Math.min(1,dt*9);u.uT.value+=dt*(2.2+v*22);u.uV.value=.07+v*.38;u.uA.value=.42-v*.12});
+    this.aura=(k,t)=>{const s=THREE.MathUtils.smoothstep(k,.5,.9),l=.86+Math.sin(t*1.7)*.05*(1-s)+(Math.sin(t*11)*.09+Math.sin(t*23)*.05)*s;halo.material.opacity=Math.min(.2,k*.12)*l;halo.scale.setScalar(2+k*.45+Math.sin(t*6)*.08);alma.material.opacity=Math.min(.05,k*.03)*l;foco.intensity=k*.8*l;
+      punta.material.opacity=Math.min(.9,.2+k*.55)*l;punta.scale.setScalar(.6+k*.7);nucleo.material.opacity=Math.min(1,.4+k*.5);brillo.intensity=.5+k*1.6;this.cristal.emissiveIntensity=.3+k*1.3*l;u.uK.value+=(k*.55-u.uK.value)*.15};
   }
   // Lynk: espada en la derecha y escudo en el antebrazo izquierdo. Las runas de los dos se encienden al cubrirse
   lynk(alt){

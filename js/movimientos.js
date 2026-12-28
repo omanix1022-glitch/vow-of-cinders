@@ -231,13 +231,23 @@ paula:{estados:{
 maia:{estados:{ // dos katanas; los clips m_* van dos a uno, como los p_*
   idle:{c:'m_guardia',ciclo:1},crouch:{c:'m_agacha',ciclo:1},adelante:{c:'m_anda',amp:1.1},atras:{c:'m_atras',amp:1.1},prejump:{c:'m_salta',k:[[0,6],[4,28]]},air:{c:'m_aire',vuelo:[0,78],aire:1},land:{c:'m_salta',rec:[62,114]},run:{c:'m_corre',amp:1.1},back:{c:'m_huye',k:[[0,2],[22,50]]},
   block:{c:'m_tapa',rec:[0,34]},blockc:{c:'m_tapab',rec:[0,34]},hit:{c:'e_golpeI',rec:[6,26,84]},hitm:{c:'e_golpeD',rec:[6,28,84]},hitc:{c:'k_golpe5',rec:[4,20,56]},
-  thrown:{c:'f_vuela',k:[[0,2],[10,20]]},launch:{c:'f_vuela',vuelo:[2,38],aire:.6},down:[{c:'f_vuela',k:[[0,38],[6,50.6]]},{desde:5,c:'u_vuela',k:[[5,28],[12,36],[22,50]]}],getup:{c:'u_levanta',k:[[0,6],[10,42],[20,78]]},
+  thrown:{c:'f_vuela',k:[[0,2],[10,20]]},launch:{c:'f_vuela',vuelo:[2,38],aire:.6},down:[{c:'f_vuela',k:[[0,38],[6,50.6]]},{desde:5,c:'u_vuela',k:[[5,28],[12,36],[22,50]]}],getup:{c:'m_levanta',k:[[0,0],[20,42]]},
   win:{c:'m_vence',k:[[0,0],[99,198]]}},golpes:{
   LP:{c:'m_lp',k:[[0,0],[16,32]]},HP:{c:'m_hp',k:[[0,0],[16,32],[36,68]]},LK:{c:'m_lk',k:[[0,0],[18,36]]},HK:{c:'m_hk',k:[[0,0],[14,28],[33,64]]},
   cLP:{c:'m_clp',k:[[0,0],[17,34]]},cHP:{c:'m_chp',k:[[0,0],[34,68]]},cLK:{c:'m_clk',k:[[0,0],[18,36]]},cHK:{c:'m_chk',k:[[0,0],[18,36],[36,70]]},
   jL:{c:'m_jl',k:[[0,0],[18,36]],aire:1},jH:{c:'m_jh',k:[[0,0],[21,42]],aire:1},TH:{c:'m_toma',k:[[0,0],[29,58]]},TH_g:{c:'m_lanza',k:[[0,0],[46,92]]},
   iai:{c:'m_iai',k:[[0,0],[7,12],[12,23],[26,44],[42,74]]},grulla:{c:'m_grulla',k:[[0,0],[46,92]],aire:1.05},rayo:{c:'m_rayo',k:[[0,0],[41,82]]},petalos:{c:'m_petalos',k:[[0,0],[38,76],[57,104]]},
   shunpo:{c:'m_shunpo',k:[[0,0],[39,78]]},super:{c:'m_super',k:[[0,0],[88,176]],pausa:[8,12]}}},
+emma:{estados:{ // báculo y alas; mezcla de clips de otros y suyos (em_*), elegida por el jugador
+  idle:{c:'p_guardia',ciclo:1},crouch:{c:'e_agacha',ciclo:1},adelante:{c:'k_paso',amp:1},atras:{c:'xk_anda2',amp:1},prejump:{c:'em_salta',k:[[0,6],[4,28]]},air:{c:'x_aire',vuelo:[0,64],aire:1},land:{c:'em_salta',rec:[62,114]},run:{c:'k_corre',amp:1},back:{c:'p_huye',k:[[0,2],[22,50]]},
+  block:{c:'x_cubrefin',rec:[0,14]},blockc:{c:'i_tapab',rec:[0,34]},hit:{c:'e_golpeI',rec:[6,26,84]},hitm:{c:'e_golpeD',rec:[6,28,84]},hitc:{c:'k_golpe5',rec:[4,20,56]},
+  thrown:{c:'f_vuela',k:[[0,2],[10,20]]},launch:{c:'f_vuela',vuelo:[2,38],aire:.6},down:[{c:'f_vuela',k:[[0,38],[6,50.6]]},{desde:5,c:'u_vuela',k:[[5,28],[12,36],[22,50]]}],getup:{c:'u_levanta',k:[[0,6],[10,42],[20,78]]},
+  win:{c:'p_triunfo',k:[[0,0],[174,174]]}},golpes:{
+  LP:{c:'u_jab',k:[[0,2],[6,15],[16,37]]},HP:{c:'xk_alto',k:[[0,37],[13,68],[36,112]]},LK:{c:'e_patada',k:[[0,35],[6,49],[19,78]]},HK:{c:'p_pieaire',k:[[0,4],[12,33],[34,78]]},
+  cLP:{c:'m_hp',k:[[0,10],[6,24],[17,48]]},cHP:[{c:'x_corta2',k:[[0,0],[5,10]]},{desde:4,c:'x_corta2',k:[[4,36],[7,39.5],[9,43],[34,80]]}],cLK:{c:'p_piebajo',k:[[0,22],[6,36],[19,65]]},cHK:{c:'x_deslizaini',k:[[0,0],[11,20],[20,34],[35,8]]},
+  jL:{c:'x_corta2',k:[[0,32],[6,46],[18,72]],aire:1},jH:{c:'s_salto',k:[[0,28],[10,49],[21,80]],aire:1},TH:{c:'e_mano3',k:[[0,40],[6,54],[29,105]]},TH_g:{c:'e_empuja',k:[[0,58],[24,83],[46,131]]},
+  destello:{c:'x_conjura1',k:[[0,0],[14,24],[39,32]]},alba:{c:'em_alba',k:[[0,0],[47,94]],aire:1.05},flor:{c:'x_invoca',k:[[0,145],[17,186],[35,226]]},picada:{c:'p_giro',k:[[0,0],[23,33],[55,76]]},
+  velo:{c:'em_velo',k:[[0,0],[42,84]]},super:{c:'e_mano3',k:[[0,23],[4,30],[5,38],[13,54],[89,126]],pausa:[30,38]}}},
 lynk:{ // espada y escudo
   estados:{
     idle:{c:'s_cubre',ciclo:1},crouch:{c:'y_bajo',ciclo:1},adelante:{c:'s_anda',amp:1},atras:{c:'s_anda',amp:1},
@@ -268,7 +278,7 @@ if(!MOV3D.clips.s_idle){
   const LIBRE={s_idle:['y_idle'],s_cubre:['y_idle'],s_anda:['k_paso'],s_trota:['k_corre'],s_golpe:['y_rota',[0,0],[26,20],[84,64]],s_esquiva:['y_rueda',[6,4],[66,72]],s_combo1:['y_tajo',[11,6],[21,19],[25,24],[28,28],[38,40]],s_combo2:['y_tajo',[3,2],[17,23],[21,27],[50,38],[98,72]],
     s_doble:['k_golf',[8,0],[28,58],[34,65],[51,90],[130,144]],s_salto:['y_hacha',[0,5],[8,14],[26,27],[43,38],[50,46],[70,60],[135,80]]};
   const pasa=(P,x)=>{let i=1;while(i<P.length-1&&x>P[i][0])i++;const[a,b]=P[i-1],[c,d]=P[i];return b+(d-b)*Math.max(0,Math.min(1,(x-a)/(c-a)))};
-  for(const g of Object.values(MOVER.lynk))for(const x of Object.values(g).flat()){
+  for(const g of [MOVER.lynk,MOVER.emma].flatMap(Object.values))for(const x of Object.values(g).flat()){
     const[c,...P]=LIBRE[x.c]||[];if(!c)continue;if(c[0]==='k'&&x.amp)x.arriba='y_idle';x.c=c;
     if(P.length){if(x.k)x.k=x.k.map(([t,v])=>[t,pasa(P,v)]);if(x.rec)x.rec=x.rec.map(v=>pasa(P,v));if(x.pausa)x.pausa=x.pausa.map(v=>pasa(P,v))}
   }
@@ -285,6 +295,7 @@ for(const[t,foco,suelta,cae]of[
   ['isolde',{c:'i_lena',k:[[0,6],[14,34],[62,44]]},{c:'i_lena',k:[[0,42],[9,62.4],[13,72],[34,134]]},{c:'i_cede',k:[[0,2],[20,60],[54,140],[72,200]]}],
   ['paula',{c:'p_hacha',k:[[0,0],[14,34],[62,42]]},{c:'p_hacha',k:[[0,40],[9,60],[13,70],[34,180]]},{c:'p_cede',k:[[0,2],[20,60],[54,140],[72,200]]}],
   ['maia',{c:'m_hp',k:[[0,0],[14,16],[62,19]]},{c:'m_hp',k:[[0,18],[9,26],[13,32],[34,68]]},{c:'m_cede',k:[[0,2],[20,60],[54,140],[72,200]]}],
+  ['emma',{c:'em_hp',k:[[0,0],[14,16],[62,19]]},{c:'em_hp',k:[[0,18],[9,27],[13,32],[34,72]]},{c:'em_cede',k:[[0,2],[20,60],[54,140],[72,200]]}],
 ]){
   const E=MOVER[t].estados,G=MOVER[t].golpes,s=[].concat(G.super).map(x=>({...x})),b=[].concat(G[DATOS[t].golpes.ultra.base]).map(x=>({...x}));
   E.foco=foco;G.foco=suelta;E.derrumbe=cae;E.dash={...E.run};

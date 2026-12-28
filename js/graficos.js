@@ -55,7 +55,8 @@ const Graficos={
   /* ---------- menú ---------- */
   menu(volver,i=0){
     const v=this.v,nota=t=>()=>{$('menu').querySelector('.sub').textContent=typeof t==='function'?t():t},items=[];
-    const fila=(nom,k,L,t,pon)=>{const n=items.length,j=L.findIndex(([x])=>x===v[k]);items.push([nom+': '+(j<0?k==='calidad'?'Custom':L[0][1]:L[j][1]),()=>{const x=L[(j+1)%L.length][0];pon?pon(x):this.cambia(k,x);this.menu(volver,n)},nota(t)])},si=[[true,'On'],[false,'Off']];
+    const fila=(nom,k,L,t,pon)=>{const n=items.length,j=L.findIndex(([x])=>x===v[k]);const da=d=>{const x=L[j<0?d>0?0:L.length-1:(j+d+L.length)%L.length][0];pon?pon(x):this.cambia(k,x);this.menu(volver,n)};
+      items.push([nom,()=>da(1),nota(t),{v:j<0?k==='calidad'?'Custom':L[0][1]:L[j][1],da}])},si=[[true,'On'],[false,'Off']];
     fila('Quality','calidad',[['auto','Auto'],['low','Low'],['medium','Medium'],['high','High'],['ultra','Ultra']],()=>v.calidad==='auto'?'Looks its best and lowers the resolution by itself if the game slows down.':v.calidad==='custom'?'Your own mix of the settings below.':'Fixed quality. Choose Auto if the game slows down.',x=>this.nivel(x));
     fila('Resolution','res',[...(LIGERO?[[.5,'50%']]:[]),[.7,'70%'],[.85,'85%'],[1,'100%'],[1.25,'125%'],[1.5,'150%']],()=>{const c=esc.r.domElement;return`Now drawing at ${c.width} x ${c.height}. Above 100% is sharper and much heavier.`});
     fila('Antialiasing','aa',[[0,'Off'],[2,'2x'],[4,'4x'],...(LIGERO||esc.r.capabilities.maxSamples<8?[]:[[8,'8x']])],'Smooths the edges of characters and weapons.');

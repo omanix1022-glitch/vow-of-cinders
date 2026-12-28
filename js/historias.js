@@ -46,13 +46,18 @@ const HISTORIAS={
     'One year the thunder went west, to a kingdom that was on fire, and stayed there. Her teacher took one of her two swords and went to bring it back. She told Maia to count the seconds after the lightning.',
     'Maia counted for seven years. Then she crossed the sea behind a storm and found her teacher’s sword standing in the ashes by a burned gate. She fights with both of them now.'],
     busca:'What happened to her teacher.'},
+  emma:{texto:[
+    'The light people live up in the mountains, with the moths. They have wings, and they go to whatever is brightest. For three hundred years that was the fire in the cathedral, so they flew down every midwinter and danced on the roof.',
+    'Seven years ago Emma’s grandmother gave her the staff, and asked her to hold it for a minute. On the way down Emma saw a beacon on the mountain road and stopped to look at it. By the time she looked at the cathedral it was on fire, and everybody else had been on the roof.',
+    'She has been looking behind lights ever since, in case they are there. So far it has been kitchens, and one very surprised miller. She is still holding the staff.'],
+    busca:'Her family. She is going through the lights one by one.'},
   voto:{texto:[
     'The vow started as one page of writing. A king wanted a fire that would never go out, and his scribe wrote down how it should behave. They laid the page on an altar and lit it, and the fire has done what it says ever since.',
     'It kept the winter out for three hundred years, and it learned the name of every knight who swore to it. Then one night a line had changed. The new line said to burn, so it burned the kingdom it had been protecting.',
     'There is nobody left to keep warm, and the page still says to keep burning. The vow has made itself a body from the armor of the knights who swore to it, and climbed down from the altar.'],
     busca:'Someone who can tell it to stop.'},
 };
-const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'alba',isolde:'torre',paula:'fragua',maia:'hielo'}; // el lugar de cada uno
+const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'alba',isolde:'torre',paula:'fragua',maia:'trueno',emma:'alba'}; // el lugar de cada uno
 
 // Sin acciones: elegir guerrero. Con acciones: el menú de la historia de t0 (las pone Cuento)
 function historias(t0,acciones,volver=titulo){

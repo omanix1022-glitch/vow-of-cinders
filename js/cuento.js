@@ -47,6 +47,11 @@ const CAPITULOS={
     ['vornak','There is a rumble under the ice, and Maia starts to count. It is too regular for thunder. Somebody is breathing down there.','“She stood on my ice and beat a drum,” said the guardian. “It sounded like spring. Then the bells rang, and she ran toward the fire.”'],
     ['kaelor','The road ends at a burned gate. The knight on guard looks at her two swords for a while, and lowers his own.','“She was not one of us,” said Kaelor. “She held this door open until the last child was out. I put her sword there myself.”'],
     ['voto','Lightning strikes inside the cathedral, and the thunder comes at the same moment. It has been shut in there with the fire for seven years.']],
+  emma:[
+    ['lynk','Emma knows this beacon. It is the one that made her late. The man standing next to it wants to know the watchword.','“I lit it for my relief,” said Lynk. “I never knew that anybody came to look.” He pointed down into the valley, at a window that has been lit every night since.'],
+    ['vaelen','It is a reading lamp, in an archive with no windows of its own. Emma goes in to look behind it, and knocks over the ink.','“I wrote that fire to be the brightest thing in the world,” said Vaelen. “I did not think about who else would come to it. Ask the bell ringer. It was her roof.”'],
+    ['isolde','There are still lanterns burning in the ruined tower. Emma is looking behind the third one when somebody picks up the bell.','“I heard you all up there every winter,” said Isolde. “When I rang for the first knight you took off, in every direction. The roof was empty when it fell.”'],
+    ['voto','So they are alive, and each of them is out there looking behind a different light. Nobody will ever see hers next to this one. It has to go out.']],
   voto:[
     ['astrid','Somebody else wrote one line of the page. The ink smells of medicine, and the vow has followed the smell to her city.','“I told you to burn the sickness,” said Astrid. “You did what I wrote. I wrote it badly.”'],
     ['vornak','The vow was written to keep the winter outside the walls. The winter has antlers, and it is standing at the door.','Vornak sat down in the snow. He held up his wrists, so that the vow could see what the chains had done.'],

@@ -316,9 +316,10 @@ class Actor{
     }
     for(const n of['HeadTop_End','LeftToe_End','RightToe_End'])m.sigue(h[n]);
     // telas
+    if(m.mariposas)m.vuelo=['air','launch'].includes(f.st)||y>.05?1:f.st==='win'?.45:f.st==='run'||f.st==='back'||f.st==='atk'&&f.mv.esp?.8:f.paso?.25:0;
     m.anim.forEach(g=>g(this.t));
     const suelo=q=>{const w=y+q.y;if(w<.025)q.y+=.025-w},mi=m.miembros;
-    const J=this.jefe,ch=[[C.p,h.Spine1.p,J?.26:vk?.17:.19],[h.Spine1.p,h.Neck.p,J?.28:vk?.17:.18]];for(const s of[-1,1])ch.push([mi[s].T.p,mi[s].N.p,J?.23:vk?.13:.125,1],[mi[s].N.p,mi[s].A.p,J?.17:vk?.08:.1,1]);if(m.mazo||m.acero)for(const q of ch)q[2]*=m.mazo?.7:.8;
+    const J=this.jefe,ch=[[C.p,h.Spine1.p,J?.26:vk?.17:.19],[h.Spine1.p,h.Neck.p,J?.28:vk?.17:.18]];for(const s of[-1,1])ch.push([mi[s].T.p,mi[s].N.p,J?.23:vk?.13:.125,1],[mi[s].N.p,mi[s].A.p,J?.17:vk?.08:.1,1]);if(m.mazo||m.acero||m.baculo)for(const q of ch)q[2]*=m.mazo?.7:m.baculo?.72:.8;
     for(const T of m.telas)T.paso(dt,this.t,_mv.set(0,dy,mov),_gr,T.t.nombre==='cadena'?[]:ch,suelo);
     if(m.runas){ // espada al rojo
       this.calorV+=((f.rojo?1:0)-this.calorV)*Math.min(1,dt*4);const k=this.calorV,l=.85+Math.sin(this.t*9)*.1;
@@ -338,8 +339,9 @@ class Actor{
     }
     if(m.campana)m.campana.paso(this,f,t,dt,mov,dy,y);
     if(m.aura){ // la luz rosa de Paula: entera en los especiales, un hilo por cada estrella ganada
-      const q=atk&&g.esp?(g.sup?1.5:f.pot||g.ex?1.3:1):f.st==='win'?.45:(f.estrellas||f.truenos||0)*.1;this.calorV+=(q-this.calorV)*Math.min(1,dt*(q>this.calorV?16:5));
-      const k=this.calorV,c=m.colAura;m.aura(k,this.t);if(m.raijin)m.raijin(f.truenos||0,k,this.t);m.golpe.value.x+=c.r*k*.8;m.golpe.value.y+=c.g*k*.8;m.golpe.value.z+=c.b*k*.8;
+      const q=atk&&g.esp?(g.sup?1.5:f.pot||g.ex?1.3:1):f.st==='win'?.45:(f.estrellas||f.truenos||f.luces||0)*.1;this.calorV+=(q-this.calorV)*Math.min(1,dt*(q>this.calorV?16:5));
+      const k=this.calorV,c=m.colAura,z=m.mariposas?.16:.8;m.aura(k,this.t);if(m.raijin)m.raijin(f.truenos||0,k,this.t);if(m.mariposas)m.mariposas(f.luces||0,this.t);m.golpe.value.x+=c.r*k*z;m.golpe.value.y+=c.g*k*z;m.golpe.value.z+=c.b*k*z; // Emma va de blanco: con más se quema
+
     }
     m.sube();
   }

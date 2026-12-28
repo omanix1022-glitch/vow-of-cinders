@@ -1,18 +1,21 @@
-# Movimientos de Maia: una katana en cada mano. La guardia es ancha y baja, de costado, con el pecho hacia la cámara:
-# la derecha alta y atrás junto a la cabeza, la izquierda baja cruzada por delante. Todos los golpes salen de ella y vuelven a ella.
-# Caminar, correr, agacharse y saltar son capturas de CMU (libres). animaciones.py llama a crea() y guarda los clips en js/movimientos3d.js.
+# Movimientos de Maia: una katana en cada mano. La guardia es ancha y muy baja, de costado, con el pecho hacia la cámara:
+# una hoja sobre la cabeza y la otra abajo, las dos apuntando al rival, como unas fauces abiertas. Todos los golpes salen de ella y vuelven a ella.
+# La carrera, el despegue y las dos patadas de pie son capturas de CMU (libres). animaciones.py llama a crea() y guarda los clips en js/movimientos3d.js.
 # Los clips hechos aquí a mano van a un cuadro guardado por cuadro de juego, así que en movimientos.js el tiempo del clip es el doble del del juego.
 import numpy as np
-from captura import bvh,un
+from captura import bvh,un,orto
 from armas import taller
-from cuerpo import Cuerpo,abre,quieto,alreves,eje as gira,ss
+from cuerpo import Cuerpo,abre,quieto,eje as gira,ss
 # Brazo (respecto al pecho), antebrazo y hoja (respecto al rival): x hacia fuera, y arriba, z hacia el rival
-GR=((.8,.35,.1),(.12,.95,.1),(-.1,.72,.7));GL=((.35,-.85,.35),(-.6,-.3,.4),(-.35,.25,-.9)) # la guardia, derecha e izquierda
+GR=((.6,.75,.1),(-.2,.75,.6),(-.05,-.38,.92));GL=((.4,-.85,.35),(.05,-.55,.85),(-.05,.38,.92)) # la guardia, derecha e izquierda
+GRA=((.75,.05,-.15),(-.1,.6,.75),(-.05,-.2,1));GLA=((.45,-.75,.4),(.05,-.2,.95),(-.05,.22,.95)) # lo mismo agachada, con la derecha junto a la oreja
 ALTO=((.5,.8,.2),(-.1,1,-.15),(.05,.55,-.85));TAJO=((.1,-.25,.95),(-.15,-.1,1),(-.05,-.1,1));FIN=((-.1,-.6,.75),(-.45,-.65,.6),(-.55,-.65,.5))
 PUNTA=((.05,-.05,1),(-.05,.02,1),(0,.02,1));LADO=((.95,-.05,.2),(.9,.05,.35),(.85,.1,.45));CRUZA=((-.25,-.3,.9),(-.85,-.1,.5),(-.9,.05,.4))
 BAJO=((.6,-.7,-.4),(.3,-.8,-.45),(.35,-.55,-.75));RAS=((.2,-.7,.7),(-.1,-.7,.7),(-.05,-.35,.95));CIELO=((.25,.75,.6),(.05,.95,.3),(.1,.95,.3))
 CRUZ=((.15,-.4,.9),(-.5,.45,.75),(-.6,.8,.15));ABRE=((.95,.1,.1),(.9,.3,.1),(.75,.6,.1));ALA=((.75,-.45,-.45),(.6,-.4,-.7),(.5,-.15,-.85))
 VAINA_D=((-.15,-.75,.6),(-.85,-.35,-.1),(-.35,.1,-.95));VAINA_I=((.45,-.85,-.2),(-.1,-.6,.6),(.15,.05,-1)) # las dos en la cadera izquierda, listas para desenvainar
+DETRAS=((.8,-.55,.1),(.75,-.65,-.1),(.6,-.5,-.65));PLIEGA=((.85,.1,.2),(.8,.1,.4),(.8,.2,.5));SUELO=((.45,-.4,.7),(.1,-.45,.9),(.12,-.98,.1)) # al correr, en la voltereta y clavadas en el suelo
+RECOGE=((.6,-.3,-.7),(.05,-.1,1),(0,0,1));REMATE=((.5,.85,.4),(.2,.95,.15),(.25,.85,-.45));PIN=((.25,-.05,1),(-.02,.02,1),(0,.02,1)) # codo atrás antes de la estocada, el final del tajo al cielo y las dos puntas por delante
 def crea(ref,base,Q,cuat,carpeta,desplome):
     K=Cuerpo(ref,base,Q,cuat);C=lambda n:bvh(carpeta+'CMU_Mocap/'+n+'.bvh');F={};A={};Y=np.array([0,1.,0]);Zz=np.array([0,0,1.])
     def pista(n,p): # de pose en pose: p = [(cuadro, pose), ...]; cuadro y medio antes, para que la hoja ya esté delante cuando el golpe toca
@@ -37,19 +40,19 @@ def crea(ref,base,Q,cuat,carpeta,desplome):
         for b,a,g in zip(('Hips','Spine','Spine1','Spine2','Neck','Head'),yaws,inclina):D[b]=np.repeat((gira([1,0,0],g)[0]@gira([0,1,0],a)[0])[None],n,0)
         for l,q in zip(('Left','Right'),pies):planta(D,l,*q)
         return D
-    PIES=((.05,.37,-28),(-.05,-.4,-112));n=84;t=np.arange(n)/(n-1)*2*np.pi
-    D=postura(n,(-50,-55,-60,-64,-30,-4),(3,4,5,6,3,0),.74,PIES);D['_']['h'][:,1]-=.011*(1-np.cos(t));D['_']['h'][:,2]-=.03;K.tronco(D,1.5*np.sin(t),2.5*np.sin(t+.6))
-    res=lambda p,q,a:tuple(tuple(np.array(x)*(1-a)+np.array(y)*a) for x,y in zip(p,q))
-    F['m_guardia']=brazos(D,[(0,GR),(42,res(GR,((.8,.25,.1),(.2,.9,.2),(-.1,.62,.8)),.6)),(83,GR)],[(0,GL),(42,res(GL,((.35,-.85,.35),(-.6,-.45,.3),(-.35,.1,-.95)),.6)),(83,GL)]);idle=K.empaca(F['m_guardia']);G0=abre(idle,Q)
+    PIES=((.06,.42,-10),(-.08,-.42,-92));n=84;t=np.arange(n)/(n-1)*2*np.pi
+    D=postura(n,(-46,-48,-50,-52,-26,-4),(10,14,18,20,6,-4),.66,PIES);D['_']['h'][:,1]-=.011*(1-np.cos(t));D['_']['h'][:,2]+=.02;K.tronco(D,1.5*np.sin(t),2.5*np.sin(t+.6))
+    m=lambda p,*q:[(0,p),(42,tuple(tuple(np.add(a,b)) for a,b in zip(p,q))),(83,p)] # las hojas suben y bajan un poco al respirar
+    F['m_guardia']=brazos(D,m(GR,(0,-.07,.03),(.04,-.05,.07),(0,-.09,.07)),m(GL,(0,.035,.03),(0,-.055,0),(0,-.085,0)));idle=K.empaca(F['m_guardia']);G0=abre(idle,Q)
     T=taller(ref,base,idle,Q,cuat);pos=lambda n:quieto(G0,n)
-    D=postura(n,(-44,-50,-54,-58,-26,-4),(12,16,20,22,10,2),.5,((.07,.34,-20),(-.05,-.3,-80,.05,38)));D['_']['h'][:,1]-=.007*(1-np.cos(t));D['_']['h'][:,2]-=.04
-    F['m_agacha']=brazos(D,GR,GL);AG=abre(K.empaca(F['m_agacha']),Q)
+    D=postura(n,(-44,-50,-54,-58,-26,-4),(12,16,20,22,10,0),.5,((.07,.36,-12),(-.06,-.32,-80,.05,38)));D['_']['h'][:,1]-=.007*(1-np.cos(t));D['_']['h'][:,2]-=.04
+    F['m_agacha']=brazos(D,GRA,GLA);AG=abre(K.empaca(F['m_agacha']),Q)
     def cadera(D,a): # la cadera acompaña al golpe
         D['Hips']=gira([0,1,0],a)@D['Hips'];return D
     def zancada(D,w,dz=.16,baja=.04): # el pie de delante entra y el cuerpo con él; el de atrás gira sobre la punta
         x=D['_'];w=np.asarray(w)[:,None];n=len(w);s=np.sin(np.pi*np.clip(w,0,1))*.05
         for q in('P','ps'):x[q]['Left']=x[q]['Left']+w*dz*Zz+s*Y
-        x['h']=x['h']+w*(dz*.75*Zz-baja*Y);s0=p0('RightToeBase')-p0('RightFoot');k=w[:,0];R=gira([0,1,0],72*k);D['RightFoot']=R@gira([1,0,0],0)@D['RightFoot'];g=gira(np.array([np.cos(np.radians(-40)),0,-np.sin(np.radians(-40))]),24*k);D['RightFoot']=g@D['RightFoot'];D['RightToeBase']=R@D['RightToeBase']
+        x['h']=x['h']+w*(dz*.75*Zz-baja*Y);s0=p0('RightToeBase')-p0('RightFoot');k=w[:,0];R=gira([0,1,0],52*k);D['RightFoot']=R@gira([1,0,0],0)@D['RightFoot'];g=gira(np.array([np.cos(np.radians(-40)),0,-np.sin(np.radians(-40))]),24*k);D['RightFoot']=g@D['RightFoot'];D['RightToeBase']=R@D['RightToeBase']
         x['P']['Right']=x['P']['Right']+w*.05*Y+w*[0,0,.03];x['ps']['Right']=x['P']['Right']+np.einsum('nij,j->ni',D['RightFoot'],s0);x['pol']['Right']=un(np.einsum('nij,nj->ni',R,x['pol']['Right']));return D
     def junta(D,k,ancho=.08): # los pies bajo la cadera, para girar sobre ellos
         x=D['_']
@@ -58,51 +61,76 @@ def crea(ref,base,Q,cuat,carpeta,desplome):
         return D
     vueltas=lambda D,a:T.gira(D,gira([0,1,0],a))
     # golpe(): gt = cuánto se tuerce y se inclina el cuerpo al pegar. Sale de la guardia y vuelve a ella
-    def golpe(n,ti,der,izq,t=60,g=10,atras=-14,dz=.16,baja=.04,base=G0,queda=5,guarda=(GR,GL)):
+    def golpe(n,ti,der,izq,t=60,g=10,atras=-14,dz=.16,baja=.04,base=G0,queda=5):
+        guarda=(GR,GL) if base is G0 else (GRA,GLA)
         D=quieto(base,n);a=max(1,ti*.5);K.tronco(D,v(n,(0,0),(a,-g*.4),(ti,g),(ti+queda,g*.8),(n-1,0)),v(n,(0,0),(a,atras),(ti,t),(ti+queda,t*.9),(n-1,0)));cadera(D,v(n,(0,0),(a,atras*.4),(ti,t*.6),(ti+queda,t*.55),(n-1,0)))
         zancada(D,v(n,(a*.6,0),(ti,1),(ti+queda,1),(n-1,0)),dz,baja);D['imp']=ti*2;return brazos(D,[(0,guarda[0])]+der+[(n-1,guarda[0])],[(0,guarda[1])]+izq+[(n-1,guarda[1])])
     def pierna(n,ti,L,pun,base=G0,k=None,pn=1.15,t=40,g=-12): # patada recta con la pierna de atrás; las hojas se abren para el equilibrio
-        D=quieto(base,n);k=v(n,(0,0),(ti,1),(ti+3,1),(n-1,0)) if k is None else k;K.tronco(D,g*k,t*k);cadera(D,t*.8*k);D['_']['h']=D['_']['h']+k[:,None]*(.07*Y+.12*Zz);T.pierna(D,L,pun,k,pn);D['imp']=ti*2
-        return brazos(D,[(0,GR),(ti,ALA),(ti+4,ALA),(n-1,GR)],[(0,GL),(ti,CRUZA),(ti+4,CRUZA),(n-1,GL)])
+        D=quieto(base,n);k=v(n,(0,0),(ti,1),(ti+3,1),(n-1,0)) if k is None else k;K.tronco(D,g*k,t*k);cadera(D,t*.8*k);D['_']['h']=D['_']['h']+k[:,None]*((.13 if base is G0 else .07)*Y+.12*Zz);T.pierna(D,L,pun,k,pn);D['imp']=ti*2;r,l=(GR,GL) if base is G0 else (GRA,GLA)
+        return brazos(D,[(0,r),(ti,ALA),(ti+4,ALA),(n-1,r)],[(0,l),(ti,CRUZA),(ti+4,CRUZA),(n-1,l)])
+    def funde(D,k,B=None): # k = 0 el movimiento, 1 la guardia (o B)
+        B=B or pos(len(k));x,y=D['_'],B['_'];q=k[:,None]
+        for b in Q:D[b]=orto(D[b]*(1-q[:,None])+B[b]*q[:,None])
+        x['h']=x['h']*(1-q)+y['h']*q
+        for c in('P','ps','pol'):
+            for l in('Left','Right'):x[c][l]=x[c][l]*(1-q)+y[c][l]*q
+        return D
+    def captada(c,t0,fps,n,i,j,der,izq,imp): # una captura entre guardia y guardia: entra hasta el cuadro i y sale desde el j
+        D=K.ancla(K.toma(C(c),t0,t0+(n-1)/fps+.02,'cadera',fps=fps*2));q=np.minimum(np.arange(n),len(D['_']['h'])-1);x=D['_'];x['h']=x['h'][q]
+        for b in Q:D[b]=D[b][q]
+        for c in('P','ps','pol'):
+            for l in('Left','Right'):x[c][l]=x[c][l][q]
+        t=np.arange(n);D=funde(funde(brazos(D,der,izq,firme=.6),ss((i-t)/i)),ss((t-j)/(n-1-j)));D['imp']=imp*2;return D
+    def coreo(n,ti,g,t,c,z,der,izq,dz=.2,baja=.08): # espalda (se inclina g, se tuerce t), cadera c, zancada z y las dos hojas
+        D=pos(n);K.tronco(D,v(n,*g),v(n,*t));cadera(D,v(n,*c));zancada(D,v(n,*z),dz,baja);D['imp']=ti*2;return brazos(D,[(0,GR)]+der+[(n-1,GR)],[(0,GL)]+izq+[(n-1,GL)])
     # ---- andar, correr, saltar ----
-    F['m_anda']=brazos(K.tronco(K.zanca(K.bucle(C('104_29'),.35,3.4,.7,1.4,mira='avance',avanza=True,minimo=1.),0.,.05),6,-30),GR,GL)
-    D=K.bucle(C('104_29'),.35,3.4,.7,1.4,mira='avance',avanza=True,minimo=1.);a=D['a'];D=alreves(D);D['a']=-a;F['m_atras']=brazos(K.tronco(K.zanca(D,0.,.05),4,-30),GR,GL)
-    F['m_corre']=brazos(K.tronco(K.bucle(C('104_37'),.1,1.2,.4,.85,mira='avance',avanza=True,funde=.1),30),ALA,ALA,firme=.6) # carrera de shinobi: el cuerpo echado adelante y las hojas detrás
+    def desliza(a,n=30,alza=.05): # pasos de guardia sin cruzar los pies: sale uno y el otro lo sigue; a = lo que avanza por vuelta
+        D=pos(n);x=D['_'];u=np.arange(n)/(n-1);w=u*2*np.pi
+        for l,i,j in zip(('Left','Right') if a>0 else ('Right','Left'),(.02,.5),(.42,.92)):
+            q=np.clip((u-i)/(j-i),0,1);z=a*(ss(q)-u);z=z-(z.max()+z.min())/2;o=z[:,None]*Zz+(np.sin(np.pi*q)*alza)[:,None]*Y;x['P'][l]=x['P'][l]+o;x['ps'][l]=x['ps'][l]+o
+        x['h'][:,1]+=.012*np.sin(2*w);x['h'][:,2]+=abs(a)*.06*np.sin(w);D['a']=a;return D
+    F['m_anda']=brazos(K.tronco(desliza(.62),4,0),GR,GL);F['m_atras']=brazos(K.tronco(desliza(-.62),2,0),GR,GL)
+    F['m_corre']=brazos(K.zanca(K.tronco(K.bucle(C('104_37'),.1,1.2,.4,.85,mira='avance',avanza=True,funde=.1),42),0.,.09),DETRAS,DETRAS,firme=.75) # muy echada adelante, con las dos hojas detrás
     F['m_salta']=brazos(K.ancla(K.suelo(K.toma(C('118_05'),1.2,3.1,'cadera',giro=-25,a=.3,b=1.),0.)),GR,GL)
     def vuelo(n,izq,der,tronco,brD,brI,pn=(1.25,1.25),k=None,yaw=-40,firme=1.):
         u=np.arange(n)/(n-1);D=postura(n,(yaw,yaw,yaw,yaw,yaw*.5,0),(0,)*6,.98,((.09,0,0),(-.09,0,0)));k=ss(u/.3)*(1-.6*ss((u-.7)/.3)) if k is None else k
         for l,q,g,m in(('Left',izq,pn[0],1),('Right',der,pn[1],-1)):T.pierna(D,l,(.08*m,-.84,-.05*m),np.ones(n),.9);T.pierna(D,l,q,k,g)
         K.tronco(D,tronco*(.3+.7*k) if np.isscalar(tronco) else tronco);D['imp']=0;return brazos(D,brD,brI,firme=firme)
-    F['m_aire']=vuelo(40,(.06,-.42,.4),(-.08,-.5,-.5),10,ALA,((.7,.2,-.2),(.5,.5,-.4),(.4,.4,-.8)))
-    # atrás: un salto rasante que deja las hojas por delante
-    n=26;D=pos(n);w=np.sin(np.pi*np.arange(n)/(n-1));junta(D,.55*w,.12);K.mueve(D,(.11*w)[:,None]*Y);K.tronco(D,12*w,0);F['m_huye']=brazos(D,[(0,GR),(8,CRUZ),(17,CRUZ),(25,GR)],[(0,GL),(8,CRUZ),(17,CRUZ),(25,GL)])
-    # se cubre con las dos hojas en cruz
+    F['m_aire']=T.gira(vuelo(40,(.09,-.34,.3),(-.09,-.34,.26),16,PLIEGA,PLIEGA,(1.2,1.2),yaw=-15,firme=0.),gira([1,0,0],v(40,(4,0),(34,360)))) # voltereta con las rodillas recogidas
+    # atrás: resbala agachada, con la hoja de delante arrastrando la punta
+    n=26;w=v(n,(0,0),(6,1),(16,1),(25,0));D=pos(n);K.tronco(D,30*w,-10*w);D['_']['h']=D['_']['h']-(.24*w)[:,None]*Y-(.1*w)[:,None]*Zz
+    for l,z in(('Left',.26),('Right',-.06)):
+        for q in('P','ps'):D['_'][q][l]=D['_'][q][l]+(z*w)[:,None]*Zz
+    RASTRA=((.5,-.8,.5),(.25,-.75,.6),(.3,-.42,.85));F['m_huye']=brazos(D,[(0,GR),(7,ALA),(16,ALA),(25,GR)],[(0,GL),(6,RASTRA),(16,RASTRA),(25,GL)])
+    # se cubre con las dos hojas de pie, una junto a la otra, como un muro
     n=18;t=np.arange(n)/(n-1);p=np.exp(-t*3.2)*np.sin(np.minimum(t*9,1.571))
     for q,b in(('m_tapa',G0),('m_tapab',AG)):
-        D=quieto(b,n);K.tronco(D,-2-p*9,40);cadera(D,22);D['_']['h']=D['_']['h']-(.02+.03*p)[:,None]*Y-(.02+.07*p)[:,None]*Zz;F[q]=brazos(D,CRUZ,CRUZ,firme=.9)
+        D=quieto(b,n);K.tronco(D,-4-p*9,36);cadera(D,18);D['_']['h']=D['_']['h']-(.02+.03*p)[:,None]*Y-(.02+.07*p)[:,None]*Zz;F[q]=brazos(D,((.2,-.4,.9),(-.1,.5,.85),(-.05,.97,.22)),((.35,-.65,.6),(.15,.5,.85),(.1,.97,.2)),firme=.9)
     D=K.ancla(abre(desplome,Q));D['dos']=0.;F['m_cede']=D
-    # gana: hace girar las hojas, corta el aire, y se queda con una al hombro y la otra señalando
-    n=100;D=pos(n);t=np.arange(n);K.tronco(D,v(n,(0,0),(14,8),(26,-4),(99,-4))+1.2*np.sin(t*.1),v(n,(0,0),(14,60),(30,20),(99,20)));D['_']['h']=D['_']['h']+v(n,(16,0),(34,.12),(99,.12))[:,None]*Y;junta(D,v(n,(16,0),(34,.45),(99,.45)))
-    HOM=((.45,-.75,.35),(-.1,.55,.8),(.1,.55,-.8));F['m_vence']=brazos(D,[(0,GR),(7,ALTO),(13,TAJO),(16,FIN),(24,((.6,-.5,.5),(.3,-.1,.9),(.5,-.6,.6))),(36,HOM),(99,HOM)],[(0,GL),(10,LADO),(16,CRUZA),(26,((.5,-.6,.5),(.1,-.2,.95),(0,.8,.6))),(38,((.2,-.1,.95),(.05,.05,1),(0,.12,1))),(99,((.2,-.1,.95),(.05,.05,1),(0,.12,1)))])
+    # se levanta pasando por una rodilla, apoyada en las hojas
+    RODILLA=((.09,.34,-8),(-.09,-.3,-24,.09,62));n=22;D=postura(n,(-30,-34,-40,-44,-22,-2),(4,8,12,14,4,-2),.40,RODILLA);D['_']['h'][:,1]=tob+pie*v(n,(0,.22),(6,.38),(12,.4),(21,.62));K.tronco(D,v(n,(0,-30),(6,24),(12,20),(21,0)))
+    APOYA=((.35,-.55,.75),(.05,-.6,.8),(.1,-.95,.25));F['m_levanta']=funde(brazos(D,[(0,ABRE),(5,APOYA),(12,APOYA),(21,GR)],[(0,ABRE),(5,APOYA),(12,APOYA),(21,GL)]),ss((np.arange(n)-11)/10))
+    # gana: cruza un tajo, clava las hojas y se queda de rodillas entre las dos
+    n=100;D=funde(pos(n),v(n,(14,0),(34,1)),postura(n,(-30,-34,-38,-42,-20,-2),(6,10,12,14,8,4),.40,RODILLA));K.tronco(D,v(n,(0,0),(30,14),(56,16),(72,0),(99,0))+1.2*np.sin(np.arange(n)*.1),0)
+    q=[(9,LADO),(14,CRUZA),(26,((.5,.2,.8),(.1,.5,.8),(.1,-.9,.3))),(34,SUELO),(99,SUELO)];F['m_vence']=brazos(D,[(0,GR)]+q,[(0,GL)]+q)
     # ---- golpes sueltos ----
-    A['m_lp']=golpe(17,4,[],[(2,((.3,-.4,.6),(-.7,0,.7),(-.9,.1,-.1))),(4,PUNTA),(7,LADO)],t=22,g=5,atras=-4,dz=.08,baja=.01,queda=3) # la izquierda corta de dentro afuera
-    A['m_hp']=golpe(35,11,[(5,ALTO),(8,ALTO),(11,TAJO),(14,FIN),(20,FIN)],[(6,((.4,-.5,.6),(-.5,-.1,.8),(-.8,.1,.4))),(11,((.8,-.4,-.1),(.8,-.2,-.3),(.6,-.1,-.8))),(20,ALA)],t=74,g=20,atras=-16,dz=.2,baja=.08)
-    A['m_lk']=pierna(19,5,'Right',(-.02,-.08,.88),k=v(19,(0,0),(3.5,1),(8,1),(18,0)))
-    A['m_clk']=pierna(19,5,'Right',(-.02,-.3,.86),base=AG,g=-6,k=v(19,(0,0),(3.5,1),(8,1),(18,0)))
-    # patada alta con giro de cadera
-    n=33;A['m_hk']=pierna(n,10,'Right',(-.06,.36,.84),k=v(n,(2,0),(8.5,1),(14,1),(n-1,0)),pn=1.25,t=78,g=-30)
-    A['m_clp']=golpe(18,4,[],[(2,((.3,-.4,.6),(-.5,0,.8),(-.7,0,.5))),(4,PUNTA),(7,LADO)],t=22,g=3,atras=-4,dz=.06,baja=0.,base=AG,queda=3)
-    A['m_chp']=golpe(35,7,[(3,BAJO),(5,RAS),(7,PUNTA),(10,CIELO),(17,((.5,.85,.4),(.2,.95,.15),(.25,.85,-.45)))],[(3,BAJO),(5,RAS),(7,PUNTA),(10,CIELO),(17,((.5,.85,.4),(.2,.95,.15),(.25,.85,-.45)))],t=62,g=-14,dz=.12,baja=-.12,queda=9) # las dos hojas hacia el cielo
-    # barrido: agachada, una vuelta entera con las hojas a ras del suelo
-    n=36;D=quieto(AG,n);junta(D,v(n,(0,0),(6,.6),(20,.6),(n-1,0)));K.tronco(D,v(n,(0,0),(6,12),(18,12),(n-1,0)));D=brazos(D,[(0,GR),(5,((.8,-.6,.2),(.8,-.5,.2),(.9,-.2,.2))),(18,((.8,-.6,.2),(.8,-.5,.2),(.9,-.2,.2))),(n-1,GR)],[(0,GL),(5,((.7,-.6,.4),(.7,-.5,.5),(.8,-.25,.5))),(18,((.7,-.6,.4),(.7,-.5,.5),(.8,-.25,.5))),(n-1,GL)],firme=0);D['imp']=18;A['m_chk']=vueltas(D,v(n,(0,0),(4,60),(9,-90),(18,-330),(24,-360)))
-    A['m_jl']=vuelo(19,(.06,-.38,.42),(-.08,-.5,-.45),12,[(0,ALA),(2,ALTO),(4,TAJO),(8,FIN),(18,FIN)],ALA,yaw=-15);A['m_jl']['imp']=8
-    A['m_jh']=vuelo(22,(.06,-.35,.35),(-.08,-.5,-.55),v(22,(0,0),(5,-20),(8,26),(14,24),(21,6)),[(0,ALA),(5,ALTO),(8,TAJO),(11,FIN),(21,FIN)],[(0,ALA),(5,ALTO),(8,TAJO),(11,FIN),(21,FIN)],yaw=-10);A['m_jh']['imp']=16
-    # agarre: lo engancha con las guardas cruzadas, pasa a través de él girando y remata de espaldas
-    A['m_toma']=golpe(30,5,[(5,CRUZ),(12,CRUZ)],[(5,CRUZ),(12,CRUZ)],t=50,g=8,dz=.14,baja=.02,queda=8)
-    def giro(n,t0,ti,t1,vu,alto=0.,der=ABRE,izq=ABRE,base=G0,g=6,k=.75): # vueltas enteras con las hojas abiertas; en ti está de frente
-        D=quieto(base,n);junta(D,v(n,(0,0),(t0+2,k),(t1-2,k),(n-1,0)));K.tronco(D,v(n,(0,0),(ti,g),(t1,g),(n-1,0)));K.mueve(D,(v(n,(t0,0),(ti,alto),(t1,0)))[:,None]*Y)
-        D=brazos(D,[(0,GR),(t0+2,der),(t1,der),(n-1,GR)],[(0,GL),(t0+2,izq),(t1,izq),(n-1,GL)],firme=0);D['imp']=ti*2;return vueltas(D,v(n,(0,0),(t0,-30*np.sign(vu)),(ti,vu*.6),(t1,vu)))
-    A['m_lanza']=giro(47,8,24,34,720)
+    A['m_lp']=golpe(17,4,[],[(2,((.3,-.5,.4),(.05,-.1,1),(0,.05,1))),(4,PUNTA),(6,PUNTA)],t=-24,g=6,atras=6,dz=.12,baja=.03,queda=2) # estocada seca con la de abajo
+    A['m_hp']=golpe(35,11,[(6,LADO),(9,LADO),(11,((.35,-.1,.95),(-.05,-.05,1),(-.25,0,.95))),(14,CRUZA),(20,CRUZA)],[(6,LADO),(9,LADO),(11,((.35,-.2,.95),(-.05,-.15,1),(-.25,-.1,.95))),(14,((-.15,-.4,.9),(-.8,-.25,.5),(-.9,-.1,.4))),(20,((-.15,-.4,.9),(-.8,-.25,.5),(-.9,-.1,.4)))],t=30,g=18,atras=30,dz=.24,baja=.1) # tijera: las dos de fuera adentro
+    # patadas de karate capturadas: de frente y al rostro
+    A['m_lk']=captada('144_05',1.24-5/30,30,19,3,8,[(0,GR),(18,GR)],[(0,GL),(5,((.5,-.8,.1),(.3,-.7,.5),(.4,-.5,.7))),(18,GL)],5)
+    A['m_hk']=captada('144_05',4.87-10/36,36,33,4,19,[(0,GR),(9,ALA),(18,ALA),(32,GR)],[(0,GL),(9,LADO),(18,LADO),(32,GL)],10)
+    A['m_clk']=brazos(pierna(19,5,'Left',(.05,-.36,.82),base=AG,g=4,t=-6,k=v(19,(0,0),(4,1),(8,1),(18,0)),pn=.9),GRA,GLA) # con la de delante, sin mover las hojas
+    A['m_clp']=golpe(18,4,[(2,((.7,.1,.1),(.6,0,.7),(.7,0,.6))),(4,((.2,-.4,.9),(-.1,-.35,1),(-.1,-.2,1))),(7,CRUZA)],[],t=40,g=8,atras=-6,dz=.06,baja=0.,base=AG,queda=3) # tajo a las piernas
+    A['m_chp']=brazos(golpe(35,7,[],[],t=-40,g=-16,atras=16,dz=.16,baja=-.16,queda=9),[(0,GR),(7,ALA),(17,ALA),(34,GR)],[(0,GL),(3,BAJO),(5,RAS),(7,PUNTA),(10,CIELO),(17,REMATE),(34,GL)]) # una sola hoja hacia el cielo
+    # barrido: agachada, una vuelta entera con la pierna estirada
+    n=36;D=quieto(AG,n);k=v(n,(2,0),(7,1),(20,1),(n-1,0));K.tronco(D,16*k,0);D['_']['h'][:,1]-=.06*k;junta(D,.55*k);T.pierna(D,'Right',(-.02,-.36,.95),k,.35);D['imp']=18
+    A['m_chk']=vueltas(brazos(D,[(0,GRA),(7,ALA),(20,ALA),(35,GRA)],[(0,GLA),(7,ABRE),(20,ABRE),(35,GLA)],firme=0.),v(n,(1,0),(4,110),(9,0),(22,-250),(27,-360)))
+    A['m_jl']=vuelo(19,(.05,-.5,-.42),(-.05,-.12,.52),12,ALA,ALA,pn=(1.3,1.),yaw=30,k=v(19,(0,.4),(4,1),(18,.8)));A['m_jl']['imp']=8 # rodillazo
+    q=[(0,ALA),(4,ALTO),(8,TAJO),(21,TAJO)];A['m_jh']=T.gira(vuelo(22,(.07,-.36,.32),(-.07,-.36,.28),14,q,q,yaw=-8,firme=0.),gira([1,0,0],v(22,(0,0),(8,340),(12,372),(21,360))));A['m_jh']['imp']=16 # rueda: una vuelta de cabeza con las dos
+    # agarre: lo engancha con las guardas cruzadas, encoge los codos y lo atraviesa con las dos
+    A['m_toma']=golpe(30,5,[(5,CRUZ),(12,CRUZ)],[(5,CRUZ),(12,CRUZ)],t=40,g=8,dz=.14,baja=.02,queda=8)
+    n=47;D=pos(n);K.tronco(D,v(n,(0,8),(8,10),(16,20),(24,-4),(34,-4),(46,0)),v(n,(0,30),(10,30),(16,-26),(20,-26),(24,10),(34,10),(46,0)));zancada(D,v(n,(0,.9),(10,.3),(19,.3),(24,1),(34,1),(46,0)),.26,.08);D['imp']=48
+    ALZA1=((.05,.45,.9),(-.05,.5,.9),(-.02,.5,.88));ALZA2=((.05,.25,.95),(-.05,.35,.95),(-.02,.38,.93));q=[(0,CRUZ),(6,CRUZ),(13,RECOGE),(21,RECOGE)];A['m_lanza']=brazos(D,q+[(24,ALZA1),(34,ALZA1),(46,GR)],q+[(24,ALZA2),(34,ALZA2),(46,GL)])
     # ---- especiales ----
     # desenvaine relámpago: se encoge con las dos hojas en la cadera, cruza y se queda clavada con los brazos abiertos
     n=38;D=pos(n);K.tronco(D,v(n,(0,0),(6,26),(11,20),(24,16),(n-1,0)),v(n,(0,0),(6,24),(11,74),(24,70),(n-1,0)));cadera(D,v(n,(0,0),(6,10),(11,46),(24,44),(n-1,0)));zancada(D,v(n,(3,0),(10,1),(24,1),(n-1,0)),.3,.14);D['imp']=22
@@ -111,16 +139,17 @@ def crea(ref,base,Q,cuat,carpeta,desplome):
     n=47;D=quieto(AG,n);x=D['_'];x['h'][:,1]=tob+pie*v(n,(0,.5),(6,.98),(46,.9));x['h'][:,2]=0;junta(D,v(n,(0,.3),(5,1)));K.tronco(D,v(n,(0,0),(6,-26),(46,-10)))
     T.pierna(D,'Left',(.08,-.4,.3),v(n,(3,0),(8,1),(30,1),(46,.4)),1.3);T.pierna(D,'Right',(-.05,-.9,-.05),v(n,(3,0),(8,1),(46,1)),1.3);D['imp']=10
     A['m_grulla']=vueltas(brazos(D,[(0,BAJO),(3,RAS),(6,CIELO),(12,ABRE),(30,ABRE),(46,ALA)],[(0,BAJO),(3,RAS),(6,CIELO),(12,ABRE),(30,ABRE),(46,ALA)],firme=0),v(n,(0,50),(5,58),(32,58+720),(46,58+720)))
-    A['m_rayo']=golpe(42,15,[(7,((-.1,.3,.9),(-.8,.6,.1),(-.6,.75,-.3))),(11,((-.1,.3,.9),(-.8,.6,.1),(-.6,.75,-.3))),(15,TAJO),(18,((.6,-.6,.4),(.7,-.6,.4),(.7,-.6,.4))),(25,((.6,-.6,.4),(.7,-.6,.4),(.7,-.6,.4)))],[(7,((-.1,.35,.9),(-.8,.6,.2),(-.6,.75,-.3))),(11,((-.1,.35,.9),(-.8,.6,.2),(-.6,.75,-.3))),(15,TAJO),(18,((.6,-.6,.4),(.7,-.6,.4),(.7,-.6,.4))),(25,((.6,-.6,.4),(.7,-.6,.4),(.7,-.6,.4)))],t=64,g=14,atras=20,dz=.18,baja=.07,queda=9) # tira las dos en cruz
-    # tormenta de pétalos: derecha, izquierda, derecha y una vuelta entera con las dos
-    n=53;D=pos(n);K.tronco(D,v(n,(0,0),(10,14),(30,8),(38,8),(n-1,0)),v(n,(0,0),(5,-12),(10,66),(16,14),(22,66),(27,30),(n-1,0)));cadera(D,v(n,(0,0),(5,-6),(10,40),(16,10),(22,40),(27,20),(n-1,0)));zancada(D,v(n,(4,0),(10,1),(24,1),(29,0)),.14,.05);junta(D,v(n,(22,0),(27,.7),(38,.7),(n-1,0)))
-    D=brazos(D,[(0,GR),(6,ALTO),(10,TAJO),(13,FIN),(18,LADO),(20,ALTO),(22,TAJO),(24,FIN),(28,ABRE),(37,ABRE),(n-1,GR)],[(0,GL),(10,GL),(13,CRUZA),(16,PUNTA),(19,LADO),(24,CRUZA),(28,ABRE),(37,ABRE),(n-1,GL)]);D['imp']=20;A['m_petalos']=vueltas(D,v(n,(23,0),(30,230),(38,360)))
-    # paso relámpago: se recoge, desaparece (cuadro 14) y ya está cortando cuando vuelve
-    A['m_shunpo']=golpe(40,18,[(6,VAINA_D),(14,VAINA_D),(16,ALTO),(18,TAJO),(20,FIN),(27,FIN)],[(6,VAINA_I),(14,VAINA_I),(17,CRUZA),(19,LADO),(27,ALA)],t=70,g=20,atras=16,dz=.2,baja=.1,queda=8)
-    # súper: tres tajos, envaina despacio de espaldas al golpe... y el trueno llega cuando las guardas chocan
-    n=89;D=pos(n);K.tronco(D,v(n,(0,-6),(8,-6),(12,16),(24,12),(32,4),(46,14),(50,-14),(66,-10),(n-1,0)),v(n,(0,0),(8,-14),(12,66),(18,16),(23,60),(32,20),(46,24),(50,40),(66,36),(n-1,0)));cadera(D,v(n,(0,0),(8,-6),(12,40),(18,10),(23,36),(32,10),(66,16),(n-1,0)))
-    zancada(D,v(n,(7,0),(12,1),(26,1),(34,0)),.22,.08);junta(D,v(n,(24,0),(32,.35),(66,.35),(n-1,0)));K.mueve(D,np.zeros((n,3)));D['_']['h']=D['_']['h']+v(n,(28,0),(36,.05),(46,0),(51,.12),(66,.1),(n-1,0))[:,None]*Y;D['imp']=24
-    R1=((.3,.85,.3),(.1,1,.1),(.05,1,-.05));A['m_super']=brazos(D,[(0,GR),(5,((.35,.8,.3),(-.5,.8,.2),(-.75,.65,.1))),(8,((.35,.8,.3),(-.5,.8,.2),(-.75,.65,.1))),(10,ALTO),(12,TAJO),(14,FIN),(20,LADO),(22,ALTO),(24,TAJO),(27,FIN),(34,((.5,-.6,.6),(-.3,-.1,.95),(-.6,.75,.1))),(44,VAINA_D),(48,VAINA_D),(51,ABRE),(55,R1),(66,R1),(n-1,GR)],
-        [(0,GL),(5,((.35,.8,.3),(-.5,.8,.3),(-.75,.65,.1))),(8,((.35,.8,.3),(-.5,.8,.3),(-.75,.65,.1))),(12,LADO),(15,CRUZA),(18,PUNTA),(20,LADO),(24,TAJO),(27,LADO),(36,VAINA_I),(48,VAINA_I),(51,ABRE),(56,ABRE),(66,ABRE),(n-1,GL)])
+    ATRAS=((-.3,-.75,.5),(-.6,-.75,-.1),(-.4,-.5,-.75));ARRIBA=((.7,.65,.2),(.5,.8,.1),(.5,.8,-.2)) # colmillo de Raijin: un tajo que sube y suelta el rayo
+    A['m_rayo']=coreo(42,15,[(0,0),(10,24),(15,-6),(26,-12),(41,0)],[(0,0),(10,70),(15,-10),(18,-34),(26,-34),(41,0)],[(0,0),(10,26),(15,-8),(26,-14),(41,0)],[(8,0),(15,1),(26,1),(41,0)],[(7,ATRAS),(11,ATRAS),(15,((.1,-.1,1),(0,.1,1),(.05,.1,1))),(19,ARRIBA),(27,ARRIBA)],[(10,GL),(15,ALA),(27,ALA)],.2,.06)
+    # tormenta de pétalos: estocada con la izquierda, con la derecha, con la izquierda y con las dos
+    CODO=((.6,.05,-.6),(.05,.05,1),(0,0,1))
+    A['m_petalos']=coreo(53,10,[(0,0),(10,12),(38,16),(52,0)],[(0,0),(5,20),(10,-34),(16,50),(22,-34),(26,-30),(30,14),(39,14),(52,0)],[(0,0),(5,6),(10,-12),(16,18),(22,-12),(26,-10),(30,10),(39,10),(52,0)],[(3,0),(10,.7),(26,.5),(30,1),(39,1),(52,0)],[(10,CODO),(13,CODO),(16,PUNTA),(19,CODO),(27,CODO),(30,PIN),(39,PIN)],[(6,RECOGE),(10,PUNTA),(14,RECOGE),(19,RECOGE),(22,PUNTA),(25,RECOGE),(28,RECOGE),(30,PIN),(39,PIN)],.26,.1)
+    # paso relámpago: cruza las hojas, desaparece (cuadro 14) y reaparece en alto, cayendo con las dos
+    n=40;q=[(6,CRUZ),(13,CRUZ),(15,ALTO),(18,TAJO),(21,FIN),(28,FIN)];D=coreo(n,18,[(0,0),(8,18),(13,18),(14,-20),(18,26),(28,24),(39,0)],[(0,0),(8,20),(28,20),(39,0)],[(0,0),(39,0)],[(14,0),(18,1),(28,1),(39,0)],q,q,.2,.14);K.mueve(D,(.5*v(n,(13,0),(14,1),(15,1),(19,0)))[:,None]*Y);A['m_shunpo']=D
+    # súper: tres tajos, llama al trueno con las dos hojas en alto y lo baja con ellas
+    n=89;LLAMA=((.35,.8,.3),(-.5,.8,.2),(-.75,.65,.1));R1=((.3,.85,.3),(.1,1,.1),(.05,1,-.05));R2=((-.05,.45,.9),(-.55,.75,.35),(-.6,.7,-.35));q=[(37,R1),(45,R2),(50,TAJO),(53,FIN),(68,FIN)]
+    D=coreo(n,12,[(0,-6),(8,-6),(12,16),(24,12),(38,-18),(46,-22),(50,28),(66,26),(88,0)],[(0,0),(8,-14),(12,66),(18,16),(23,60),(36,10),(46,10),(50,20),(66,20),(88,0)],[(0,0),(8,-6),(12,40),(18,10),(23,36),(36,6),(66,8),(88,0)],[(7,0),(12,1),(26,1),(34,0)],
+        [(5,LLAMA),(8,LLAMA),(10,ALTO),(12,TAJO),(14,FIN),(20,LADO),(22,ALTO),(24,TAJO),(27,FIN)]+q,[(5,LLAMA),(8,LLAMA),(12,LADO),(15,CRUZA),(18,PUNTA),(20,LADO),(24,TAJO),(27,LADO)]+q,.22,.08)
+    D['_']['h']=D['_']['h']+v(n,(28,0),(38,.1),(46,.1),(50,-.1),(66,-.1),(88,0))[:,None]*Y;junta(D,.4*v(n,(28,0),(38,1),(46,1),(50,0)));A['m_super']=zancada(D,v(n,(46,0),(50,1),(66,1),(88,0)),.2,.05)
     for n,D in{**F,**A}.items():h=D['_']['h'];print(n,len(h),'golpe %.1f'%D.get('imp',0),'cadera %.2f-%.2f'%(h[:,1].min(),h[:,1].max()),'avance %.2f'%D.get('a',0))
     return{**{n:K.empaca(D) for n,D in F.items()},**{n:T.empaca(D) for n,D in A.items()}}
