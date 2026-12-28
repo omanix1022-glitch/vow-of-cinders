@@ -57,7 +57,7 @@ const HISTORIAS={
     'There is nobody left to keep warm, and the page still says to keep burning. The vow has made itself a body from the armor of the knights who swore to it, and climbed down from the altar.'],
     busca:'Someone who can tell it to stop.'},
 };
-const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'alba',isolde:'torre',paula:'fragua',maia:'trueno',emma:'alba'}; // el lugar de cada uno
+const CASA={kaelor:'fuego',vornak:'hielo',vaelen:'runa',astrid:'peste',voto:'sol',lobo:'umbria',lynk:'alba',isolde:'torre',paula:'fragua',maia:'trueno',emma:'polilla'}; // el lugar de cada uno
 
 // Sin acciones: elegir guerrero. Con acciones: el menú de la historia de t0 (las pone Cuento)
 function historias(t0,acciones,volver=titulo){

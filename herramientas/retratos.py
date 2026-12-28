@@ -21,7 +21,7 @@ CARAS={
 'voto':('sol','k_levanta',60,-1.95,1.75,.05,0),
 }
 LUZ={'kaelor':'0xff8030','vornak':'0x5fc0ff','vaelen':'0x8a5cff','astrid':'0x7ee040','lobo':'0x4aa8ff','lynk':'0xffc04a','isolde':'0xff9dbc','paula':'0xff7ac0','maia':'0xff4a5e','emma':'0xffe2a0','voto':'0xff5a1c'}
-SITIOS={'fuego':(0,1.7,7.2,0,2.1),'hielo':(0,1.7,7.2,0,2.1),'runa':(0,1.7,7.2,0,2.1),'peste':(0,1.7,7.2,0,2.1),'sol':(0,1.7,7.2,0,2.1),'umbria':(0,1.7,7.2,0,2.1),'alba':(0,1.7,7.2,0,2.1),'torre':(0,1.7,7.2,0,2.1),'fragua':(0,1.6,6.6,0,1.95),'trueno':(0,1.6,6.9,0,2.15)}
+SITIOS={'fuego':(0,1.7,7.2,0,2.1),'hielo':(0,1.7,7.2,0,2.1),'runa':(0,1.7,7.2,0,2.1),'peste':(0,1.7,7.2,0,2.1),'sol':(0,1.7,7.2,0,2.1),'umbria':(0,1.7,7.2,0,2.1),'alba':(0,1.7,7.2,0,2.1),'torre':(0,1.7,7.2,0,2.1),'fragua':(0,1.6,6.6,0,1.95),'trueno':(0,1.6,6.9,0,2.15),'polilla':(-1.2,1.6,7.4,-1.2,2.15)}
 
 def cara(t):
     lugar,clip,q,ry,d,al,la=CARAS[t]

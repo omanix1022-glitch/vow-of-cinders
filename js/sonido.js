@@ -16,7 +16,7 @@ const Sonido={
   // Se decodifica al cargar para que el primer golpe ya suene
   preparar(){
     try{const o=JSON.parse(localStorage.getItem('juramento')||'{}');if(o.m>=0)this.vMusica=o.m;if(o.e>=0)this.vEfectos=o.e;if(o.v>=0)this.vVoz=o.v}catch(e){}
-    for(const n of['titulo','catedral','bosque','archivo','plaza','desierto','umbria','alba','torre','fragua','trueno','final']){const a=new Audio();a.loop=true;a.preload='auto';a.volume=0;this.pistas[n]={a,v:0,quieta:0};this.carga(n)}
+    for(const n of['titulo','catedral','bosque','archivo','plaza','desierto','umbria','alba','torre','fragua','trueno','polilla','final']){const a=new Audio();a.loop=true;a.preload='auto';a.volume=0;this.pistas[n]={a,v:0,quieta:0};this.carga(n)}
     const O=window.OfflineAudioContext;if(!O)return Promise.resolve();const c=new O(1,1,44100),l=[];
     for(const g in MUESTRAS){this.buf[g]=[];MUESTRAS[g].forEach((b,i)=>{const s=atob(b),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);l.push(c.decodeAudioData(u.buffer).then(d=>{this.buf[g][i]=d}).catch(()=>{}))});MUESTRAS[g]=null}
     return Promise.all(l);
@@ -42,7 +42,7 @@ const Sonido={
     // un eco por lugar: la nave de piedra, el claro, el archivo hondo, la plaza y el desierto, casi sin eco
     const eco=(seg,caida,agudo,vol)=>{const n=c.sampleRate*seg|0,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const q=b.getChannelData(k);let y=0;for(let i=0;i<n;i++){const u=i/n,a=agudo*(1-u*.8);y+=((Math.random()*2-1)-y)*a;q[i]=y*Math.pow(1-u,caida)*(i<n*.012?.2:1)}}
       const v=c.createConvolver(),g=c.createGain();v.buffer=b;g.gain.value=vol;v.connect(g).connect(s);return v};
-    this.ecos={fuego:eco(3.2,3,.55,.5),hielo:eco(1.5,3.6,.35,.35),runa:eco(3.8,2.6,.5,.45),peste:eco(1,4.2,.3,.45),sol:eco(.9,4.6,.25,.2),umbria:eco(1.6,3.4,.3,.35),alba:eco(2.4,4.4,.22,.28),torre:eco(2.8,3.4,.3,.36),fragua:eco(1.7,3.2,.36,.36),trueno:eco(2.6,3.2,.26,.34)};this.eco=this.ecos.fuego;
+    this.ecos={fuego:eco(3.2,3,.55,.5),hielo:eco(1.5,3.6,.35,.35),runa:eco(3.8,2.6,.5,.45),peste:eco(1,4.2,.3,.45),sol:eco(.9,4.6,.25,.2),umbria:eco(1.6,3.4,.3,.35),alba:eco(2.4,4.4,.22,.28),torre:eco(2.8,3.4,.3,.36),fragua:eco(1.7,3.2,.36,.36),trueno:eco(2.6,3.2,.26,.34),polilla:eco(3,3.6,.32,.32)};this.eco=this.ecos.fuego;
     this.buf.lluvia=[this.aguacero(c)];
   },
   // Lluvia sobre piedra: un siseo suave que sube y baja, y gotas sueltas más cerca. El final se funde con el principio para que no se note la vuelta
