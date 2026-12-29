@@ -9,7 +9,7 @@ const ascua=(frag,u,o={})=>new THREE.ShaderMaterial({uniforms:u,vertexShader:'va
 const SUMA={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending};
 
 /* ---------- suelo: losas con hollín, limaduras que brillan y escoria todavía viva ---------- */
-const suHollin=t=>({k:'hollin',mate:1,un:{t,uSo:FRAGUA.so},cab:'uniform float t,uSo;'+SUELO_G+`
+const suHollin=t=>({k:'hollin',mate:1,un:{t,uSo:FRAGUA.so},cab:'uniform float t,uSo;'+SUELO_G+LAVA_G+`
   float alto(vec2 p){return n(p*2.1)*.045+n(p*6.3)*.018+n(p*21.)*.006;}`,cu:SUELO_C+`
   float ju=smoothstep(.55,.95,roughnessFactor),cal=capas(p*.46+vec2(3.7,6.1)),ho=smoothstep(.47,.66,cal+ju*.16+smoothstep(-2.4,-5.,p.y)*.1+smoothstep(4.,9.,abs(p.x))*.08+(n(p*19.)-.5)*.09);
   float h0=alto(p);vec2 g=vec2(alto(p+vec2(e,0.))-h0,alto(p+vec2(0.,e))-h0)/e+(vec2(h(c+3.),h(c+7.))-.5)*.5*cerca;
@@ -18,7 +18,7 @@ const suHollin=t=>({k:'hollin',mate:1,un:{t,uSo:FRAGUA.so},cab:'uniform float t,
   float li=step(.988,h(c+11.))*step(.72,fract(h(c+5.)*23.+dot(v,vec3(19.,23.,13.))))*cerca;totalEmissiveRadiance+=vec3(1.5,.75,.3)*li*(.4+.6*uSo)*(.5+.5*vColor);
   // escoria: goterones negros con el corazón rojo, más cuanto más cerca del canal
   vec2 q=p*3.1,ic=floor(q),fc=fract(q)-.5-(vec2(h(ic+2.),h(ic+6.))-.5)*.5;float r=.07+.15*h(ic+9.),d=length(fc*vec2(1.,1.25))+(n(p*17.)-.5)*.08,hay=step(.86-smoothstep(-1.2,-3.6,p.y)*.24,h(ic+1.))*step(p.y,.6),es=hay*smoothstep(r,r*.6,d);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.014,.013),es);float vi=es*smoothstep(.45,.75,n(p*26.)*.7+n(p*9.+t*.12)*.5)*(.45+.55*sin(t*(.7+h(ic))+h(ic+4.)*6.3));totalEmissiveRadiance+=vec3(1.5,.26,.025)*max(0.,vi)*smoothstep(1.,-3.,p.y);`});
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.014,.013),es);float vi=es*smoothstep(.45,.75,n(p*26.)*.7+n(p*9.+t*.12)*.5)*(.45+.55*sin(t*(.7+h(ic))+h(ic+4.)*6.3));totalEmissiveRadiance+=vec3(1.5,.26,.025)*max(0.,vi)*smoothstep(1.,-3.,p.y);${lavaSuelo('smoothstep(-1.1,-3.1,p.y+(capas(p*vec2(.62,.4)+vec2(1.7,4.))-.5)*5.5)*step(p.y,-.2)','smoothstep(-.6,-3.2,p.y)*(.9+.35*uSo)')}`});
 // Piedra ahumada: el hollín sube en lenguas y el salitre baja
 const suHumo=()=>({k:'ahumado',un:{},cab:RUIDO_G,cu:`
   vec2 a=vec2(vMun.x+vMun.z*.8,vMun.y);float hu=n(vec2(a.x*.9,a.y*.35))*.5+n(vec2(a.x*3.1,a.y*.8+4.))*.3+n(a*9.)*.2,ho=smoothstep(.3,.75,hu+smoothstep(1.,5.5,vMun.y)*.35-.1);

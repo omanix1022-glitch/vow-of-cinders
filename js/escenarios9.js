@@ -290,6 +290,7 @@ material.specularF90=0.;material.specularColor=vec3(0.);`)} } // ni la tierra ni
     const o=.5+.5*Math.sin(k*.23)*Math.cos(k*.11+.6);D[1].color.copy(verde).lerp(rosa,o);D[2].color.copy(rosa).lerp(verde,o);
     mece(k);cu.rotation.x=.13*Math.sin(k*1.15)*(1+rafa.value);
     if(E&&E.cam){cerca.position.z=Math.max(1.6,E.cam.position.z-3.4);cerca.position.y=E.cam.position.y-1.95;abajo.position.z=Math.max(1.3,E.cam.position.z-3.5)}};
+  arboledaPolilla(s,t,tiempo,rafa);
   return{fuegos:[],telas,llamas:[],piso:suelo,anima,sombras:!LIGERO,prof:(x,y,z)=>(.68+.32*suav(-.1,1,y+(z>-3.4?1.5:0)))*(1-.3*suav(8,13,Math.abs(x)))}
 }
 

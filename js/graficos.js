@@ -1,14 +1,14 @@
 // Ajustes de gráficos: lo que se elige en Options > Graphics, y la salida HDR.
 const Graficos={
-  v:{calidad:'auto',res:1,aa:LIGERO?0:4,sombra:LIGERO?1024:2048,reflejos:!LIGERO,brillo:1,grano:true,temblor:1,hdr:false,pico:3.2},
-  NIVELES:{low:{res:.7,aa:0,sombra:1024,reflejos:false,brillo:1},medium:{res:.85,aa:2,sombra:2048,reflejos:false,brillo:1},high:{res:1,aa:4,sombra:2048,reflejos:true,brillo:1},ultra:{res:1.25,aa:4,sombra:4096,reflejos:true,brillo:1}},
-  BASE:{res:1,aa:LIGERO?0:4,sombra:LIGERO?1024:2048,reflejos:!LIGERO,brillo:1}, // lo de siempre; en auto, además, baja solo si el equipo no alcanza
+  v:{calidad:'auto',res:1,aa:LIGERO?0:4,sombra:LIGERO?1024:2048,reflejos:!LIGERO,brillo:1,grano:true,temblor:1,rincones:!LIGERO,fondo:!LIGERO,vivo:!LIGERO,hdr:false,pico:3.2},
+  NIVELES:{low:{res:.7,aa:0,sombra:1024,reflejos:false,brillo:1,rincones:false,fondo:false,vivo:false},medium:{res:.85,aa:2,sombra:2048,reflejos:false,brillo:1,rincones:true,fondo:false,vivo:true},high:{res:1,aa:4,sombra:2048,reflejos:true,brillo:1,rincones:true,fondo:true,vivo:true},ultra:{res:1.25,aa:4,sombra:4096,reflejos:true,brillo:1,rincones:true,fondo:true,vivo:true}},
+  BASE:{res:1,aa:LIGERO?0:4,sombra:LIGERO?1024:2048,reflejos:!LIGERO,brillo:1,rincones:!LIGERO,fondo:!LIGERO,vivo:!LIGERO}, // lo de siempre; en auto, además, baja solo si el equipo no alcanza
   get auto(){return this.v.calidad==='auto'},
   leer(){try{const g=JSON.parse(localStorage.getItem('juramento-graficos'))||{};for(const k in this.v)if(typeof g[k]===typeof this.v[k])this.v[k]=g[k]}catch(e){}
     const v=this.v;if(this.NIVELES[v.calidad])Object.assign(v,this.NIVELES[v.calidad]);else if(v.calidad!=='custom'){v.calidad='auto';Object.assign(v,this.BASE)}
-    v.res=limita(v.res,.5,1.5);v.pico=limita(v.pico,1.5,8);if(LIGERO)v.reflejos=false},
+    v.res=limita(v.res,.5,1.5);v.pico=limita(v.pico,1.5,8);if(LIGERO)v.reflejos=v.rincones=v.fondo=v.vivo=false;VIVO.value=v.vivo?1:0},
   guardar(){try{localStorage.setItem('juramento-graficos',JSON.stringify(this.v))}catch(e){}},
-  nivel(n){Object.assign(this.v,n==='auto'?this.BASE:this.NIVELES[n],{calidad:n});if(LIGERO)this.v.reflejos=false;this.aplica()},
+  nivel(n){Object.assign(this.v,n==='auto'?this.BASE:this.NIVELES[n],{calidad:n});if(LIGERO){const v=this.v;v.reflejos=v.rincones=v.fondo=v.vivo=false}this.aplica()},
   cambia(k,x){this.v[k]=x;if(k in this.BASE)this.v.calidad='custom';this.aplica()},
   aplica(){this.guardar();if(esc)esc.ajustar();this.revisa()},
 
@@ -62,6 +62,11 @@ const Graficos={
     fila('Antialiasing','aa',[[0,'Off'],[2,'2x'],[4,'4x'],...(LIGERO||esc.r.capabilities.maxSamples<8?[]:[[8,'8x']])],'Smooths the edges of characters and weapons.');
     fila('Shadows','sombra',[[1024,'Low'],[2048,'Medium'],...(LIGERO?[]:[[4096,'High']])],'Sharpness of the shadows.');
     if(!LIGERO)fila('Floor Reflections','reflejos',si,'Fighters reflected on wet and polished floors.');
+    if(!LIGERO){
+      fila('Ambient Shadows','rincones',si,'Soft shadows in corners, folds and under everything that touches the floor.');
+      fila('Background Blur','fondo',si,'Scenery far behind the fighters goes slightly out of focus.');
+      fila('Skin and Cloth','vivo',si,'Softer light on skin, and relief on cloth, leather and armor.');
+    }
     fila('Glow','brillo',[[1,'Normal'],[.5,'Soft'],[0,'Off']],'Light that spills from fire, magic and hits.');
     fila('Film Grain','grano',si,'A light texture over the whole picture.');
     fila('Camera Shake','temblor',[[1,'Full'],[.5,'Half'],[0,'Off']],'How much the camera shakes on heavy hits.');

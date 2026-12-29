@@ -122,9 +122,9 @@ class Efectos{
         vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
         fragmentShader:'uniform vec3 c,c2;uniform float garra,fue,tm;varying vec2 vU;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}void main(){if(fue>.5){float z=n(vec2(vU.x*5.-tm*7.,vU.y*4.))*.6+n(vec2(vU.x*13.-tm*11.,vU.y*9.))*.4,k=smoothstep(z*.95,z*.95+.4,vU.x*vU.x*(.35+vU.y*.95));gl_FragColor=vec4(mix(c2,c*1.25,k*vU.y),k*.95);return;}float hilo=.6+.4*sin(vU.y*37.)*sin(vU.y*91.+1.);float b=garra>.5?smoothstep(0.,.95,vU.y):vU.y*vU.y*.3*hilo+smoothstep(.86,.97,vU.y)*(1.-smoothstep(.97,1.,vU.y))*.9;if(garra>.5)b*=pow(abs(sin(vU.y*10.5)),3.)*1.7;float a=vU.x*vU.x;gl_FragColor=vec4(mix(c2,c,vU.y*vU.x),b*a*.85);}'}));
       m.frustumCulled=false;m.renderOrder=5;this.g.add(m);return m});
-    this.ll=FX&&new Llamaradas(this.g);
+    this.ll=FX&&new Llamaradas(this.g);this.est=new Estallidos(this.g);
     // capa 1: lo que devuelve el piso. Las marcas del suelo y el humo, no
-    this.g.traverse(o=>o.layers.enable(1));for(const m of[this.humo.m,...this.aros.map(d=>d.m),...this.suelos.map(d=>d.m)])m.layers.set(0);
+    this.g.traverse(o=>{o.layers.enable(1);if(o.isLight)o.layers.enable(2)});for(const m of[this.humo.m,...this.aros.map(d=>d.m),...this.suelos.map(d=>d.m)])m.layers.set(0);
   }
   // Arcos eléctricos alrededor de un punto
   arcos(x,y,n,k=1,col=COL.luna,ax=.4,ay=.7){if(this.rayos)for(let i=0;i<n;i++)this.rayos.emite(x+az(-ax,ax),y+az(-ay,ay),az(.05,.5),0,0,0,col,az(.07,.2),az(.14,.34)*k,{fin:az(.14,.3)*k})}
@@ -222,7 +222,8 @@ class Efectos{
       // concentración: tinta y ceniza que suben alrededor, más densas cuanto más carga
       if(f.st==='foco'){const q=t>=FOCO3?3:t>=FOCO2?2:1;for(let i=n(1.2+q*.7);i--;){const a=az(0,6.28),r=az(.45,.95);this.humo.emite(f.x+Math.cos(a)*r,az(.05,1.3),Math.sin(a)*.35,-Math.cos(a)*.7,az(.5,1.7),0,[.02,.018,.022],az(.35,.75),az(.05,.13),{f:1.6,fin:az(.12,.26),a:.62})}
         for(let i=n(.7*q);i--;){const a=az(0,6.28),r=az(.6,1.2);this.luz.emite(f.x+Math.cos(a)*r,1.15+Math.sin(a)*r,az(0,.5),-Math.cos(a)*2.4,-Math.sin(a)*2.4,0,q>2?COL.oro:COL.blanco,.32,.013,{e:.05})}}
-      if(f.st!=='atk')continue;
+      if(f.st!=='atk'){f.fxE=0;continue}
+      this.propio(f,g,t,c,sim.f[f===sim.f[0]?1:0],sim);
       if(f.tipo==='paula'&&g.esp){const k=g.sup||f.pot?1.7:1; // la luz rosa: cintas que suben en espiral y estrellas que se sueltan
         for(let i=n(2.6*k);i--;){const h=Math.random(),a=t*.3+h*7+(i%2)*3.14,r=.34+h*.22;this.luz.emite(f.x+Math.cos(a)*r,f.y+h*1.6,Math.sin(a)*r,-Math.sin(a)*1.1,az(.5,1.3),Math.cos(a)*1.1,Math.random()<.65?COL.rosa:COL.rosa2,az(.3,.6),az(.009,.022)*Math.sqrt(k),{f:1.4,e:.02})}
         if(n(.13*k))this.astro(f.x+az(-.6,.6),f.y+az(.4,1.6),1,.17*k)}
@@ -269,7 +270,7 @@ class Efectos{
             if(f.tipo==='maia')this.petalo(f.x+c*.4,1.2,26,3.6);
             if(f.tipo==='emma'){this.suelo(f.x+c*1,0,4.6,texFlor,[2.6,2,1.1],[.14,.1,.05],2.4);this.astro(f.x+c*.3,1.2,12,.26,4.5,COL.luz)}
             this.estalla&&this.estalla(f,C)}
-          else{for(let i=0;i<14;i++){const u=i/14;this.cristal(f.x+c*(.75+u*2.9)+az(-.15,.15),i%2?az(.25,.7):az(-.75,-.3),az(.7,1.25)*(1.25-u*.45),u*.16,az(.7,1))}for(let i=0;i<4;i++)this.escarcha(f.x+c*(.3+i*1.05),1.5,5.5,az(-.2,.2));this.aro(f.x,9,COL.hielo,.7);this.estalla&&this.estalla(f,COL.hielo)}}
+          else{if(!f.fxH)for(let i=0;i<14;i++){const u=i/14;this.cristal(f.x+c*(.75+u*2.9)+az(-.15,.15),i%2?az(.25,.7):az(-.75,-.3),az(.7,1.25)*(1.25-u*.45),u*.16,az(.7,1))}for(let i=0;i<4;i++)this.escarcha(f.x+c*(.3+i*1.05),1.5,5.5,az(-.2,.2));this.aro(f.x,9,COL.hielo,.7);this.estalla&&this.estalla(f,COL.hielo)}}
         if(f.tipo==='kaelor'){if(t<12)for(let i=n(6);i--;){const a=az(0,6.3),r=az(.5,1.3);this.luz.emite(f.x+Math.cos(a)*r,f.y+1.6+Math.sin(a)*r,az(-.3,.4),-Math.cos(a)*2.5,-Math.sin(a)*2.5+.6,0,COL.fuego,.35,.02,{e:.03})}
           else if(t<34){const fr=Math.min(1,(t-11)/16)*4.2;for(let i=n(13);i--;){const x=az(.5,fr);this.llama(f.x+c*x,az(0,.25),c*az(.2,1.4),az(1.5,5.5)*(1-Math.abs(x/fr-.75)*.5),1.7)}this.fogonazo(f.x+c*fr*.7,1,COL.fuego,22)}}
         else if(f.tipo==='vaelen'){if(t<12){for(let i=n(6);i--;){const a=az(0,6.3),r=az(.6,1.9);this.luz.emite(f.x+Math.cos(a)*r,1.4+Math.sin(a)*r,az(-.3,.4),-Math.cos(a)*3-Math.sin(a)*2,-Math.sin(a)*3+Math.cos(a)*2,0,COL.runa,.45,.02,{e:.04})}if(n(.5))this.glifos(f.x+az(-.9,.9),az(.7,2.2),1,1.2,COL.runa2,.4)}
@@ -308,8 +309,28 @@ class Efectos{
       for(let i=n(7);i--;){const h=Math.random();this.llama(p.x+c*(.3*Math.sin(h*3)-.05),h*1.15,c*az(-1.2,.2)-c*h*.3,az(.3,1.7),1.35)}
       for(let i=n(1.5);i--;)this.luz.emite(p.x,az(.05,.5),az(0,.4),-c*az(.5,2.5),az(.5,2.2),0,COL.fuego,az(.3,.7),.014,{g:4,e:.03})}
   }
+  // El estallido propio de cada peleador (js/estallidos.js). Lo que acompaña al súper sale ya en la pausa, mientras la cámara lo rodea
+  propio(f,g,t,c,o,sim){
+    if(t<2){f.fxE=0;return}
+    const S=g.sup&&(!g.ultra||g.fin&&g.id==='super'),E=this.est,q=f.tipo,lejos=limita(Math.abs(o.x-f.x),.9,2.6),ya=n=>t>=n&&(f.fxE||0)<n&&(f.fxE=n);
+    if(S){
+      if(q==='kaelor'&&ya(3))E.pon('kaelor',f.x,.12,4.3,2.3,{z:-.3,pecho:(esc.puestos[f===sim.f[0]?0:1]||{}).m,dx:-c*.1,entra:.25,sale:.4});
+      if(q==='lynk'&&ya(3))E.pon('lynk',0,0,4.2,1.7,{z:-.35,sigue:f,entra:.3,sale:.5});
+      if(q==='emma'&&ya(3))E.pon('emma',0,1.15,3.7,2.2,{z:-.4,sigue:f,cara:c,entra:.35,sale:.5});
+      if(q==='vornak'&&ya(11))f.fxH=[1.1,2.1,3.1].map((d,i)=>E.pon('vornak',f.x+c*d,0,[2.5,3.2,3.9][i],1.75,{z:i%2?-.45:-.25,espera:i*.09,cara:i%2?-1:1,entra:.03}))[0];
+      if(q==='vaelen'&&ya(11))E.pon('vaelen',f.x+c*(lejos+.35),1.35,3.9,1.5,{z:-.55,cara:c,entra:.22,sale:.45});
+      if(q==='maia'&&ya(11))E.pon('maia',f.x+c*lejos,0,4.2,.95,{z:-.12,entra:.03,sale:.3});
+      if(q==='astrid'&&ya(11))E.pon('astrid',f.x+c*lejos,0,3.1,1.25,{z:.12,entra:.1,sale:.3});
+      if(q==='isolde'&&ya(11))E.pon('isolde',0,0,5,1.35,{z:.35,sigue:f,dx:c*.6,op:.42});
+      if(q==='voto'&&ya(15))E.pon('voto',f.x+c*lejos,0,4.6,1.7,{z:-.3,entra:.05,sale:.3});
+    }else if(!g.ultra){
+      if(q==='voto'&&g.id==='puno'&&ya(g.st))E.pon('voto',f.x+c*1.25,0,3.4,1.35,{z:-.25,entra:.05,sale:.3});
+      if(q==='lobo'&&g.id==='remolino'&&ya(8))E.pon('lobo',0,0,4.6,1,{z:.4,sigue:f,entra:.15,sale:.35,op:.75});
+      if(q==='paula'&&g.id==='dedos'&&ya(g.st))E.pon('paula',f.x+c*.85,0,2.5,1.15,{z:-.2,entra:.03,sale:.3});
+    }
+  }
   paso(dt){
-    this.luz.paso(dt);this.humo.paso(dt);this.fuego.paso(dt);if(this.ll){this.ll.paso(dt);this.rayos.paso(dt)}
+    this.luz.paso(dt);this.humo.paso(dt);this.fuego.paso(dt);this.est.paso(dt);if(this.ll){this.ll.paso(dt);this.rayos.paso(dt)}
     for(const d of this.dest)if(d.v>0){d.v-=dt;const u=Math.max(0,d.v/d.t);d.s.scale.setScalar(d.k*(1.25-u*.55));d.s.material.opacity=u;d.s.visible=d.v>0}
     for(const d of this.marcas)if(d.v>0){d.v-=dt;d.m.material.uniforms.u.value=Math.max(0,d.v/d.t);d.m.visible=d.v>0}
     for(const d of this.suelos)if(d.v>0){d.v-=dt;d.m.material.uniforms.u.value=Math.max(0,d.v/d.t);d.m.visible=d.v>0}
@@ -356,26 +377,28 @@ class Escena{
         if(tope>1.){float m=max(q.r,max(q.g,q.b)),e=max(0.,m-1.6);e*=e;k+=mix(q/max(m,.001),vec3(1.),.3)*(tope-1.)*e/(e+36.);} // HDR: lo que en una pantalla normal se queda en blanco sigue subiendo
         k=mix(k,fl.rgb,fl.a);float v=length((u-.5)*vec2(1.05,1.));k*=1.-smoothstep(.36,.86,v)*.62;
         float g=dot(k,vec3(.3,.6,.1));k=mix(k,vec3(g)*(1.+gris*.15),.08+gris);k=pow(k,vec3(1./2.2));k+=(h(u)-.5)*grano;gl_FragColor=vec4(k,1.);}`);
+    this.fin=LIGERO?null:new Acabado(mat);if(this.fin)this.rt.depthTexture=this.fin.d;this.cam.layers.enable(2);
     this.qs=new THREE.Scene();this.qm=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.mC);this.qm.frustumCulled=false;this.qs.add(this.qm);this.qc=new THREE.Camera();
     addEventListener('resize',()=>this.medir());this.medir();
   }
   medir(){
-    const w=innerWidth||1280,h=innerHeight||720;this.r.setPixelRatio(this.pr);this.r.setSize(w,h,false);const W=Math.max(2,w*this.pr|0),H=Math.max(2,h*this.pr|0);this.rt.setSize(W,H);if(this.espejo)this.espejo.medir(W,H);
+    const w=innerWidth||1280,h=innerHeight||720;this.r.setPixelRatio(this.pr);this.r.setSize(w,h,false);const W=Math.max(2,w*this.pr|0),H=Math.max(2,h*this.pr|0);this.rt.setSize(W,H);if(this.fin)this.fin.medir(W,H);if(this.espejo)this.espejo.medir(W,H);
     this.bl.forEach((p,i)=>p.forEach(t=>t.setSize(Math.max(2,W>>i+1),Math.max(2,H>>i+1))));this.cam.aspect=w/h;this.cam.updateProjectionMatrix();try{Graficos.lienzo()}catch(e){Graficos.falla(e)}
   }
   // Pone en marcha lo elegido en el menú de gráficos
   ajustar(){
-    const v=Graficos.v;if(this.auto!==Graficos.auto||this.res!==v.res){this.auto=Graficos.auto;this.res=v.res;this.pr=this.prBase*v.res;this.lento=0;this.ms=16;this.medir()}
+    const v=Graficos.v;VIVO.value=v.vivo?1:0;if(this.auto!==Graficos.auto||this.res!==v.res){this.auto=Graficos.auto;this.res=v.res;this.pr=this.prBase*v.res;this.lento=0;this.ms=16;this.medir()}
     if(this.rt.samples!==v.aa&&!(Graficos.auto&&this.pr<.95)){this.rt.samples=v.aa;this.rt.dispose()}for(const k in this.esc)this.sombrear(this.esc[k]);
   }
   sombrear(e){const n=Math.min(Graficos.v.sombra,this.r.capabilities.maxTextureSize);for(const l of e.luces)if(l.castShadow&&l.shadow.mapSize.x!==n){l.shadow.mapSize.set(n,n);if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}}}
   usar(tipo,actores){
     if(LIGERO)for(const k in this.esc)if(k!==tipo&&this.esc[k]!==this.act)this.libera(k); // el teléfono solo guarda el lugar actual y el anterior
-    const e=this.esc[tipo]||(this.esc[tipo]=crearEscenario(tipo,this.r));this.act=e;this.sombrear(e);if(!e.brillo)e.brillo=reflejoDe(this.r,e.s,LUGARES[tipo].env||[0xffb070,0xa9b2cc]);e.s.add(this.fx.g,...this.somb);
+    const e=this.esc[tipo]||(this.esc[tipo]=crearEscenario(tipo,this.r));this.act=e;this.sombrear(e);if(!e.brillo)e.brillo=reflejoDe(this.r,e.s,LUGARES[tipo].env||[0xffb070,0xa9b2cc]);e.s.add(this.fx.g,...this.somb);if(!this.listo){this.listo=true;this.r.setRenderTarget(this.rt);this.r.compile(this.fx.est.l[0].m,this.cam,e.s);this.r.setRenderTarget(null)}
+    this.fx.est.prepara(this.r,[...new Set(actores.map(a=>a.tipo))]);
     for(const a of this.puestos||[]){a.G.removeFromParent();a.hielo.removeFromParent()}
-    this.puestos=actores;for(const a of actores){e.s.add(a.G,a.hielo);a.G.traverse(o=>{o.layers.enable(1);for(const m of[].concat(o.material||[]))if(m.isMeshStandardMaterial)m.envMap=e.brillo})}
+    this.puestos=actores;for(const a of actores){e.s.add(a.G,a.hielo);a.G.traverse(o=>{o.layers.enable(1);if(o.isLight)o.layers.enable(2);for(const m of[].concat(o.material||[]))if(m.isMeshStandardMaterial)m.envMap=e.brillo})}
     // Una sola pasada por transparente de dos caras: con dos, three.js revisa su programa en cada cuadro
-    e.s.traverse(o=>{if(o.isLight)o.layers.enable(1);for(const m of[].concat(o.material||[]))if(m.transparent)m.forceSinglePass=true});
+    e.s.traverse(o=>{if(o.isLight){o.layers.enable(1);o.layers.enable(2)}for(const m of[].concat(o.material||[]))if(m.transparent)m.forceSinglePass=true});
   }
   // Suelta un lugar de la memoria, menos lo que comparte con los que quedan
   libera(tipo){
@@ -422,8 +445,15 @@ class Escena{
     this.somb.forEach((m,i)=>{const a=this.puestos&&this.puestos[i];m.visible=!!a;if(!a)return;const p=a.G.position,h=Math.max(0,p.y),k=(1+h*.35)*(a.jefe?1.45:1);m.position.x=p.x;m.scale.set(1.9*k,.95*k,1);m.material.opacity=.8/(1+h*1.6)});e.tick(this.t,dt,this.fx);this.fx.paso(dt);
     e.luces.forEach(l=>{l.intensity=l.userData.i*(l.userData.k||1)*(1-this.osc*.45);if(l.isDirectionalLight){l.position.copy(l.userData.p);l.position.x+=this.cx;l.target.position.set(this.cx,.9,0)}});
     RELOJ.value=this.t%500;const refleja=ESPEJO.k.value=this.espejo&&(Graficos.auto?this.pr>.8:Graficos.v.reflejos)?1:0;if(refleja)this.espejo.dibujar(r,e.s,this.cam,this.mira);
-    r.setRenderTarget(this.rt);r.render(e.s,this.cam);
-    const pasa=(m,t)=>{this.qm.material=m;r.setRenderTarget(t);r.render(this.qs,this.qc)};
+    const pasa=(m,t)=>{this.qm.material=m;r.setRenderTarget(t);r.render(this.qs,this.qc)},fin=this.fin&&this.fin.on&&this.fin;
+    if(!fin){r.setRenderTarget(this.rt);r.render(e.s,this.cam)}
+    else{ // en dos tandas: el mundo, su acabado, y encima los efectos con la misma profundidad
+      const gl=r.getContext(),borra=gl.invalidateFramebuffer,fondo=e.s.background,som=r.shadowMap.autoUpdate;fin.aparta(this.fx.g);for(const a of this.puestos||[])fin.aparta(a.G);
+      gl.invalidateFramebuffer=()=>{};this.cam.layers.set(0);r.setRenderTarget(this.rt);r.render(e.s,this.cam);
+      r.autoClear=false;fin.pasa(this,pasa);
+      e.s.background=null;r.shadowMap.autoUpdate=false;this.cam.layers.set(2);r.setRenderTarget(this.rt);r.render(e.s,this.cam);
+      r.autoClear=true;e.s.background=fondo;r.shadowMap.autoUpdate=som;gl.invalidateFramebuffer=borra;this.cam.layers.set(0);this.cam.layers.enable(2);
+    }
     this.mB.uniforms.t.value=this.rt.texture;pasa(this.mB,this.bl[0][0]);
     this.bl.forEach(([a,b],i)=>{for(let k=0;k<2;k++){const w=a.width,h=a.height;this.mG.uniforms.t.value=k===0&&i?this.bl[i-1][0].texture:a.texture;this.mG.uniforms.d.value.set((1+k*.6)/w,0);pasa(this.mG,b);this.mG.uniforms.t.value=b.texture;this.mG.uniforms.d.value.set(0,(1+k*.6)/h);pasa(this.mG,a)}});
     const u=this.mC.uniforms;u.t.value=this.rt.texture;u.a.value=this.bl[0][0].texture;u.b.value=this.bl[1][0].texture;u.c.value=this.bl[2][0].texture;u.osc.value=this.osc;u.foco.value.set(...this.foco);u.tm.value=this.t%10;u.luz.value=Graficos.v.brillo;u.grano.value=Graficos.v.grano?.022:.004;u.tope.value=Graficos.tope;

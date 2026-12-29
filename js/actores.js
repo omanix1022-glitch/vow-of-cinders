@@ -320,6 +320,7 @@ class Actor{
     m.anim.forEach(g=>g(this.t));
     const suelo=q=>{const w=y+q.y;if(w<.025)q.y+=.025-w},mi=m.miembros;
     const J=this.jefe,ch=[[C.p,h.Spine1.p,J?.26:vk?.17:.19],[h.Spine1.p,h.Neck.p,J?.28:vk?.17:.18]];for(const s of[-1,1])ch.push([mi[s].T.p,mi[s].N.p,J?.23:vk?.13:.125,1],[mi[s].N.p,mi[s].A.p,J?.17:vk?.08:.1,1]);if(m.mazo||m.acero||m.baculo)for(const q of ch)q[2]*=m.mazo?.7:m.baculo?.72:.8;
+    if(m.pelo)m.pelo.paso(dt,this.t,_mv.set(0,dy,mov));
     for(const T of m.telas)T.paso(dt,this.t,_mv.set(0,dy,mov),_gr,T.t.nombre==='cadena'?[]:ch,suelo);
     if(m.runas){ // espada al rojo
       this.calorV+=((f.rojo?1:0)-this.calorV)*Math.min(1,dt*4);const k=this.calorV,l=.85+Math.sin(this.t*9)*.1;

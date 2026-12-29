@@ -24,7 +24,7 @@ const RUNAS=Array.from({length:6},(_,n)=>canvasTex(128,128,g=>{
 const letra=(n,color,tam,op=1)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(tam,tam),new THREE.MeshBasicMaterial({map:RUNAS[n%6],color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.castShadow=false;return m};
 
 // Pule solo el metal: tela, piel y hueso se quedan mates. El desgaste del mapa se estira para que el acero limpio y el sucio se distingan
-function pulir(s){s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n{float mt=smoothstep(.3,.75,metalnessFactor);roughnessFactor=mix(roughnessFactor,clamp((roughnessFactor-.17)*.95,.25,1.),mt);diffuseColor.rgb*=1.+.45*mt;metalnessFactor=mix(metalnessFactor,1.,mt*.7);}')}
+function pulir(s){s.fragmentShader=s.fragmentShader.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n{float mt=smoothstep(.3,.75,metalnessFactor);roughnessFactor=mix(roughnessFactor,clamp((roughnessFactor-.17)*.95,.25,1.),mt);diffuseColor.rgb*=1.+.45*mt;metalnessFactor=mix(metalnessFactor,1.,mt*.7);}');if(!LIGERO)gastar(s)}
 const _U=V(0,0,0),ejeY=V(0,1,0),_o=V(0,0,0),_m=new THREE.Matrix4(),_x=V(0,0,0),_y=V(0,0,0),_z=V(0,0,0),_q=new THREE.Quaternion(),_e=new THREE.Euler(),UNO=V(1,1,1);
 // Orientación con un eje fijo (dir) y otro aproximado (lado)
 function marco(dir,lado,out){_y.copy(dir).normalize();_z.crossVectors(lado,_y).normalize();_x.crossVectors(_y,_z);return out.setFromRotationMatrix(_m.makeBasis(_x,_y,_z))}
@@ -85,7 +85,7 @@ class Figura{
     // la piel que se estira bajo los brazos del jefe queda con las normales del revés: ahí manda la cara
     if(tipo==='voto'){const color=this.mat.onBeforeCompile;this.mat.onBeforeCompile=s=>{color.call(this.mat,s);if(alt)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=totalEmissiveRadiance.bgr*vec3(1.,1.2,1.)+totalEmissiveRadiance.g*vec3(0.,.5,.3);');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','{vec3 c=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal=normalize(mix(c,normal,smoothstep(-.1,.45,dot(c,normal))));}\n#include <normal_fragment_maps>')}};
     this.golpe={value:new THREE.Vector3()};const base=this.mat.onBeforeCompile;
-    this.mat.onBeforeCompile=(s,r)=>{base.call(this.mat,s,r);s.uniforms.uGolpe=this.golpe;s.fragmentShader='uniform vec3 uGolpe;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=uGolpe*(.05+.75*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2));\n#include <opaque_fragment>');pulir(s)};
+    this.mat.onBeforeCompile=(s,r)=>{base.call(this.mat,s,r);s.uniforms.uGolpe=this.golpe;s.fragmentShader='uniform vec3 uGolpe;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=uGolpe*(.05+.75*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2));\n#include <opaque_fragment>');pulir(s);if(!LIGERO)vivo(s)};
     this.mat.customProgramCacheKey=()=>tipo+alt;
     const m=this.malla=new THREE.SkinnedMesh(K.g,this.mat);m.bindMode='detached';m.bind(this.sk,new THREE.Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;this.B.add(m);
     this.pegados=[];this.anim=[];
@@ -187,6 +187,7 @@ class Figura{
       mat.onBeforeCompile=s=>{pulir(s);if(alt)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=totalEmissiveRadiance.bgr;')};mat.customProgramCacheKey=()=>'filo'+alt;
       const G=group(this.B),m=mesh(S.g,mat,G,0,0,0,0,0,Math.PI);m.frustumCulled=false;G.mat=mat;G.brillo=[.4,.65,.9].map(y=>glow(G,luz,.3,0,-y,0,0));return G};
     this.sword=hoja('filo1');this.sword2=hoja('filo2');
+    this.pelo=new Pelaje(this,PELAJE_LOBO,PUAS_LOBO);
   }
   vornak(alt){
     const hielo=alt?0xff5030:0x74e6ff;

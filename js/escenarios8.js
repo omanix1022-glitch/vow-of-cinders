@@ -252,6 +252,7 @@ function santuario(s,t,fl,tiempo){
     const R=rafa.value;for(const[o,g,f]of papeles){o.rotation.z=.04+.17*R*(.7+.5*Math.sin(k*2.7+f))+.05*Math.sin(k*3.9+f*2);o.rotation.x=.06*Math.sin(k*2.9+f);g.material.opacity=.4+.05*Math.sin(k*9+f*3)}
     for(const[m,f]of tiras){m.rotation.z=.1+.55*R*(.7+.4*Math.sin(k*5.3+f))+.08*Math.sin(k*3.1+f);m.rotation.y=.35*Math.sin(k*2.3+f*1.7)*(.4+R)}
     farol8.forEach((g,i)=>g.material.opacity=.44+.06*Math.sin(k*9.7+i*3)+.05*Math.sin(k*15.1+i));for(const[m,f]of vuelan)ondea(m,k*.8+viento*.24,f);if(E&&E.cam){cerca.position.z=Math.max(1.6,E.cam.position.z-3.4);cerca.position.y=E.cam.position.y-1.95}};
+  arboledaTrueno(s,t,tiempo,rafa);
   return{fuegos:[],telas,llamas:[],piso:suelo,anima,sombras:!LIGERO,prof:(x,y,z)=>(.66+.34*suav(-.1,1.1,y+(z>-3.4?1.5:0)))*(1-.3*suav(8,13,Math.abs(x)))}
 }
 
