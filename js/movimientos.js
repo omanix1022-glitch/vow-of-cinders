@@ -283,6 +283,25 @@ if(!MOV3D.clips.s_idle){
     if(P.length){if(x.k)x.k=x.k.map(([t,v])=>[t,pasa(P,v)]);if(x.rec)x.rec=x.rec.map(v=>pasa(P,v));if(x.pausa)x.pausa=x.pausa.map(v=>pasa(P,v))}
   }
 }
+// Golpes que mostraban el arma extendida antes o después de hacer daño: [cuadro en que de verdad llega, cuadro en que debe verse].
+// Se comprime o estira el reloj del clip alrededor de ese punto; los cuadros del combate no cambian.
+const PEGA={kaelor:{cHP:[12,9]},vaelen:{HP:[17,14]},astrid:{HP:[14.5,12],cHP:[10,9]},voto:{cHK:[15,16]},lobo:{HP:[18,13],cHK:[14,11],luna:[8,6],remolino:[14,13]},
+  lynk:{LP:[4,6],HP:[16,13],caida:[20.5,23]},isolde:{HK:[16.5,15],cHK:[15.5,14],ronda:[16.5,15]},maia:{HP:[10.3,12],iai:[12,13]},emma:{HP:[14.3,13]}};
+for(const[t,L]of Object.entries(PEGA))for(const[g,[ve,da]]of Object.entries(L)){
+  const s=[].concat(MOVER[t].golpes[g]).filter(x=>x.k&&(x.desde||0)<=ve).pop(),k=s.k,a=k[0][0],z=k[k.length-1][0];
+  s.k=k.map(([c,v])=>[c<=ve?a+(c-a)*(da-a)/(ve-a):z-(z-c)*(z-da)/(z-ve),v]);
+}
+// Hasta dónde llega de verdad el arma, la mano o el pie cuando el golpe hace daño (medido); el actor da el paso que falta.
+const LLEGA={kaelor:{LP:.88,HP:1.56,HK:.91,cHK:.63,colmillo:1.05,paso:1.34},
+  vornak:{HP:1.18,cLP:.98,cHK:.97,zarpa:1.21},
+  vaelen:{HP:1.57,HK:1.45,cLP:.67,cHP:.55,cLK:.82,cHK:1.00,tinta:.74},
+  astrid:{LP:.87,HP:1.25,cLP:.81,cHP:.87,cHK:.97},
+  voto:{HP:1.76,cHP:.89,cLK:1.20,cHK:1.64,carga:1.10},
+  lynk:{HP:.98,cHP:1.01},
+  isolde:{HK:1.73,cHP:1.15,cHK:1.64,ronda:1.72,cielo:1.94},
+  paula:{LK:.72,HK:1.68,cLP:.43,cLK:.69,cHK:1.63,vals:1.53,dedos:1.65},
+  maia:{HP:1.66,LK:.85,HK:.62,cHP:1.19,cLK:.83,cHK:1.55,iai:1.65,grulla:.67,petalos:1.69},
+  emma:{LP:.69,HP:1.18,LK:1.01,HK:.75,cLP:1.12,cHP:.83,cLK:.59,cHK:.92,alba:.40}};
 // Ataque de concentración (cargar y soltar), impulso, desplome y golpe definitivo: se arman con los clips de arriba.
 for(const[t,foco,suelta,cae]of[
   ['kaelor',{c:'k_tajo3',k:[[0,14],[14,34],[62,42]]},{c:'k_tajo3',k:[[0,40],[9,50],[13,56],[19,63],[34,104]]},{c:'k_cede',k:[[0,10],[20,60],[40,90],[54,112],[72,190]]}],

@@ -388,7 +388,7 @@ class Escena{
   // Pone en marcha lo elegido en el menú de gráficos
   ajustar(){
     const v=Graficos.v;VIVO.value=v.vivo?1:0;if(this.auto!==Graficos.auto||this.res!==v.res){this.auto=Graficos.auto;this.res=v.res;this.pr=this.prBase*v.res;this.lento=0;this.ms=16;this.medir()}
-    if(this.rt.samples!==v.aa&&!(Graficos.auto&&this.pr<.95)){this.rt.samples=v.aa;this.rt.dispose()}for(const k in this.esc)this.sombrear(this.esc[k]);
+    if(this.rt.samples!==v.aa&&!(Graficos.auto&&this.pr<.95)){this.rt.samples=v.aa;this.rt.dispose()}for(const k in this.esc)this.sombrear(this.esc[k]);if(this.act)Anime.revisa(this);
   }
   sombrear(e){const n=Math.min(Graficos.v.sombra,this.r.capabilities.maxTextureSize);for(const l of e.luces)if(l.castShadow&&l.shadow.mapSize.x!==n){l.shadow.mapSize.set(n,n);if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}}}
   usar(tipo,actores){
@@ -398,7 +398,7 @@ class Escena{
     for(const a of this.puestos||[]){a.G.removeFromParent();a.hielo.removeFromParent()}
     this.puestos=actores;for(const a of actores){e.s.add(a.G,a.hielo);a.G.traverse(o=>{o.layers.enable(1);if(o.isLight)o.layers.enable(2);for(const m of[].concat(o.material||[]))if(m.isMeshStandardMaterial)m.envMap=e.brillo})}
     // Una sola pasada por transparente de dos caras: con dos, three.js revisa su programa en cada cuadro
-    e.s.traverse(o=>{if(o.isLight){o.layers.enable(1);o.layers.enable(2)}for(const m of[].concat(o.material||[]))if(m.transparent)m.forceSinglePass=true});
+    e.s.traverse(o=>{if(o.isLight){o.layers.enable(1);o.layers.enable(2)}for(const m of[].concat(o.material||[]))if(m.transparent)m.forceSinglePass=true});Anime.revisa(this);
   }
   // Suelta un lugar de la memoria, menos lo que comparte con los que quedan
   libera(tipo){
@@ -441,8 +441,8 @@ class Escena{
     this.camara(base,dt,ya);
   }
   dibujar(dt){
-    this.t+=dt;const e=this.act,r=this.r;
-    this.somb.forEach((m,i)=>{const a=this.puestos&&this.puestos[i];m.visible=!!a;if(!a)return;const p=a.G.position,h=Math.max(0,p.y),k=(1+h*.35)*(a.jefe?1.45:1);m.position.x=p.x;m.scale.set(1.9*k,.95*k,1);m.material.opacity=.8/(1+h*1.6)});e.tick(this.t,dt,this.fx);this.fx.paso(dt);
+    this.t+=dt;const e=this.act,r=this.r,an=Anime.on&&Anime;if(an)an.finales(this);
+    this.somb.forEach((m,i)=>{const a=this.puestos&&this.puestos[i];m.visible=!!a;if(!a)return;const p=a.G.position,h=Math.max(0,p.y),k=(1+h*.35)*(a.jefe?1.45:1);m.position.x=p.x;m.scale.set(1.9*k,.95*k,1);m.material.opacity=.8/(1+h*1.6)});e.tick(this.t,dt,this.fx);if(an)an.cada(this);this.fx.paso(dt);
     e.luces.forEach(l=>{l.intensity=l.userData.i*(l.userData.k||1)*(1-this.osc*.45);if(l.isDirectionalLight){l.position.copy(l.userData.p);l.position.x+=this.cx;l.target.position.set(this.cx,.9,0)}});
     RELOJ.value=this.t%500;const refleja=ESPEJO.k.value=this.espejo&&(Graficos.auto?this.pr>.8:Graficos.v.reflejos)?1:0;if(refleja)this.espejo.dibujar(r,e.s,this.cam,this.mira);
     const pasa=(m,t)=>{this.qm.material=m;r.setRenderTarget(t);r.render(this.qs,this.qc)},fin=this.fin&&this.fin.on&&this.fin;
@@ -450,17 +450,17 @@ class Escena{
     else{ // en dos tandas: el mundo, su acabado, y encima los efectos con la misma profundidad
       const gl=r.getContext(),borra=gl.invalidateFramebuffer,fondo=e.s.background,som=r.shadowMap.autoUpdate;fin.aparta(this.fx.g);for(const a of this.puestos||[])fin.aparta(a.G);
       gl.invalidateFramebuffer=()=>{};this.cam.layers.set(0);r.setRenderTarget(this.rt);r.render(e.s,this.cam);
-      r.autoClear=false;fin.pasa(this,pasa);
+      r.autoClear=false;(an||fin).pasa(this,pasa);
       e.s.background=null;r.shadowMap.autoUpdate=false;this.cam.layers.set(2);r.setRenderTarget(this.rt);r.render(e.s,this.cam);
       r.autoClear=true;e.s.background=fondo;r.shadowMap.autoUpdate=som;gl.invalidateFramebuffer=borra;this.cam.layers.set(0);this.cam.layers.enable(2);
     }
-    this.mB.uniforms.t.value=this.rt.texture;pasa(this.mB,this.bl[0][0]);
+    this.mB.uniforms.t.value=this.rt.texture;pasa((an||this).mB,this.bl[0][0]);
     this.bl.forEach(([a,b],i)=>{for(let k=0;k<2;k++){const w=a.width,h=a.height;this.mG.uniforms.t.value=k===0&&i?this.bl[i-1][0].texture:a.texture;this.mG.uniforms.d.value.set((1+k*.6)/w,0);pasa(this.mG,b);this.mG.uniforms.t.value=b.texture;this.mG.uniforms.d.value.set(0,(1+k*.6)/h);pasa(this.mG,a)}});
-    const u=this.mC.uniforms;u.t.value=this.rt.texture;u.a.value=this.bl[0][0].texture;u.b.value=this.bl[1][0].texture;u.c.value=this.bl[2][0].texture;u.osc.value=this.osc;u.foco.value.set(...this.foco);u.tm.value=this.t%10;u.luz.value=Graficos.v.brillo;u.grano.value=Graficos.v.grano?.022:.004;u.tope.value=Graficos.tope;
+    const u=this.mC.uniforms;u.t.value=this.rt.texture;u.a.value=this.bl[0][0].texture;u.b.value=this.bl[1][0].texture;u.c.value=this.bl[2][0].texture;u.osc.value=this.osc;u.foco.value.set(...this.foco);u.tm.value=this.t%10;u.luz.value=Graficos.v.brillo;u.grano.value=Graficos.v.grano&&!an?.022:.004;u.tope.value=Graficos.tope;
     const m=this.dtReal||dt; // los destellos de pantalla no se alargan con la cámara lenta
     this.ab*=Math.exp(-m*8);this.fl[3]*=Math.exp(-m*13);this.apaga*=Math.exp(-m*1.6);u.ab.value=this.ab*2;u.gris.value=this.apaga*.6;u.asp.value=this.cam.aspect;u.fl.value.set(...this.fl);
     this.ondas.forEach((o,i)=>{if(o.v>0)o.v-=m;const q=u.o.value[i];if(o.v<=0){q.w=0;return}const p=V(o.x,o.y,.3).project(this.cam),z=1-o.v/o.t;q.set(p.x*.5+.5,p.y*.5+.5,(1-(1-z)*(1-z))*.62*Math.sqrt(o.k),o.k*(1-z))});
-    pasa(this.mC,null);
+    pasa((an||this).mC,null);
   }
   // Si la tarjeta gráfica no alcanza, baja la resolución poco a poco
   calidad(ms){

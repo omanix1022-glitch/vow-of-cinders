@@ -10,13 +10,13 @@ const Entreno={
   empezar(S,lado=0){
     S.iniciar();S.ev.length=0;S.fase='fight';this.k=0;this.dolor=-99;this.calma=[0,0];this.rival=NIVELES[this.postura]?new Rival(1,this.postura):null;
     if(lado){S.f[1].x=lado*LIMITE;S.f[0].x=lado*(LIMITE-1.7);S.f[0].cara=lado;S.f[1].cara=-lado}
-    this.filas=[];this.ult=null;this.combo=0;this.total=0;this.mejor=0;this.pinta();this.datos();this.pista('');if(Reto.activo)Reto.reinicia();
+    this.filas=[];this.ult=null;this.combo=0;this.total=0;this.mejor=0;this.pinta();this.datos();this.pista('');if(Reto.activo)Reto.reinicia();if(Leccion.activo)Leccion.reinicia();
   },
   poner(p){this.postura=p;this.rival=NIVELES[p]?new Rival(1,p):null},
 
   /* --- el muñeco --- */
   leer(S){
-    if(this.rival)return this.rival.leer(S);
+    if(Leccion.activo)return Leccion.rival(S);if(this.rival)return this.rival.leer(S);
     const f=S.f[1],o=S.f[0],e={x:0,y:0,perf:false};this.k++;
     if(['hit','launch','thrown','frozen','block','down','getup','derrumbe'].includes(f.st))this.dolor=this.k;
     if(this.postura==='agachado')e.y=-1;
@@ -38,7 +38,7 @@ const Entreno={
       if(this.calma[i]>45&&f.hp<f.d.vida){f.hp=f.d.vida;f.gris=f.furia=f.blanca=0}
       if(this.superLleno&&LIBRE.has(f.st)){f.medidor=100;f.rev=100}if(this.calma[i]>45)f.balas=3;
     });
-    if(Reto.activo)Reto.antes(S);
+    if(Reto.activo)Reto.antes(S);if(Leccion.activo)Leccion.antes(S);
   },
   anota(e){
     const d=5+e.x+e.y*3,foco=e.foco&&!this.focoA,b=[...(e.pide?[e.pide==='super'?'SUP':e.pide==='ultra'?'ULT':e.ex?'EX':'ESP']:BOTONES.filter(q=>e[q])),...(foco?['FOC']:[])],u=this.filas[0];this.focoA=!!e.foco;
@@ -51,7 +51,7 @@ const Entreno={
   /* --- lo que pasó en la pelea --- */
   nombre(f,g){if(g.ultra)return f.d.golpes.ultra.nombre;const s=f.d.especiales.find(s=>s.id===g.id.replace('Alta',''));return s?(g.ex?'EX ':'')+s.nombre:NOMBRES[g.id]||''},
   evento(e,S){
-    if(Reto.activo)Reto.evento(e,S);const f=S.f[0];
+    if(Reto.activo)Reto.evento(e,S);if(Leccion.activo)Leccion.evento(e,S);const f=S.f[0];
     if(e.t==='ataque'&&e.i===0&&e.g.ultra===2)return;
     if(e.t==='absorbe'&&e.i===0)this.pista('Focus absorbed the hit',true);
     if(e.t==='ataque'&&e.i===0){

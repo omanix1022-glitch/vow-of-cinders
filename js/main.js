@@ -51,11 +51,6 @@ function vitrina(a,b){ // personajes de muestra detrás del menú
   const t=[a,b],alt=[0,a===b?1:0];J.act=t.map((p,i)=>actor(p,alt[i]));J.man=t.map((p,i)=>maniqui(i?1.45:-1.45,i?-1:1,p));J.act.forEach(x=>{x.pr=null;x.mezcla=1;x.G.visible=true});J.sim=null;$('hud').hidden=true;
   esc.usar(J.arena,J.act);
 }
-// El nombre del juego, en oro viejo, con la espada debajo
-const LOGO=(()=>{
-  const L=t=>[...t].map((c,i)=>`<b style="--i:${i}">${c}</b>`).join('');
-  return`<span class="logo" role="img" aria-label="Vow of Cinders"><span class="l2">${L('Vow of Cinders')}</span><svg viewBox="0 0 540 34" aria-hidden="true"><defs><linearGradient id="hj"><stop stop-color="#a8712f"/><stop offset=".16" stop-color="#e2bd78"/><stop offset=".55" stop-color="#f6e7c1"/><stop offset="1" stop-color="#c99a52"/></linearGradient></defs><path fill="url(#hj)" d="M0 17l7-7 7 7-7 7zM16 14.5h58v5H16zM76 1l7 5v22l-7 5-3-7V8zM85 11h390l65 6-65 6H85zM96 16.2v1.6h372v-1.6z" fill-rule="evenodd"/></svg></span>`;
-})();
 /* ---------- portada animada: dos retratos, un choque y el nombre ---------- */
 const FRASES=['One swore to the ash.','The other swore to the frost.'],CORTES=[2.9,5.8,7.1];
 function intro(n=0){ // desde el 2: solo el choque y el nombre, después del vídeo
@@ -63,7 +58,7 @@ function intro(n=0){ // desde el 2: solo el choque y el nombre, después del ví
 }
 const telon=c=>{const n=$('negro');n.className='';void n.offsetWidth;n.className=c};
 function toma(n){
-  J.toma=n;const I=$('intro');I.className='capa'+(n===3?' nace':'');I.innerHTML=n<2?`<p>${FRASES[n]}</p>`:n===3?`<h1>${LOGO}</h1>`:'';
+  J.toma=n;const I=$('intro');I.className='capa'+(n===3?' nace':'');I.innerHTML=n<2?`<p>${FRASES[n]}</p>`:n===3?`<h1>${LOGO}</h1>`:'';if(n===3)Logo.enciende(true);
   const pone=(ar,l)=>{J.act=l.map(m=>actor(m.tipo,0));J.act.forEach(a=>{a.pr=null;a.mezcla=1;a.estela=[]});J.man=l;J.arena=ar;esc.usar(ar,J.act)};
   if(n<2){pone(n?'hielo':'fuego',[maniqui(0,n?-1:1,n?'vornak':'kaelor')]);telon('va')}
   else if(n===2||J.man.length<2)pone('fuego',[maniqui(-1.75,1,'kaelor'),maniqui(1.75,-1,'vornak')]);
@@ -87,7 +82,8 @@ function camIntro(dt){
   esc.camara(o,dt,J.toma<3);
 }
 
-function titulo(){$('carga')?.remove();$('intro').hidden=true;$('intro').innerHTML='';Reto.sale();Cuento.sale();Arcade.sale();J.arena='fuego';vitrina('kaelor','vornak');abrir('titulo',{titulo:LOGO,clase:'titulo',items:[['Story Mode',()=>historias(),,{d:'Follow each fighter, chapter by chapter.'}],['Arcade',()=>{Entreno.activo=false;dificultad(Arcade.elige)},,{d:'Beat every fighter, then the Vow, for the best score.'}],['Versus CPU',()=>{Entreno.activo=false;dificultad()},,{d:'A single fight against the computer.'}],['Two-Player Duel',()=>{if(Tactil.on&&!Entrada.mandos[0]&&!Entrada.mandos[1])return aviso('Connect a Bluetooth controller to play with two people');Entreno.activo=J.cpu=false;elige()},,{d:'Fight a friend on the same screen.'}],['Training',()=>{Entreno.activo=J.cpu=true;elige()},,{d:'Practice against a dummy with no time limit.'}],['Challenges',()=>Reto.elige(),,{d:'Learn the combos of each fighter, one level at a time.'}],['Combo List',()=>listaCombos(titulo),,{pie:true,d:'Every combo and the buttons for it.'}],['Moves and Controls',()=>ayuda(titulo),,{pie:true,d:'Special moves, buttons and basic rules.'}],['Options',()=>opciones(titulo),,{pie:true,d:'Sound, graphics and credits.'}],...(EXE?[['Quit Game',()=>EXE.postMessage('salir'),,{pie:true,d:'Close the game.'}]]:[])]});}
+const aprende=['Learn to Play',()=>Leccion.empieza(),,{d:'New here? Every button in a few minutes, then your first fight.'}];
+function titulo(){$('carga')?.remove();$('intro').hidden=true;$('intro').innerHTML='';Reto.sale();Leccion.sale();Cuento.sale();Arcade.sale();Portada.abre();abrir('titulo',{titulo:LOGO,clase:'titulo',items:[...(Leccion.hecha?[]:[aprende]),['Story Mode',()=>historias(),,{d:'Follow each fighter, chapter by chapter.'}],['Arcade',()=>{Entreno.activo=false;dificultad(Arcade.elige)},,{d:'Beat every fighter, then the Vow, for the best score.'}],['Versus CPU',()=>{Entreno.activo=false;dificultad()},,{d:'A single fight against the computer.'}],['Two-Player Duel',()=>{if(Tactil.on&&!Entrada.mandos[0]&&!Entrada.mandos[1])return aviso('Connect a Bluetooth controller to play with two people');Entreno.activo=J.cpu=false;elige()},,{d:'Fight a friend on the same screen.'}],['Training',()=>{Entreno.activo=J.cpu=true;elige()},,{d:'Practice against a dummy with no time limit.'}],['Challenges',()=>Reto.elige(),,{d:'Learn the combos of each fighter, one level at a time.'}],...(Leccion.hecha?[aprende]:[]),['Combo List',()=>listaCombos(titulo),,{pie:true,d:'Every combo and the buttons for it.'}],['Moves and Controls',()=>ayuda(titulo),,{pie:true,d:'Special moves, buttons and basic rules.'}],['Options',()=>opciones(titulo),,{pie:true,d:'Sound, graphics and credits.'}],...(EXE?[['Quit Game',()=>EXE.postMessage('salir'),,{pie:true,d:'Close the game.'}]]:[])]});Logo.enciende()}
 const NIVEL_V=[1,.8,.6,.4,.2,0],pct=v=>v?Math.round(v*100)+'%':'Off';
 function opciones(volver,i=0){
   const de=k=>Math.max(0,NIVEL_V.findIndex(v=>Math.abs(v-Sonido[k])<.05)),pon=(k,j,n)=>{Sonido[k]=NIVEL_V[j];Sonido.guardar();opciones(volver,n)};
@@ -126,8 +122,8 @@ function ayuda(volver){
 function pelea(){
   cerrar();$('elige').hidden=$('vs').hidden=true;const t=contrincantes();
   J.act=[actor(t[0],0),actor(t[1],t[0]===t[1]?1:0)];esc.usar(J.arena,J.act);
-  J.sim=new Combate(t[0],t[1],Cuento.jefe||Arcade.jefe);J.rival=Entreno.activo?Entreno:Cuento.activo?Cuento.contrario():Arcade.activo?Arcade.contrario():J.cpu?new Rival(1,J.nivel):null;$('entreno').hidden=!Entreno.activo;J.estado='pelea';J.tt=null;J.acc=0;J.vel=1;Entrada.limpiar();J.pie=[0,0];esc.apaga=0;
-  $('hud').hidden=false;J.sim.f.forEach((f,i)=>{const h=$('h'+i);h.style.setProperty('--c',f.d.color);h.querySelector('.nom').textContent=f.d.nombre+(J.cpu&&i&&!Entreno.activo&&!Arcade.activo&&!Cuento.activo?' · CPU':'')});if(Entreno.activo){J.sim.inmortal=true;Entreno.empezar(J.sim);if(!Reto.activo)grande('Training',900)}
+  J.sim=new Combate(t[0],t[1],Cuento.jefe||Arcade.jefe);J.rival=Entreno.activo?Entreno:Cuento.activo?Cuento.contrario():Arcade.activo?Arcade.contrario():J.cpu?new Rival(1,Leccion.activo?'facil':J.nivel):null;$('entreno').hidden=!Entreno.activo;J.estado='pelea';J.tt=null;J.acc=0;J.vel=1;Entrada.limpiar();J.pie=[0,0];esc.apaga=0;
+  $('hud').hidden=false;J.sim.f.forEach((f,i)=>{const h=$('h'+i);h.style.setProperty('--c',f.d.color);h.querySelector('.nom').textContent=f.d.nombre+(J.cpu&&i&&!Entreno.activo&&!Arcade.activo&&!Cuento.activo?' · CPU':'')});if(Entreno.activo){J.sim.inmortal=true;Entreno.empezar(J.sim);if(!Reto.activo&&!Leccion.activo)grande('Training',900)}
   J.act.forEach((a,i)=>{a.pr=null;a.estela=[];a.xAnt=J.sim.f[i].x});esc.camPelea(J.sim,1,true);cortina();if(Arcade.activo)Arcade.arranca();
 }
 // Entrenamiento: volver a colocarse; con izquierda o derecha apretada, en esa esquina
@@ -141,12 +137,12 @@ function pausaEntreno(i=0){
 }
 function posturas(){const k=Object.keys(POSTURAS);abrir('pausa',{titulo:'What does the opponent do?',clase:'velo',atras:()=>pausaEntreno(1),items:k.map(p=>[POSTURAS[p],()=>{Entreno.poner(p);seguir()}])});marcar(k.indexOf(Entreno.postura),true)}
 function pausa(){
-  if(J.estado!=='pelea')return;$('grande').hidden=true;if(Entreno.activo)return pausaEntreno();
+  if(J.estado!=='pelea')return;$('grande').hidden=true;if(Leccion.activo)return Leccion.pausa();if(Entreno.activo)return pausaEntreno();
   const N=Object.keys(NIVELES),nivel=d=>{J.nivel=J.rival.nivel=N[(N.indexOf(J.nivel)+d+N.length)%N.length];J.estado='pelea';pausa();marcar(3,true)};
   abrir('pausa',{titulo:'Paused',clase:'velo',atras:seguir,sub:`${quien(0)}<br>${quien(1)}`,items:[['Continue',seguir],['Combo List',()=>listaCombos(()=>{J.estado='pelea';pausa();marcar(1,true)},TIPOS[J.sel[0].p])],['Moves and Controls',()=>ayuda(()=>{J.estado='pelea';pausa();marcar(2,true)})],...(Arcade.activo?[]:[J.cpu?['Difficulty',()=>nivel(1),,{v:NIVELES[J.nivel].nombre,da:nivel}]:['Swap controllers',()=>{Entrada.cambio=!Entrada.cambio;Entrada.sondear();J.estado='pelea';pausa();aviso('Controllers swapped')}],['Restart fight',pelea]]),...(Cuento.activo||Arcade.activo?[]:[['Change fighters',elige]]),['Options',()=>opciones(()=>{J.estado='pelea';pausa();marcar(J.menu.items.findIndex(q=>q[0]==='Options'),true)})],['Quit to title',titulo]]});
 }
 function seguir(){cerrar();$('grande').hidden=false;J.estado='pelea';Entrada.limpiar()}
-function fin(){const g=J.sim.ganador;if(Cuento.activo)return Cuento.fin(g);if(Arcade.activo)return Arcade.fin(g);const d=J.sim.f[g].d;abrir('fin',{titulo:`${d.nombre} wins`,sub:J.cpu?g?'You lost':'You won!':`Player ${g+1}`,clase:'bajo',items:[['Rematch',pelea],...(J.cpu?[['Change difficulty',dificultad]]:[]),['Change fighters',elige],['Quit to title',titulo]]})}
+function fin(){const g=J.sim.ganador;if(Leccion.activo)return Leccion.fin(g);if(Cuento.activo)return Cuento.fin(g);if(Arcade.activo)return Arcade.fin(g);const d=J.sim.f[g].d;abrir('fin',{titulo:`${d.nombre} wins`,sub:J.cpu?g?'You lost':'You won!':`Player ${g+1}`,clase:'bajo',items:[['Rematch',pelea],...(J.cpu?[['Change difficulty',dificultad]]:[]),['Change fighters',elige],['Quit to title',titulo]]})}
 
 const vibra=(i,...a)=>{if(!J.cpu||!i)Entrada.vibrar(J.cpu&&!Entrada.mandos[0]?1:i,...a)};
 function cortina(){const c=$('cortina');c.classList.remove('va');void c.offsetWidth;c.classList.add('va')}
@@ -161,7 +157,7 @@ function eventos(){
   const S=J.sim,fx=esc.fx;
   for(const e of S.ev.splice(0)){const f=S.f[e.i];if(Entreno.activo)Entreno.evento(e,S);if(Arcade.activo)Arcade.evento(e,S);
     switch(e.t){
-      case'ronda':grande(S.f.every(f=>f.rondas===1)?'Final round':'Round '+e.n,1150);Sonido.ronda();break;
+      case'ronda':grande(Leccion.activo?Leccion.duelo?'Now fight for real':'Learn to Play':S.f.every(f=>f.rondas===1)?'Final round':'Round '+e.n,1150);Sonido.ronda();break;
       case'pelea':grande('Fight!',620,'fuerte');Sonido.pelea();break;
       case'ataque':Sonido.ataque(e,f);break;
       case'super':if(e.ultra){Sonido.ultra(f);grande(f.mv.nombre,1250,'ultra');fx.destello(f.x+f.cara*.2,1.75,1.5,TONO[f.tipo].map(v=>v*.3),.2);fx.aro(f.x,8,TONO[f.tipo],1);esc.onda(f.x,1.4,1.5,.9);esc.fogonazo([1,.8,.55],.3);esc.sacudir(.08);vibra(e.i,500,.7,.7);break}
@@ -233,11 +229,11 @@ function marcador(dt){
 
 /* ---------- bucle ---------- */
 const PASO=1/60;
-function pasoPelea(ent){const S=J.sim;S.f.forEach((f,i)=>J.act[i].guarda(f));if(Entreno.activo)Entreno.antes(S,ent[0]);S.paso(ent);eventos();
+function pasoPelea(ent){const S=J.sim;S.f.forEach((f,i)=>J.act[i].guarda(f));if(Entreno.activo)Entreno.antes(S,ent[0]);S.paso(ent);eventos();Leccion.cuadro();
   S.f.forEach((f,i)=>{const corre=f.st==='run',n=Math.floor(f.paso/(corre?1.05:.62));if((corre||f.st==='walk')&&n!==J.pie[i]){Sonido.paso(f);if(f.tipo==='voto')esc.sacudir(corre?.02:.011);if(corre)esc.fx.polvo(f.x-f.cara*.1,3,.6,polvoDe())}J.pie[i]=n})}
 function controles(){
   const a=Entrada.leer(0),b=Entrada.leer(1);if(!J.cpu)return[a,b];const usa=e=>e.x||e.y||BOTONES.some(q=>e[q])||e.foco;if(usa(a))Entreno.flechas=false;else if(usa(b))Entreno.flechas=true;
-  const e={...a,...b,x:a.x,y:a.y,foco:a.foco||b.foco,dos:a.dos||b.dos};if(!e.x&&!e.y){e.x=b.x;e.y=b.y}return[Reto.activo?Reto.leer(J.sim,e):e,J.rival.leer(J.sim)]; // en solitario sirve cualquier mando o lado del teclado
+  const e={...a,...b,x:a.x,y:a.y,foco:a.foco||b.foco,dos:a.dos||b.dos};if(!e.x&&!e.y){e.x=b.x;e.y=b.y}return[Reto.activo?Reto.leer(J.sim,e):Entreno.activo&&Leccion.activo?Leccion.leer(J.sim,e):e,J.rival.leer(J.sim)]; // en solitario sirve cualquier mando o lado del teclado
 }
 function cuadro(dt){
   Entrada.sondear();Tactil.paso();pintaGuias();if(J.estado==='titulo'&&(J.quieto+=dt)>45)intro();
@@ -257,13 +253,13 @@ function cuadro(dt){
     if(!q&&dj)esc.fx.ambiente(S,dj);if(dj){S.f.forEach(f=>f.tipo==='voto'&&arde(f,dj));esc.camPelea(S,dj)}marcador(dt);esc.dibujar(q?dj*.35:dj);
   }else{
     const dm=dt*(J.estado==='intro'?pasoIntro(dt):1);if(['elige','arena','versus'].includes(J.estado))posaElige(dt);J.man.forEach((f,i)=>{f.t+=dm*60;J.act[i].actualizar(f,dm);esc.fx.cinta(i,J.act[i],f)});const t=esc.t;
-    if(J.estado==='intro')camIntro(dt);else if(J.estado==='versus')pasoVersus(dt);else if(J.estado==='historia')esc.camara(camHistoria(),dt);else if(J.estado==='elige')esc.camara({x:0,y:1.35,d:5.3,look:1.02,r:4},dt);else esc.camara(['titulo','opciones','creditos','espera'].includes(J.estado)?{x:Math.sin(t*.12)*.5,y:1.15,d:6.9,look:1.72,r:2}:{x:0,y:1.45,d:6.6,look:J.estado==='arena'?1:1.3,r:4},dt);esc.osc*=.9;esc.dibujar(dt);
+    if(J.estado==='intro')camIntro(dt);else if(J.estado==='versus')pasoVersus(dt);else if(J.estado==='historia')esc.camara(camHistoria(),dt);else if(J.estado==='elige')esc.camara({x:0,y:1.35,d:5.3,look:1.02,r:4},dt);else if(Portada.on)Portada.paso(dt);else esc.camara(['titulo','opciones','creditos','espera'].includes(J.estado)?{x:Math.sin(t*.12)*.5,y:1.15,d:6.9,look:1.72,r:2}:{x:0,y:1.45,d:6.6,look:J.estado==='arena'?1:1.3,r:4},dt);esc.osc*=.9;esc.dibujar(dt);
   }
   Sonido.cx=esc.cx;const S=J.sim;
   Sonido.mezcla(dt,J.estado==='espera'?'':J.estado==='fin'?'final':S||J.estado==='versus'?TEMAS[J.arena]:'titulo',!S||J.estado==='fin'?1:J.estado!=='pelea'?.4:S.pausaSup>0?.25:S.fase==='ko'?.4:1,J.arena);
   $('son').hidden=Sonido.listo||!!S||J.estado==='espera';
 }
-function bucle(ms){requestAnimationFrame(bucle);const c=ms-J.ant;J.ant=ms;if(document.hidden)return;cuadro(Math.min(.05,c/1000));Graficos.presenta();esc.calidad(c)}
+function bucle(ms){requestAnimationFrame(bucle);const c=ms-J.ant;J.ant=ms;if(document.hidden)return;cuadro(Math.min(.05,c/1000));Graficos.presenta();esc.calidad(c);Graficos.mide(c)}
 
 let esc;
 function arrancar(){

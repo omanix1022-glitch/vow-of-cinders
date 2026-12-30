@@ -90,7 +90,7 @@ class Actor{
     this.z=pose();this.zm=pose();this.zp=pose();this.zc=pose();this.za=pose();
     this.off=new Float32Array(NV+N3*3);this.ov=new Float32Array(NV+N3*3);this.vel=new Float32Array(NV+N3*3);
     this.w=14;this.clave='';this.tAnt=0;this.v=0;this.ac=0;this.xAnt=0;this.yAnt=0;this.t=Math.random()*9;this.estela=[];this.estela2=[];this.calorV=0;this.baja=0;this.tp=0;this.fresco=true;
-    this.puno={R:{vornak:.12,vaelen:.22,astrid:1.3}[tipo]??1.25,L:.3};this.mago=tipo==='vaelen';
+    this.entra=this.mete=0;this.puno={R:{vornak:.12,vaelen:.22,astrid:1.3}[tipo]??1.25,L:.3};this.mago=tipo==='vaelen';
     this.res={lp:new Resorte(170,13),tw:new Resorte(190,14),hy:new Resorte(260,17),hp:new Resorte(120,9),hd:new Resorte(130,10),ro:new Resorte(150,12)};
     // De la pose en T de la captura a la pose de reposo de este modelo
     const B=MOV3D.base,h=m.id,f=a=>V(...a);this.A={};
@@ -260,7 +260,13 @@ class Actor{
     const salto=Math.abs(x-this.xAnt)>.8;if(salto)this.estela2=[];const mov=salto?0:(x-this.xAnt)*f.cara,dy=salto?0:y-this.yAnt;this.xAnt=x;this.yAnt=y;
     if(dt>.002&&!quieto){const a=limita(mov/dt,-6,6)-this.v;this.v+=a*Math.min(1,dt*10);this.ac+=(limita(a*.04,-.09,.09)-this.ac)*Math.min(1,dt*8)}
     const tiembla=quieto&&(f.st==='hit'||f.st==='launch'||f.st==='derrumbe'||f.st==='block')?Math.sin(performance.now()*.09)*(f.st==='block'?.02:.042):0;
-    this.G.position.set(x+tiembla,y,0);this.G.scale.x=f.cara;
+    // paso al golpe: si el arma no alcanza a un rival que la caja sí toca, el cuerpo se mete lo que falta y vuelve al recuperarse
+    if(!quieto){
+      const g=f.st==='atk'&&f.mv,L=g&&g.box&&(LLEGA[this.tipo]||{})[g.id],o=L&&J.sim&&J.sim.f[f.i]===f&&J.sim.f[1-f.i];let q=0;
+      if(L&&o){const s=g.st+1;if(f.t<=s){const d=(o.x-f.x)*f.cara,a=o.d.ancho*.95;this.mete=d>0&&d<=g.box[1]+a?limita(d-a-L,0,.75):0}q=f.t>s-7&&f.t<g.st+g.ac+3?this.mete:0}
+      this.entra+=(q-this.entra)*(1-Math.exp(-dt*(q>this.entra?26:7)));
+    }
+    this.G.position.set(x+tiembla+this.entra*f.cara,y,0);this.G.scale.x=f.cara;this.G.rotation.y=f.giro||0;
     this.montar(f,t,dt,mov,dy,y);
     this.hielo.visible=hielo;if(hielo){this.hielo.position.set(x,0,0);this.hielo.scale.setScalar(Math.min(1,.4+f.t*.12))}
     this.rastro(f,t,dt,quieto);

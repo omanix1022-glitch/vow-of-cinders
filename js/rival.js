@@ -5,10 +5,12 @@
 // bloqueo: cubrirse al ver un golpe. acierto: elegir bien entre cubrir alto o bajo. combo: seguir un golpe que conectó.
 // anti: castigar saltos. castigo: castigar golpes fallados. zafa: evitar agarres. perf: bloquear justo a tiempo. sup: gastar la barra. espera = pausa entre acciones.
 const NIVELES={
-  facil:{nombre:'Easy',nota:'Attacks rarely and makes mistakes often.',reac:32,bloqueo:.22,acierto:.45,combo:.06,anti:.05,castigo:.06,zafa:.05,perf:0,sup:.1,espera:[95,200]},
-  normal:{nombre:'Normal',nota:'Blocks, punishes and lands combos.',reac:24,bloqueo:.42,acierto:.65,combo:.3,anti:.25,castigo:.25,zafa:.18,perf:.12,sup:.3,espera:[60,135]},
+  facil:{nombre:'Easy',nota:'Attacks rarely and makes mistakes often.',reac:32,bloqueo:.18,acierto:.45,combo:.06,anti:.05,castigo:.06,zafa:.05,perf:0,sup:.1,espera:[115,230]},
+  normal:{nombre:'Normal',nota:'Blocks, punishes and lands combos.',reac:26,bloqueo:.36,acierto:.58,combo:.2,anti:.18,castigo:.17,zafa:.18,perf:.12,sup:.25,espera:[78,165]},
   dificil:{nombre:'Hard',nota:'Reacts fast and punishes every mistake.',reac:13,bloqueo:.9,acierto:.92,combo:.93,anti:.85,castigo:.92,zafa:.55,perf:.4,sup:.9,espera:[2,16]},
 };
+// A quien está aprendiendo le cuestan más los que pegan de lejos o varias veces: fuera de Hard, esos descansan más entre golpes.
+const RESPIRO={lobo:1.45,voto:1.25,lynk:1.2,isolde:1.1,paula:1.25,vornak:1.1};
 // Qué intenta cada uno según la distancia: [golpe o movimiento, desde, hasta, peso]. H al final = versión fuerte.
 const ESTILO={
   kaelor:[['ola',2.2,9,2.6],['olaH',2.6,9,1.6],['paso',2,3,1],['pasoH',2.6,3.5,.9],['HP',1.2,2.25,3],['cHK',1.1,2.05,2],['HK',.9,1.5,1.2],['LP',0,1.3,1.6],['cLP',0,1.3,1.4],['cLK',0,1.3,2],['LK',0,1.3,1],['TH',0,.95,1.4],
@@ -78,7 +80,7 @@ class Rival{
     else if(m){const b=m[2]==='HP'?'HP':(H?'H':'L')+m[2];this.cola=[...m[0].split(' ').map(n=>({num:+n})),{num:m[1],b},{num:m[1]}]}
     else if(id[0]==='c')this.cola=[{num:2,b:id.slice(1)},...Array(f.st==='atk'?13:3).fill({num:2})];
     else this.cola=[{num:5,b:id}];
-    this.libreEn=this.k+this.cola.length+entre(...this.n.espera)*(f.furia&&f.jefe?.55:1);
+    this.libreEn=this.k+this.cola.length+entre(...this.n.espera)*(f.furia&&f.jefe?.55:1)*(this.n.acierto<.9&&RESPIRO[f.tipo]||1);
     return this.cola.shift();
   }
   puede(S,f,id){
